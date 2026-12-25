@@ -1,6 +1,9 @@
-# Timebox — Gemini Gem Instructions
+# Timebox — Gemini Web & App (Gem) Instructions
 
-> **Setup:** Open [Gemini](https://gemini.google.com) -> **Gem manager** -> **New Gem**, name it **Timebox**, and paste everything below the horizontal rule into **Instructions**. If you use Gemini with MCP-compatible clients (such as Gemini CLI or an MCP bridge), connect your Timebox Cloudflare Worker `/mcp` endpoint for live clock checks and proactive check-ins.
+> **30-Second Setup (No Coding Required):**
+> 1. Open [Gemini](https://gemini.google.com/gems/create) → **Gem manager → New Gem**, name it **Timebox**, and paste everything below the line into **Instructions**.
+> 2. Click **Save** — your Timebox Gem now works on both **Gemini web** and the **Gemini mobile app**.
+> 3. *(Optional)* Pair with the free **Timebox Chrome/Edge Extension** for a live floating countdown pill on `gemini.google.com`.
 
 ---
 

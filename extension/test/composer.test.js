@@ -62,4 +62,37 @@ describe('composer prompt insertion', () => {
     const res = insertPromptIntoComposer('gemini', 'Wrap up', doc);
     expect(res).toEqual({ inserted: false, reason: 'composer_not_found' });
   });
+
+  it('skips hidden or disabled composers and selects the visible active composer', () => {
+    const hiddenEl = {
+      tagName: 'DIV',
+      hidden: true,
+      focus: vi.fn(),
+      dispatchEvent: vi.fn(),
+    };
+    const visibleEl = {
+      tagName: 'DIV',
+      innerHTML: '',
+      focus: vi.fn(),
+      dispatchEvent: vi.fn(),
+      appendChild: vi.fn(),
+      getBoundingClientRect: () => ({ width: 520, height: 48 }),
+    };
+    const doc = {
+      querySelectorAll(selector) {
+        if (selector === 'rich-textarea .ql-editor[contenteditable="true"]') {
+          return [hiddenEl, visibleEl];
+        }
+        return [];
+      },
+      createElement(tag) {
+        return { tagName: tag.toUpperCase(), textContent: '', appendChild: vi.fn() };
+      },
+    };
+
+    const res = insertPromptIntoComposer('gemini', 'Hard stop recap', doc);
+    expect(res).toEqual({ inserted: true, method: 'contenteditable' });
+    expect(hiddenEl.focus).not.toHaveBeenCalled();
+    expect(visibleEl.focus).toHaveBeenCalled();
+  });
 });

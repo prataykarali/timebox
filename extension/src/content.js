@@ -41,6 +41,10 @@
     getClientDisplayName,
     buildWrapUpPrompt,
     insertPromptIntoComposer,
+    buildRecapSvg,
+    renderRecapToCanvas,
+    buildShareOnXUrl,
+    buildLinkedInPostText,
   } = core;
 
   const detectedClient = detectClientFromUrl(window.location.href) || 'chatgpt';
@@ -57,6 +61,8 @@
   let showCheckinForm = false;
   let selectedCheckinDelay = 30;
   let toastTimer = null;
+  let dismissedHardStopKey = null;
+  let isRecapModalOpen = false;
 
   // Send message helper (falls back to in-memory local state in standalone preview mode)
   async function sendBackgroundMessage(payload) {
@@ -494,12 +500,193 @@
     .tb-toast[hidden] {
       display: none;
     }
+
+    /* 100% Hard Stop Banner */
+    .tb-hardstop-banner {
+      width: 316px;
+      background: linear-gradient(160deg, rgba(30, 10, 22, 0.97), rgba(15, 23, 42, 0.98));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(244, 63, 94, 0.72);
+      border-radius: 16px;
+      padding: 13px 14px;
+      box-shadow: 0 18px 44px rgba(244, 63, 94, 0.28), 0 8px 24px rgba(2, 6, 23, 0.6);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .tb-hardstop-banner[hidden] {
+      display: none;
+    }
+
+    .tb-hardstop-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tb-hardstop-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.22);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .tb-hardstop-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+    }
+
+    .tb-hardstop-sub {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    .tb-hardstop-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tb-btn-recap {
+      width: 100%;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .tb-btn-outline {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #e2e8f0;
+    }
+
+    .tb-btn-outline:hover {
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    /* Sprint Recap Card Modal */
+    .tb-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .tb-modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .tb-modal {
+      width: min(640px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #0b1120;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: #f8fafc;
+      user-select: text;
+    }
+
+    .tb-modal-canvas-wrap {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: #070b14;
+      aspect-ratio: 1200 / 630;
+    }
+
+    .tb-modal-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tb-modal-fields {
+      display: grid;
+      grid-template-columns: 1fr 88px;
+      gap: 8px;
+    }
+
+    .tb-textarea {
+      width: 100%;
+      min-height: 68px;
+      resize: vertical;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.8);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 8px 10px;
+      border-radius: 8px;
+      outline: none;
+      user-select: text;
+    }
+
+    .tb-textarea:focus {
+      border-color: #38bdf8;
+    }
+
+    .tb-share-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tb-share-grid .tb-btn {
+      flex: 1 1 110px;
+      font-size: 11.5px;
+      padding: 8px 10px;
+    }
   `;
 
   const container = document.createElement('div');
   container.className = 'tb-wrap';
   container.innerHTML = `
     <div class="tb-toast" id="tb-toast" role="status" aria-live="polite" hidden></div>
+
+    <section class="tb-hardstop-banner" id="tb-hardstop-banner" role="alert" aria-label="100% Hard Stop" hidden>
+      <div class="tb-hardstop-top">
+        <span class="tb-hardstop-badge">● 100% Hard Stop · 00:00</span>
+        <button type="button" class="tb-icon-btn" id="tb-hardstop-dismiss" aria-label="Dismiss hard stop banner">✕</button>
+      </div>
+      <div class="tb-hardstop-title" id="tb-hardstop-title">Sprint complete — stop yapping &amp; wrap up!</div>
+      <div class="tb-hardstop-sub">Insert a 3-bullet recap prompt or generate your shareable Sprint Recap Card.</div>
+      <div class="tb-hardstop-actions">
+        <button type="button" class="tb-btn tb-btn-recap" id="tb-hardstop-recap-btn">🎨 Share Recap Card</button>
+        <div class="tb-controls">
+          <button type="button" class="tb-btn tb-btn-wrapup is-urgent" id="tb-hardstop-wrapup-btn" style="flex:1;">⚡ Insert Wrap-Up</button>
+          <button type="button" class="tb-btn tb-btn-outline" id="tb-hardstop-copy-btn" title="Copy Wrap-Up prompt to clipboard">📋 Copy</button>
+        </div>
+      </div>
+    </section>
 
     <section class="tb-panel" id="tb-panel" aria-label="Timebox Controls" hidden>
       <div class="tb-header">
@@ -565,6 +752,10 @@
         ⚡ Wrap Up &amp; New Chat
       </button>
 
+      <button type="button" class="tb-btn tb-btn-outline" id="tb-panel-recap-btn" style="width:100%;">
+        🎨 Share Recap Card
+      </button>
+
       <div class="tb-divider"></div>
 
       <div>
@@ -606,6 +797,33 @@
       <button type="button" class="tb-icon-btn" id="tb-pill-play" title="Start / Pause" aria-label="Start or pause timer">▶</button>
       <button type="button" class="tb-icon-btn" id="tb-pill-expand" title="Expand Timebox controls" aria-label="Expand Timebox controls">▲</button>
     </div>
+
+    <div class="tb-modal-backdrop" id="tb-recap-backdrop" hidden>
+      <div class="tb-modal" role="dialog" aria-modal="true" aria-label="Share Sprint Recap Card">
+        <div class="tb-header">
+          <div class="tb-brand">
+            <span aria-hidden="true">🎨</span>
+            <span>Share Sprint Recap Card</span>
+          </div>
+          <button type="button" class="tb-icon-btn" id="tb-recap-close" aria-label="Close recap card modal">✕</button>
+        </div>
+        <div class="tb-modal-canvas-wrap">
+          <canvas id="tb-recap-canvas" class="tb-modal-canvas" width="1200" height="630"></canvas>
+        </div>
+        <div class="tb-modal-fields">
+          <input type="text" class="tb-input" id="tb-recap-title" maxlength="72" placeholder="Sprint title (e.g. Deep Work Sprint)" aria-label="Sprint title" />
+          <input type="number" class="tb-input" id="tb-recap-duration" min="1" max="1440" value="25" aria-label="Duration minutes" title="Duration in minutes" />
+        </div>
+        <textarea class="tb-textarea" id="tb-recap-milestones" placeholder="One completed milestone or takeaway per line (up to 3)..." aria-label="Completed milestones"></textarea>
+        <div class="tb-share-grid">
+          <button type="button" class="tb-btn tb-btn-primary" id="tb-recap-download-png">⬇ Download PNG</button>
+          <button type="button" class="tb-btn tb-btn-outline" id="tb-recap-download-svg">⬇ SVG</button>
+          <button type="button" class="tb-btn tb-btn-outline" id="tb-recap-copy-img">📋 Copy Image</button>
+          <button type="button" class="tb-btn tb-btn-outline" id="tb-recap-share-x">𝕏 Share on X</button>
+          <button type="button" class="tb-btn tb-btn-outline" id="tb-recap-copy-li">in Copy for LinkedIn</button>
+        </div>
+      </div>
+    </div>
   `;
 
   shadow.appendChild(styleEl);
@@ -635,6 +853,24 @@
   const checkinClientSelect = shadow.getElementById('tb-checkin-client');
   const checkinSubmitBtn = shadow.getElementById('tb-checkin-submit');
   const toastEl = shadow.getElementById('tb-toast');
+  const hardStopBannerEl = shadow.getElementById('tb-hardstop-banner');
+  const hardStopTitleEl = shadow.getElementById('tb-hardstop-title');
+  const hardStopDismissBtn = shadow.getElementById('tb-hardstop-dismiss');
+  const hardStopRecapBtn = shadow.getElementById('tb-hardstop-recap-btn');
+  const hardStopWrapUpBtn = shadow.getElementById('tb-hardstop-wrapup-btn');
+  const hardStopCopyBtn = shadow.getElementById('tb-hardstop-copy-btn');
+  const panelRecapBtn = shadow.getElementById('tb-panel-recap-btn');
+  const recapBackdropEl = shadow.getElementById('tb-recap-backdrop');
+  const recapCloseBtn = shadow.getElementById('tb-recap-close');
+  const recapCanvasEl = shadow.getElementById('tb-recap-canvas');
+  const recapTitleInput = shadow.getElementById('tb-recap-title');
+  const recapDurationInput = shadow.getElementById('tb-recap-duration');
+  const recapMilestonesInput = shadow.getElementById('tb-recap-milestones');
+  const recapDownloadPngBtn = shadow.getElementById('tb-recap-download-png');
+  const recapDownloadSvgBtn = shadow.getElementById('tb-recap-download-svg');
+  const recapCopyImgBtn = shadow.getElementById('tb-recap-copy-img');
+  const recapShareXBtn = shadow.getElementById('tb-recap-share-x');
+  const recapCopyLiBtn = shadow.getElementById('tb-recap-copy-li');
   const segmentEls = Array.from(shadow.querySelectorAll('.tb-seg'));
   const presetBtns = Array.from(shadow.querySelectorAll('#tb-presets .tb-preset-btn'));
   const delayBtns = Array.from(shadow.querySelectorAll('#tb-checkin-delays .tb-preset-btn'));
@@ -672,13 +908,26 @@
   }
 
   function render() {
+    // Re-attach host if host SPA replaced documentElement children
+    if (!host.isConnected && document.documentElement) {
+      document.documentElement.appendChild(host);
+    }
+
     const snap = computeTimerSnapshot(timerState, Date.now());
     container.style.setProperty('--tb-accent', snap.phaseColor);
     container.style.setProperty('--tb-accent-bg', snap.phaseBg);
 
     timeEl.textContent = snap.formattedRemaining;
-    phaseChipEl.textContent = snap.status === 'idle' ? 'Ready' : snap.phaseLabel;
+    phaseChipEl.textContent = snap.status === 'idle' ? 'Ready' : `${snap.phaseBand} ${snap.phaseLabel}`;
     pillEl.classList.toggle('is-hardstop', snap.isHardStop);
+
+    const hardStopKey = `${timerState.startedAtMs || 'idle'}_${timerState.durationMinutes}`;
+    const showBanner = snap.isHardStop && dismissedHardStopKey !== hardStopKey && !isRecapModalOpen;
+    hardStopBannerEl.hidden = !showBanner;
+    if (showBanner) {
+      const label = (topicInput.value.trim() || snap.topic || 'Deep Work Sprint');
+      hardStopTitleEl.textContent = `${snap.durationMinutes}m "${label}" complete!`;
+    }
 
     if (snap.status === 'running') {
       pillPlayBtn.textContent = '⏸';
@@ -802,7 +1051,7 @@
   });
 
   // 1-Click Wrap Up & New Chat
-  wrapUpBtn.addEventListener('click', async () => {
+  async function triggerWrapUp({ copyOnly = false } = {}) {
     const snap = computeTimerSnapshot(timerState, Date.now());
     const prompt = buildWrapUpPrompt({
       topic: topicInput.value.trim() || snap.topic,
@@ -810,6 +1059,12 @@
       remainingMinutes: Math.round(snap.remainingMs / 60000),
       nextDurationMinutes: selectedPreset,
     });
+
+    if (copyOnly) {
+      const copied = await copyToClipboard(prompt);
+      showToast(copied ? 'Copied Wrap-Up prompt to clipboard!' : 'Could not copy prompt.');
+      return;
+    }
 
     const result = insertPromptIntoComposer(detectedClient, prompt, document);
     if (result.inserted) {
@@ -822,6 +1077,120 @@
           : 'Could not detect composer; please copy manually.',
       );
     }
+  }
+
+  wrapUpBtn.addEventListener('click', () => triggerWrapUp());
+  hardStopWrapUpBtn.addEventListener('click', () => triggerWrapUp());
+  hardStopCopyBtn.addEventListener('click', () => triggerWrapUp({ copyOnly: true }));
+
+  hardStopDismissBtn.addEventListener('click', () => {
+    dismissedHardStopKey = `${timerState.startedAtMs || 'idle'}_${timerState.durationMinutes}`;
+    hardStopBannerEl.hidden = true;
+  });
+
+  // Sprint Recap Card Modal
+  function getRecapInput() {
+    const snap = computeTimerSnapshot(timerState, Date.now());
+    return {
+      title: recapTitleInput.value.trim() || topicInput.value.trim() || snap.topic || 'Deep Work Sprint',
+      durationMinutes: Number(recapDurationInput.value) || snap.durationMinutes || selectedPreset || 25,
+      client: detectedClient,
+      milestones: recapMilestonesInput.value,
+      percentElapsed: snap.status === 'idle' ? 100 : snap.percentElapsed,
+    };
+  }
+
+  function updateRecapPreview() {
+    renderRecapToCanvas(recapCanvasEl, getRecapInput());
+  }
+
+  function openRecapModal() {
+    const snap = computeTimerSnapshot(timerState, Date.now());
+    const topic = topicInput.value.trim() || snap.topic || 'Deep Work Sprint';
+    recapTitleInput.value = topic;
+    recapDurationInput.value = String(snap.durationMinutes || selectedPreset || 25);
+    if (!recapMilestonesInput.value.trim()) {
+      recapMilestonesInput.value = [
+        `Locked goal & roadmap for ${topic}`,
+        'Completed focused interactive sprint chunks without drift',
+        'Stopped cleanly at 00:00 with a Continue-in-New-Chat handoff',
+      ].join('\n');
+    }
+    isRecapModalOpen = true;
+    recapBackdropEl.hidden = false;
+    hardStopBannerEl.hidden = true;
+    updateRecapPreview();
+  }
+
+  function closeRecapModal() {
+    isRecapModalOpen = false;
+    recapBackdropEl.hidden = true;
+    render();
+  }
+
+  panelRecapBtn.addEventListener('click', openRecapModal);
+  hardStopRecapBtn.addEventListener('click', openRecapModal);
+  recapCloseBtn.addEventListener('click', closeRecapModal);
+  recapBackdropEl.addEventListener('click', (e) => {
+    if (e.target === recapBackdropEl) closeRecapModal();
+  });
+  recapTitleInput.addEventListener('input', updateRecapPreview);
+  recapDurationInput.addEventListener('input', updateRecapPreview);
+  recapMilestonesInput.addEventListener('input', updateRecapPreview);
+
+  function triggerDownload(url, filename) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  recapDownloadPngBtn.addEventListener('click', () => {
+    const data = renderRecapToCanvas(recapCanvasEl, getRecapInput());
+    const slug = data.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sprint';
+    triggerDownload(recapCanvasEl.toDataURL('image/png'), `timebox-recap-${slug}.png`);
+    showToast('Downloaded Sprint Recap Card (PNG)!');
+  });
+
+  recapDownloadSvgBtn.addEventListener('click', () => {
+    const input = getRecapInput();
+    const svg = buildRecapSvg(input);
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const slug = input.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sprint';
+    triggerDownload(url, `timebox-recap-${slug}.svg`);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast('Downloaded Sprint Recap Card (SVG)!');
+  });
+
+  recapCopyImgBtn.addEventListener('click', async () => {
+    renderRecapToCanvas(recapCanvasEl, getRecapInput());
+    try {
+      if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+        const blob = await new Promise((resolve) => recapCanvasEl.toBlob(resolve, 'image/png'));
+        if (blob) {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast('Copied Recap Card PNG to clipboard!');
+          return;
+        }
+      }
+    } catch {
+      // fall back to text summary
+    }
+    const copied = await copyToClipboard(buildLinkedInPostText(getRecapInput()));
+    showToast(copied ? 'Copied sprint recap text to clipboard!' : 'Could not copy image.');
+  });
+
+  recapShareXBtn.addEventListener('click', () => {
+    const url = buildShareOnXUrl(getRecapInput());
+    window.open(url, '_blank', 'noopener,noreferrer');
+  });
+
+  recapCopyLiBtn.addEventListener('click', async () => {
+    const copied = await copyToClipboard(buildLinkedInPostText(getRecapInput()));
+    showToast(copied ? 'Copied LinkedIn recap post!' : 'Could not copy LinkedIn text.');
   });
 
   // Remind Me Later drawer
@@ -956,11 +1325,29 @@
     });
   }
 
+  pillEl.addEventListener('keydown', (e) => {
+    if (e.target !== pillEl) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setExpanded(!isExpanded);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (host.style.left && host.style.top) {
+      const rect = host.getBoundingClientRect();
+      applyPosition(rect.left, rect.top);
+    }
+  });
+
   // Expose lightweight debug hook for local headless screenshot verification
   window.__TIMEBOX_PILL_API__ = {
     setExpanded,
+    openRecapModal,
+    closeRecapModal,
     setState(next) {
       timerState = next;
+      dismissedHardStopKey = null;
       if (next.topic) topicInput.value = next.topic;
       render();
     },

@@ -184,6 +184,19 @@
   const linkChatgpt = document.getElementById('deeplink-chatgpt');
   const linkClaude = document.getElementById('deeplink-claude');
   const linkGemini = document.getElementById('deeplink-gemini');
+  const toggleRecapBtn = document.getElementById('demo-toggle-recap');
+  const recapStudio = document.getElementById('recap-studio');
+  const recapCanvas = document.getElementById('docs-recap-canvas');
+  const recapTitleInput = document.getElementById('docs-recap-title');
+  const recapDurationInput = document.getElementById('docs-recap-duration');
+  const recapClientSelect = document.getElementById('docs-recap-client');
+  const recapMilestonesInput = document.getElementById('docs-recap-milestones');
+  const recapPngBtn = document.getElementById('docs-recap-png');
+  const recapSvgBtn = document.getElementById('docs-recap-svg');
+  const recapCopyImgBtn = document.getElementById('docs-recap-copy-img');
+  const recapXBtn = document.getElementById('docs-recap-x');
+  const recapLiBtn = document.getElementById('docs-recap-li');
+  const recapStatusEl = document.getElementById('docs-recap-status');
   const jumpButtons = Array.from(document.querySelectorAll('.jump-btn'));
   const segments = {
     roadmap: document.querySelector('.segment.roadmap'),
@@ -193,6 +206,48 @@
   };
 
   let playTimer = null;
+  let recapManualOpen = false;
+  let lastSyncedScenarioKey = null;
+
+  function syncRecapFromScenario(key, force = false) {
+    if (!recapTitleInput || !recapDurationInput || !recapMilestonesInput) return;
+    if (!force && lastSyncedScenarioKey === key) return;
+    const scenario = SCENARIOS[key] || SCENARIOS.auth;
+    lastSyncedScenarioKey = key;
+    recapTitleInput.value = scenario.title;
+    recapDurationInput.value = String(scenario.duration);
+    recapMilestonesInput.value = [
+      scenario.hardStop.done,
+      `Next step queued: ${scenario.hardStop.next}`,
+      'Stopped cleanly at 00:00 with 1-tap Continue in New Chat handoff',
+    ].join('\n');
+    renderRecapCard();
+  }
+
+  function getDocsRecapInput() {
+    const key = scenarioSelect ? scenarioSelect.value : 'auth';
+    const scenario = SCENARIOS[key] || SCENARIOS.auth;
+    return {
+      title: recapTitleInput ? recapTitleInput.value.trim() || scenario.title : scenario.title,
+      durationMinutes: recapDurationInput ? Number(recapDurationInput.value) || scenario.duration : scenario.duration,
+      client: recapClientSelect ? recapClientSelect.value : 'chatgpt',
+      milestones: recapMilestonesInput ? recapMilestonesInput.value : '',
+      percentElapsed: 100,
+    };
+  }
+
+  function renderRecapCard() {
+    if (!recapCanvas || !window.TimeboxRecapCard) return;
+    window.TimeboxRecapCard.renderRecapToCanvas(recapCanvas, getDocsRecapInput());
+  }
+
+  function setRecapStatus(msg) {
+    if (!recapStatusEl) return;
+    recapStatusEl.textContent = msg;
+    window.setTimeout(() => {
+      if (recapStatusEl.textContent === msg) recapStatusEl.textContent = '';
+    }, 2600);
+  }
 
   function renderDemo() {
     const key = scenarioSelect ? scenarioSelect.value : 'auth';
@@ -245,6 +300,11 @@
       linkChatgpt.href = links.chatgpt;
       linkClaude.href = links.claude;
       linkGemini.href = links.gemini;
+      if (recapStudio) {
+        recapStudio.hidden = false;
+        syncRecapFromScenario(key);
+        renderRecapCard();
+      }
     } else {
       const content =
         phase === 'roadmap'
@@ -258,6 +318,13 @@
         <p><strong>Next prompt:</strong> ${content.prompt}</p>
       `;
       handoffBox.hidden = true;
+      if (recapStudio) {
+        recapStudio.hidden = !recapManualOpen;
+        if (recapManualOpen) {
+          syncRecapFromScenario(key);
+          renderRecapCard();
+        }
+      }
     }
   }
 
@@ -310,7 +377,101 @@
   }
 
   if (scenarioSelect) {
-    scenarioSelect.addEventListener('change', renderDemo);
+    scenarioSelect.addEventListener('change', () => {
+      syncRecapFromScenario(scenarioSelect.value, true);
+      renderDemo();
+    });
+  }
+
+  if (toggleRecapBtn && recapStudio) {
+    toggleRecapBtn.addEventListener('click', () => {
+      recapManualOpen = recapStudio.hidden;
+      recapStudio.hidden = !recapManualOpen;
+      if (recapManualOpen) {
+        syncRecapFromScenario(scenarioSelect ? scenarioSelect.value : 'auth');
+        renderRecapCard();
+        recapStudio.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  }
+
+  [recapTitleInput, recapDurationInput, recapClientSelect, recapMilestonesInput].forEach((el) => {
+    if (el) {
+      el.addEventListener('input', renderRecapCard);
+      el.addEventListener('change', renderRecapCard);
+    }
+  });
+
+  function triggerDownload(url, filename) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  if (recapPngBtn) {
+    recapPngBtn.addEventListener('click', () => {
+      if (!recapCanvas || !window.TimeboxRecapCard) return;
+      const data = window.TimeboxRecapCard.renderRecapToCanvas(recapCanvas, getDocsRecapInput());
+      const slug = data.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sprint';
+      triggerDownload(recapCanvas.toDataURL('image/png'), `timebox-recap-${slug}.png`);
+      setRecapStatus('✓ Downloaded 1200×630 Sprint Recap Card (PNG).');
+    });
+  }
+
+  if (recapSvgBtn) {
+    recapSvgBtn.addEventListener('click', () => {
+      if (!window.TimeboxRecapCard) return;
+      const input = getDocsRecapInput();
+      const svg = window.TimeboxRecapCard.buildRecapSvg(input);
+      const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const slug = input.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sprint';
+      triggerDownload(url, `timebox-recap-${slug}.svg`);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      setRecapStatus('✓ Downloaded Sprint Recap Card (SVG).');
+    });
+  }
+
+  if (recapCopyImgBtn) {
+    recapCopyImgBtn.addEventListener('click', async () => {
+      if (!recapCanvas || !window.TimeboxRecapCard) return;
+      window.TimeboxRecapCard.renderRecapToCanvas(recapCanvas, getDocsRecapInput());
+      try {
+        if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+          const blob = await new Promise((resolve) => recapCanvas.toBlob(resolve, 'image/png'));
+          if (blob) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            setRecapStatus('✓ Copied Sprint Recap Card PNG to clipboard!');
+            return;
+          }
+        }
+      } catch {
+        // fallback to text
+      }
+      const text = window.TimeboxRecapCard.buildLinkedInPostText(getDocsRecapInput());
+      await copyText(text, recapCopyImgBtn);
+      setRecapStatus('✓ Copied sprint recap summary to clipboard.');
+    });
+  }
+
+  if (recapXBtn) {
+    recapXBtn.addEventListener('click', () => {
+      if (!window.TimeboxRecapCard) return;
+      const url = window.TimeboxRecapCard.buildShareOnXUrl(getDocsRecapInput());
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  if (recapLiBtn) {
+    recapLiBtn.addEventListener('click', async () => {
+      if (!window.TimeboxRecapCard) return;
+      const text = window.TimeboxRecapCard.buildLinkedInPostText(getDocsRecapInput());
+      await copyText(text, recapLiBtn);
+      setRecapStatus('✓ Copied LinkedIn recap post to clipboard!');
+    });
   }
 
   jumpButtons.forEach((btn) => {

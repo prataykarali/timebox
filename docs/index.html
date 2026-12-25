@@ -170,13 +170,28 @@
             </a>
           </div>
           <div class="trust-pills" aria-label="Key capabilities">
-            <span class="pill">npx timebox-mcp (Local STDIO MCP)</span>
-            <span class="pill">Claude Code · Gemini CLI · Codex CLI</span>
+            <span class="pill">ChatGPT · Claude · Gemini Web &amp; App</span>
             <span class="pill">Chrome / Edge / Brave Extension</span>
+            <span class="pill">Shareable Sprint Recap Cards (PNG &amp; SVG)</span>
+            <span class="pill">VS Code · Cursor · npx timebox-mcp</span>
             <span class="pill">Mobile (iOS &amp; Android) 1-Tap Deep Links</span>
-            <span class="pill">4 Ready-to-Use Daily Presets</span>
             <span class="pill">Cloudflare Worker (MCP + OpenAPI 3.1)</span>
           </div>
+
+          <figure class="hero-demo-frame">
+            <img
+              src="./assets/timebox-demo.gif"
+              alt="Timebox animated demo showing the floating countdown pill across ChatGPT, Claude, and Gemini through 4 phases, hitting 100% Hard Stop, and generating a shareable Sprint Recap Card"
+              width="860"
+              height="500"
+              loading="eager"
+            />
+            <figcaption class="hero-demo-caption">
+              Real-clock 4-phase pacing across <strong>ChatGPT</strong>, <strong>Claude</strong>, and
+              <strong>Gemini</strong> → <strong>100% Hard Stop</strong> → 1-click
+              <strong>Shareable Sprint Recap Card</strong>.
+            </figcaption>
+          </figure>
         </div>
       </section>
 
@@ -448,6 +463,9 @@
                 <button id="demo-reset" type="button" class="btn btn-secondary btn-sm">
                   ↺ Reset
                 </button>
+                <button id="demo-toggle-recap" type="button" class="btn btn-secondary btn-sm">
+                  🎨 Sprint Recap Card
+                </button>
               </div>
               <div id="demo-status-badge" class="status-badge" aria-live="polite">
                 <span id="demo-status-dot" class="status-dot" aria-hidden="true"></span>
@@ -532,6 +550,90 @@
                     >
                       ↗ Continue in Gemini
                     </a>
+                  </div>
+                </div>
+
+                <div id="recap-studio" class="recap-studio" hidden>
+                  <div class="recap-studio-header">
+                    <div>
+                      <span class="recap-studio-badge">🎨 Shareable Sprint Recap Card</span>
+                      <p class="recap-studio-sub">
+                        Customize your completed sprint takeaways and export a crisp 1200×630 PNG or
+                        SVG for X &amp; LinkedIn.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="recap-studio-grid">
+                    <div class="recap-preview-col">
+                      <div class="recap-canvas-frame">
+                        <canvas
+                          id="docs-recap-canvas"
+                          width="1200"
+                          height="630"
+                          aria-label="Live Sprint Recap Card preview"
+                        ></canvas>
+                      </div>
+                      <div class="recap-btn-row">
+                        <button id="docs-recap-png" type="button" class="btn btn-primary btn-sm">
+                          ⬇ Download PNG
+                        </button>
+                        <button id="docs-recap-svg" type="button" class="btn btn-secondary btn-sm">
+                          ⬇ Download SVG
+                        </button>
+                        <button id="docs-recap-copy-img" type="button" class="btn btn-secondary btn-sm">
+                          📋 Copy Image
+                        </button>
+                        <button id="docs-recap-x" type="button" class="btn btn-secondary btn-sm">
+                          𝕏 Share on X
+                        </button>
+                        <button id="docs-recap-li" type="button" class="btn btn-secondary btn-sm">
+                          in Copy for LinkedIn
+                        </button>
+                      </div>
+                      <p id="docs-recap-status" class="recap-status" role="status" aria-live="polite"></p>
+                    </div>
+                    <div class="recap-editor-col">
+                      <label class="recap-field">
+                        <span>Sprint Title</span>
+                        <input
+                          id="docs-recap-title"
+                          type="text"
+                          class="recap-input"
+                          maxlength="72"
+                          value="SaaS Auth Architecture"
+                        />
+                      </label>
+                      <div class="recap-field-row">
+                        <label class="recap-field">
+                          <span>Minutes</span>
+                          <input
+                            id="docs-recap-duration"
+                            type="number"
+                            class="recap-input"
+                            min="1"
+                            max="1440"
+                            value="25"
+                          />
+                        </label>
+                        <label class="recap-field">
+                          <span>AI Client</span>
+                          <select id="docs-recap-client" class="select-input">
+                            <option value="chatgpt" selected>ChatGPT</option>
+                            <option value="claude">Claude</option>
+                            <option value="gemini">Gemini</option>
+                            <option value="vscode">VS Code</option>
+                          </select>
+                        </label>
+                      </div>
+                      <label class="recap-field">
+                        <span>Milestones / Takeaways (1 per line, up to 3)</span>
+                        <textarea
+                          id="docs-recap-milestones"
+                          class="recap-textarea"
+                          rows="4"
+                        ></textarea>
+                      </label>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1025,6 +1127,7 @@ npx -y timebox-mcp checkin 60 "Review PR #42" --client claude</pre>
       </div>
     </footer>
 
+    <script src="./recap-card.js" defer></script>
     <script src="./app.js" defer></script>
   </body>
 </html>

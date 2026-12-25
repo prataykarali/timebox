@@ -553,6 +553,152 @@ a {
 .deeplink-btn.claude { border-color: rgba(245, 158, 11, 0.5); }
 .deeplink-btn.gemini { border-color: rgba(56, 189, 248, 0.5); }
 
+/* Hero Animated Demo Showcase */
+.hero-demo-frame {
+  margin: 34px auto 0;
+  max-width: 880px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: rgba(14, 21, 37, 0.88);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.hero-demo-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+}
+
+.hero-demo-caption {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.hero-demo-caption strong {
+  color: var(--text-soft);
+}
+
+/* Sprint Recap Card Studio */
+.recap-studio {
+  background: linear-gradient(160deg, rgba(14, 23, 42, 0.96), rgba(11, 17, 32, 0.98));
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.recap-studio[hidden] {
+  display: none;
+}
+
+.recap-studio-badge {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #7dd3fc;
+}
+
+.recap-studio-sub {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.recap-studio-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.recap-preview-col {
+  display: grid;
+  gap: 10px;
+}
+
+.recap-canvas-frame {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #070b14;
+  aspect-ratio: 1200 / 630;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+.recap-canvas-frame canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.recap-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recap-status {
+  margin: 0;
+  min-height: 18px;
+  font-size: 0.82rem;
+  color: #34d399;
+}
+
+.recap-editor-col {
+  display: grid;
+  gap: 10px;
+}
+
+.recap-field {
+  display: grid;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.recap-field-row {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px;
+}
+
+.recap-input,
+.recap-textarea {
+  width: 100%;
+  background: var(--bg-code);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 0.85rem;
+}
+
+.recap-textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.recap-input:focus,
+.recap-textarea:focus {
+  outline: none;
+  border-color: var(--phase-roadmap);
+}
+
+@media (max-width: 820px) {
+  .recap-studio-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* 1-Click IDE Install Bar */
 .oneclick-install-bar {
   display: flex;

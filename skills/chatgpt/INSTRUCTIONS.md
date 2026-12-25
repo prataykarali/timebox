@@ -1,6 +1,9 @@
-# Timebox — ChatGPT Custom GPT Instructions
+# Timebox — ChatGPT Web & App Instructions
 
-> **Setup:** Copy everything below the horizontal rule into your Custom GPT's **Instructions** box. To enable real clock checks and proactive check-ins, open **Actions -> Create new action -> Import from URL** and enter `https://<your-worker>.workers.dev/openapi.json` (plus your Bearer `TIMEBOX_API_KEY` if enabled).
+> **30-Second Setup (No Coding Required):**
+> 1. Open [ChatGPT](https://chatgpt.com) → **Explore GPTs → Create → Configure**, name it **Timebox**, and paste everything below the line into **Instructions** *(or paste into **Settings → Personalization → Custom Instructions** to use it in every chat on web & mobile)*.
+> 2. Say: *"Start a 25-minute timebox to outline my presentation."*
+> 3. *(Optional)* Pair with the free **Timebox Chrome/Edge Extension** for a live floating countdown pill, or import `https://<your-worker>.workers.dev/openapi.json` under **Actions → Import from URL** for real-clock tools and phone check-ins.
 
 ---
 
