@@ -1,0 +1,31 @@
+.git
+.github
+.DS_Store
+Thumbs.db
+
+# Environment & secrets
+.env
+.env*
+.dev.vars
+.dev.vars.*
+.wrangler
+
+# Dependencies & build/test artifacts
+**/node_modules
+**/dist
+**/build
+**/coverage
+*.log
+
+# Non-CLI repository directories not needed for the timebox-mcp container build
+assets
+clients
+docs
+extension
+marketing
+mobile
+pr-assets
+scripts
+server
+skills
+cli/test
