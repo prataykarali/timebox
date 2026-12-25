@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.prataykarali/timebox",
+  "description": "Real-time 4-phase AI pacing, hard-stop recaps, and proactive check-ins for AI chat assistants.",
+  "repository": {
+    "url": "https://github.com/prataykarali/timebox",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "timebox-mcp",
+      "version": "1.0.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "TIMEBOX_STATE_FILE",
+          "description": "Optional file path for persisting local Timebox sessions and scheduled check-ins (defaults to ~/.timebox/state.json).",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "DEFAULT_TIMEZONE",
+          "description": "Fallback IANA timezone for get_time and start_timebox (defaults to UTC).",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}
