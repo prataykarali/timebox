@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Timebox</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">⏱</span>
+          <span>Timebox</span>
+        </div>
+        <button type="button" class="link-btn" id="open-options">⚙ Settings</button>
+      </header>
+
+      <section class="timer-card" id="timer-card">
+        <div class="timer-top">
+          <span class="phase-pill" id="phase-pill">Ready</span>
+          <span class="pct-label" id="pct-label">0%</span>
+        </div>
+        <div class="timer-clock" id="timer-clock">25:00</div>
+        <div class="segments" aria-hidden="true">
+          <div class="seg roadmap" data-seg="roadmap"></div>
+          <div class="seg focus" data-seg="focus"></div>
+          <div class="seg wrapup" data-seg="wrapup"></div>
+          <div class="seg hard_stop" data-seg="hard_stop"></div>
+        </div>
+        <p class="guidance" id="guidance">Pick a duration and start a focused AI session.</p>
+      </section>
+
+      <section class="controls-card">
+        <div class="presets" id="presets">
+          <button type="button" class="preset-btn" data-min="15">15m</button>
+          <button type="button" class="preset-btn is-selected" data-min="25">25m</button>
+          <button type="button" class="preset-btn" data-min="45">45m</button>
+          <button type="button" class="preset-btn" data-min="60">60m</button>
+          <input
+            type="number"
+            id="custom-min"
+            class="custom-input"
+            min="1"
+            max="1440"
+            placeholder="min"
+            aria-label="Custom minutes"
+          />
+        </div>
+        <input
+          type="text"
+          id="topic-input"
+          class="text-input"
+          maxlength="120"
+          placeholder="Optional topic (e.g. System Design Prep)"
+          aria-label="Session topic"
+        />
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="start-btn">▶ Start 25m</button>
+          <button type="button" class="btn btn-secondary" id="reset-btn">↺ Reset</button>
+        </div>
+      </section>
+
+      <section class="checkin-card">
+        <div class="section-title">
+          <span>🔔 Remind Me Later</span>
+          <span class="badge-mode" id="worker-badge">Local Alerts</span>
+        </div>
+        <input
+          type="text"
+          id="checkin-msg"
+          class="text-input"
+          maxlength="200"
+          placeholder="Reminder note (e.g. Review PR #42)"
+          aria-label="Reminder note"
+        />
+        <div class="checkin-row">
+          <select id="checkin-delay" class="select-input" aria-label="Delay minutes">
+            <option value="15">In 15 min</option>
+            <option value="30" selected>In 30 min</option>
+            <option value="60">In 1 hour</option>
+            <option value="120">In 2 hours</option>
+          </select>
+          <select id="checkin-client" class="select-input" aria-label="Target AI client">
+            <option value="chatgpt">ChatGPT</option>
+            <option value="claude">Claude</option>
+            <option value="gemini">Gemini</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" id="checkin-btn">Set</button>
+        </div>
+        <p class="status-msg" id="status-msg" role="status" aria-live="polite"></p>
+        <ul class="checkin-list" id="checkin-list"></ul>
+      </section>
+    </main>
+    <script type="module" src="./popup.js"></script>
+  </body>
+</html>

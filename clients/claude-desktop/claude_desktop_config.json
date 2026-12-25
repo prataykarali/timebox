@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "timebox": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://<your-worker>.workers.dev/mcp",
+        "--header",
+        "Authorization:Bearer YOUR_TIMEBOX_API_KEY"
+      ]
+    }
+  }
+}

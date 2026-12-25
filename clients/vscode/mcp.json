@@ -1,0 +1,19 @@
+{
+  "servers": {
+    "timebox": {
+      "type": "http",
+      "url": "https://<your-worker>.workers.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:timebox_api_key}"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "timebox_api_key",
+      "description": "Timebox Worker API Key (leave blank if TIMEBOX_API_KEY is not set)",
+      "password": true
+    }
+  ]
+}

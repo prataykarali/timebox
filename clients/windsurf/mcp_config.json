@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "timebox": {
+      "serverUrl": "https://<your-worker>.workers.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_TIMEBOX_API_KEY"
+      }
+    }
+  }
+}
