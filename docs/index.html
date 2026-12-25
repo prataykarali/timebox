@@ -6,7 +6,7 @@
     <title>Timebox — Give ChatGPT, Claude &amp; Gemini a Real Clock &amp; Hard Stop</title>
     <meta
       name="description"
-      content="Open-source skill pack and free Cloudflare Worker (MCP + OpenAPI 3.1) giving ChatGPT, Claude, and Gemini real wall-clock awareness, 4-phase pacing, a 100% hard stop, and proactive check-ins."
+      content="Open-source AI timeboxing: zero-config npx timebox-mcp CLI, Chrome Extension, 4 ready-to-use daily presets, and free Cloudflare Worker (MCP + OpenAPI 3.1) giving ChatGPT, Claude, and Gemini a real clock, 4-phase pacing, a 100% hard stop, and proactive check-ins."
     />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://prataykarali.github.io/timebox/" />
@@ -60,12 +60,12 @@
             "@type": "SoftwareApplication",
             "name": "Timebox",
             "applicationCategory": "ProductivityApplication",
-            "operatingSystem": "Web, ChatGPT, Claude, Gemini, Cloudflare Workers",
+            "operatingSystem": "Web, macOS, Linux, Windows, Chrome, ChatGPT, Claude, Gemini, Cursor, Windsurf, VS Code, Cloudflare Workers",
             "url": "https://prataykarali.github.io/timebox/",
             "codeRepository": "https://github.com/prataykarali/timebox",
             "license": "https://opensource.org/licenses/MIT",
             "softwareVersion": "1.0.0",
-            "description": "Open-source skill pack and free-tier Cloudflare Worker (MCP Streamable HTTP + OpenAPI 3.1) giving ChatGPT, Claude, and Gemini real wall-clock awareness, 4-phase time-budgeted pacing, a 100% hard stop, and proactive check-ins with 1-tap AI deep links.",
+            "description": "Open-source zero-config npx timebox-mcp STDIO CLI, Chrome/Edge/Brave Extension, 4 ready-to-use daily presets, downloadable Skill Pack, and free-tier Cloudflare Worker (MCP Streamable HTTP + OpenAPI 3.1) giving ChatGPT, Claude, and Gemini real wall-clock awareness, 4-phase time-budgeted pacing, a 100% hard stop, and proactive check-ins with 1-tap AI deep links.",
             "offers": {
               "@type": "Offer",
               "price": "0",
@@ -122,8 +122,10 @@
         </a>
         <nav class="nav-links" aria-label="Primary navigation">
           <a href="#pacing">4-Phase Model</a>
-          <a href="#playground">Interactive Demo</a>
-          <a href="#setup">30s Setup</a>
+          <a href="#presets">Daily Presets</a>
+          <a href="#compare">Compare</a>
+          <a href="#playground">Demo</a>
+          <a href="#setup">Setup</a>
           <a href="#faq">FAQ</a>
         </nav>
         <a
@@ -168,10 +170,10 @@
             </a>
           </div>
           <div class="trust-pills" aria-label="Key capabilities">
-            <span class="pill">ChatGPT Custom GPT + OpenAPI 3.1</span>
-            <span class="pill">Claude Skill + Streamable HTTP MCP</span>
-            <span class="pill">Gemini Gem + Standalone Fallback</span>
-            <span class="pill">Telegram · Discord · ntfy · Webhook Pings</span>
+            <span class="pill">npx timebox-mcp (Local STDIO MCP)</span>
+            <span class="pill">Chrome / Edge / Brave Extension</span>
+            <span class="pill">4 Ready-to-Use Daily Presets</span>
+            <span class="pill">Cloudflare Worker (MCP + OpenAPI 3.1)</span>
           </div>
         </div>
       </section>
@@ -219,6 +221,196 @@
                 1-tap <strong>Continue in New Chat</strong> handoff prompt.
               </p>
             </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ready-to-Use Daily Presets -->
+      <section class="section" id="presets">
+        <div class="container">
+          <div class="section-header">
+            <h2>Ready-to-Use Daily Presets (<code>skills/presets/</code>)</h2>
+            <p>
+              Paste a battle-tested workflow into ChatGPT, Claude, or Gemini in 5 seconds. Works
+              both with a live clock (<code>npx timebox-mcp</code> or Cloudflare Worker) and
+              standalone with zero setup.
+            </p>
+          </div>
+          <div class="preset-grid">
+            <a
+              class="preset-card"
+              href="https://github.com/prataykarali/timebox/blob/main/skills/presets/20min-tutor.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="preset-top">
+                <span class="preset-badge">20 min</span>
+                <span class="card-link">Open preset ↗</span>
+              </div>
+              <h3>🎓 20-Min Tutor</h3>
+              <p>
+                Master any concept, API, or research paper in interactive chunks without AI yapping.
+              </p>
+              <div class="preset-output">
+                <strong>At 00:00:</strong> 3-question recall quiz + 3-bullet cheatsheet + 24h review
+                option.
+              </div>
+            </a>
+
+            <a
+              class="preset-card"
+              href="https://github.com/prataykarali/timebox/blob/main/skills/presets/45min-deep-work.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="preset-top">
+                <span class="preset-badge">45 min</span>
+                <span class="card-link">Open preset ↗</span>
+              </div>
+              <h3>🧠 45-Min Deep Work</h3>
+              <p>
+                Ship a PR, technical spec, draft, or bug fix inside one distraction-free sprint
+                block.
+              </p>
+              <div class="preset-output">
+                <strong>At 00:00:</strong> 3-bullet sprint recap + scheduled 10-min break check-in
+                ping.
+              </div>
+            </a>
+
+            <a
+              class="preset-card"
+              href="https://github.com/prataykarali/timebox/blob/main/skills/presets/15min-mock-interview.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="preset-top">
+                <span class="preset-badge">15 min</span>
+                <span class="card-link">Open preset ↗</span>
+              </div>
+              <h3>🎤 15-Min Mock Interview</h3>
+              <p>
+                Run crisp system design, coding, behavioral, or product rounds under real clock
+                pressure.
+              </p>
+              <div class="preset-output">
+                <strong>At 00:00:</strong> Strict cutoff + 1–5 rubric scorecard + targeted drill
+                prompt.
+              </div>
+            </a>
+
+            <a
+              class="preset-card"
+              href="https://github.com/prataykarali/timebox/blob/main/skills/presets/1hr-dot-checkin.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="preset-top">
+                <span class="preset-badge">60 min</span>
+                <span class="card-link">Open preset ↗</span>
+              </div>
+              <h3>🔔 1-Hr &ldquo;Free Dot&rdquo; Check-In</h3>
+              <p>
+                Turn any LLM into a proactive accountability partner that pings you back into chat
+                on schedule.
+              </p>
+              <div class="preset-output">
+                <strong>At 00:00:</strong> Scheduled notification + 1-tap pre-loaded deep link back
+                into AI.
+              </div>
+            </a>
+          </div>
+          <div class="section-cta">
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/prataykarali/timebox/blob/main/skills/presets/README.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Browse All Presets &amp; Platform Guide →
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Comparison Section -->
+      <section class="section" id="compare">
+        <div class="container">
+          <div class="section-header">
+            <h2>Timebox vs. Vanilla ChatGPT / Claude / Gemini vs. Paid Companions</h2>
+            <p>
+              Keep the AI models you already use — add strict wall-clock pacing, proactive
+              check-ins, and local-first privacy for $0.
+            </p>
+          </div>
+          <div class="compare-shell">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th scope="col">Capability</th>
+                  <th scope="col" class="col-timebox">⏱ Timebox (Open Source)</th>
+                  <th scope="col">Vanilla ChatGPT / Claude / Gemini</th>
+                  <th scope="col">Paid AI Companions (Dot, Rewind/Limitless, etc.)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="compare-feature">Hard-Stop Pacing (00:00)</td>
+                  <td class="col-timebox compare-good">
+                    ✓ Strict 00:00 cutoff + 3-bullet Done/Open/Next recap &amp; handoff prompt
+                  </td>
+                  <td class="compare-bad">✗ No wall clock; rambles indefinitely into tangents</td>
+                  <td class="compare-warn">
+                    ⚠ Soft reminders only; rarely enforces hard-stop cutoffs
+                  </td>
+                </tr>
+                <tr>
+                  <td class="compare-feature">4-Phase Structure</td>
+                  <td class="col-timebox compare-good">
+                    ✓ Automatic 0–25% Roadmap → 25–75% Focus → 75–95% Wrap-Up → 100% Hard Stop
+                  </td>
+                  <td class="compare-bad">✗ Unstructured chat; easily drifts off goal</td>
+                  <td class="compare-bad">✗ Open-ended companion chat without sprint phasing</td>
+                </tr>
+                <tr>
+                  <td class="compare-feature">Proactive Check-Ins</td>
+                  <td class="col-timebox compare-good">
+                    ✓ 1-tap deep links via Desktop alerts, Chrome Alarms, Telegram, Discord, ntfy,
+                    or Webhooks
+                  </td>
+                  <td class="compare-bad">✗ Passive; never pings you back into a session</td>
+                  <td class="compare-warn">
+                    ⚠ Push check-ins, but locked inside a proprietary app
+                  </td>
+                </tr>
+                <tr>
+                  <td class="compare-feature">Local-First Privacy</td>
+                  <td class="col-timebox compare-good">
+                    ✓ 100% local (<code>~/.timebox/state.json</code> + Chrome storage) or
+                    self-hosted Cloudflare KV
+                  </td>
+                  <td class="compare-warn">⚠ Cloud chat history only</td>
+                  <td class="compare-bad">✗ Always-on cloud capture / vendor-hosted memory</td>
+                </tr>
+                <tr>
+                  <td class="compare-feature">MCP Compatibility</td>
+                  <td class="col-timebox compare-good">
+                    ✓ STDIO (<code>npx timebox-mcp</code>) + Streamable HTTP (<code>/mcp</code>) +
+                    Smithery / Glama / MCP Registry
+                  </td>
+                  <td class="compare-warn">⚠ Client-dependent; no built-in timebox MCP tools</td>
+                  <td class="compare-bad">✗ Closed proprietary ecosystems</td>
+                </tr>
+                <tr>
+                  <td class="compare-feature">Cost</td>
+                  <td class="col-timebox compare-good">
+                    ✓ $0 — MIT Open Source (free CLI, extension &amp; Cloudflare Free Tier)
+                  </td>
+                  <td class="compare-bad">Free–$20+/mo (still no clock or hard stop)</td>
+                  <td class="compare-bad">$12–$30+/mo subscription</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -518,37 +710,116 @@
         </div>
       </section>
 
-      <!-- Free Cloudflare Worker Highlights -->
-      <section class="section">
+      <!-- Surfaces: Local CLI, Chrome Extension & Free Cloudflare Worker -->
+      <section class="section" id="surfaces">
         <div class="container">
           <div class="section-header">
-            <h2>One Free Cloudflare Worker, Dual Protocol</h2>
+            <h2>Start Locally in 10 Seconds, or Go Cloud for Free</h2>
             <p>
-              Zero-dependency TypeScript backend running inside Cloudflare's free tier (100,000
-              requests/day + KV + 1-minute Cron Triggers).
+              Use the zero-config <code>npx timebox-mcp</code> CLI, the Chrome / Edge / Brave
+              Extension, or deploy the dual-protocol Cloudflare Worker on the free tier.
             </p>
           </div>
           <div class="feature-grid">
-            <article class="feature-card">
-              <h3>MCP + OpenAPI 3.1</h3>
+            <article class="feature-card feature-card-flex">
+              <h3>Zero-Config Local CLI (<code>npx timebox-mcp</code>)</h3>
               <p>
-                Exposes Streamable HTTP MCP at <code>/mcp</code> and a valid OpenAPI 3.1 schema at
-                <code>/openapi.json</code> from the same Worker.
+                Run a local STDIO MCP server for Claude Desktop, Cursor, Windsurf, and VS Code with
+                <code>~/.timebox/state.json</code> persistence and native desktop/terminal alerts —
+                no cloud account required.
               </p>
+              <div class="inline-cmd">
+                <code id="code-cli-card">npx -y timebox-mcp init</code>
+                <button type="button" class="copy-btn" data-copy-target="code-cli-card">Copy</button>
+              </div>
+              <div class="feature-card-links">
+                <a
+                  class="card-link"
+                  href="https://github.com/prataykarali/timebox/blob/main/cli/README.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  CLI Guide ↗
+                </a>
+                <a
+                  class="card-link"
+                  href="https://github.com/prataykarali/timebox/blob/main/smithery.yaml"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Smithery
+                </a>
+                <a
+                  class="card-link"
+                  href="https://github.com/prataykarali/timebox/blob/main/glama.json"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Glama
+                </a>
+                <a
+                  class="card-link"
+                  href="https://github.com/prataykarali/timebox/blob/main/server.json"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  MCP Registry
+                </a>
+              </div>
             </article>
-            <article class="feature-card">
-              <h3>Dot-Style Proactive Check-Ins</h3>
+
+            <article class="feature-card feature-card-flex">
+              <h3>Chrome / Edge / Brave Extension</h3>
               <p>
-                Say <em>"ping me in 1 hour to review the PR"</em> and get a Telegram, Discord, ntfy,
-                or webhook push with a 1-tap deep link back into chat.
+                Manifest V3 extension that injects a draggable floating 4-phase countdown pill onto
+                ChatGPT, Claude, and Gemini with 1-click <strong>Wrap Up &amp; New Chat</strong>
+                and local <code>chrome.alarms</code> check-ins.
               </p>
+              <div class="feature-card-links">
+                <a
+                  class="card-link"
+                  href="https://github.com/prataykarali/timebox/blob/main/extension/README.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Extension Docs ↗
+                </a>
+                <a
+                  class="card-link"
+                  href="https://github.com/prataykarali/timebox/releases/latest"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Download Release ZIP ↗
+                </a>
+              </div>
             </article>
-            <article class="feature-card">
-              <h3>Privacy-First &amp; Self-Hosted</h3>
+
+            <article class="feature-card feature-card-flex">
+              <h3>Free Cloudflare Worker (MCP + OpenAPI 3.1)</h3>
               <p>
-                Optional constant-time Bearer / <code>X-API-Key</code> auth, zero third-party
-                analytics, MIT licensed, and deploys in under 2 minutes.
+                Zero-dependency TypeScript Worker on Cloudflare&rsquo;s free tier (100k req/day + KV
+                + 1-min Cron) exposing <code>/mcp</code> and <code>/openapi.json</code> with
+                Telegram, Discord, ntfy, and webhook proactive pings.
               </p>
+              <div class="feature-card-links">
+                <a
+                  class="card-link"
+                  href="https://github.com/prataykarali/timebox#deploy-to-cloudflare-free-tier"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  2-Min Deploy Guide ↗
+                </a>
+                <a
+                  class="card-link"
+                  href="https://github.com/prataykarali/timebox/blob/main/clients/README.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  1-Click Client Configs ↗
+                </a>
+              </div>
             </article>
           </div>
         </div>
@@ -605,6 +876,27 @@
             href="https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip"
           >
             Skill Pack ZIP
+          </a>
+          <a
+            href="https://github.com/prataykarali/timebox/blob/main/skills/presets/README.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Daily Presets
+          </a>
+          <a
+            href="https://github.com/prataykarali/timebox/blob/main/CONTRIBUTING.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Contributing
+          </a>
+          <a
+            href="https://github.com/prataykarali/timebox/blob/main/CHANGELOG.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Changelog
           </a>
           <a href="./llms.txt">llms.txt</a>
           <a href="./sitemap.xml">Sitemap</a>

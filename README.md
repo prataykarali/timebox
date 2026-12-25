@@ -8,9 +8,14 @@
 [![Chrome / Edge Extension](https://img.shields.io/badge/Extension-Chrome%20%2F%20Edge%20MV3-4285F4?logo=googlechrome&logoColor=white)](./extension)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20Free%20Tier-F38020?logo=cloudflare&logoColor=white)](./server)
 [![MCP Compatible](https://img.shields.io/badge/MCP-STDIO%20%2B%20Streamable%20HTTP-7C3AED)](./cli/src/mcp-stdio.ts)
+[![Smithery MCP](https://img.shields.io/badge/Smithery-smithery.yaml-F97316)](./smithery.yaml)
+[![Glama MCP](https://img.shields.io/badge/Glama-glama.json-10B981)](./glama.json)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-server.json-6366F1)](./server.json)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1.0-6BA539)](./server/src/openapi.ts)
 
-**[Live Interactive Demo & Site](https://prataykarali.github.io/timebox/)** · **[1-Click Skill Pack (`timebox-skills.zip`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip)** · **[Browser Extension (`extension/`)](./extension/README.md)** · **[1-Click Client Configs (`clients/`)](./clients/README.md)** · **[Launch Kit](./marketing/LAUNCH_KIT.md)**
+**[Live Interactive Demo & Site](https://prataykarali.github.io/timebox/)** · **[Daily Presets (`skills/presets/`)](./skills/presets/README.md)** · **[1-Click Skill Pack (`timebox-skills.zip`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip)** · **[Browser Extension (`extension/`)](./extension/README.md)** · **[1-Click Client Configs (`clients/`)](./clients/README.md)** · **[Changelog](./CHANGELOG.md)** · **[Contributing](./CONTRIBUTING.md)**
+
+![Timebox Demo](assets/timebox-demo.svg)
 
 ---
 
@@ -25,6 +30,32 @@ LLMs have **no sense of time**. Ask for a 20-minute brainstorm and they will hap
 3. **1-Click AI Client Configs (`clients/`)** — Drop-in MCP config templates for **Claude Desktop**, **Cursor**, **Windsurf**, and **VS Code**.
 4. **Downloadable Skill Pack (`skills/`)** — Ready-to-paste pacing instructions for **ChatGPT Custom GPTs**, **Claude Skills**, and **Gemini Gems** (works standalone *or* connected to MCP / OpenAPI).
 5. **Free Cloudflare Worker (`server/`)** — Zero-dependency TypeScript Worker exposing **MCP Streamable HTTP** (`/mcp`) + **OpenAPI 3.1 REST** (`/openapi.json`) + **Cron & KV** proactive check-ins to **Telegram, Discord, ntfy, or webhooks** with a **1-tap deep link** back into chat.
+
+### Why Timebox? (vs. Vanilla AI & Paid Companions)
+
+| Capability | ⏱️ **Timebox** | Vanilla ChatGPT / Claude / Gemini | Paid AI Companions *(Dot, Rewind/Limitless, etc.)* |
+| --- | --- | --- | --- |
+| **Hard-Stop Pacing (`00:00`)** | ✅ Strict `00:00` cutoff + 3-bullet Done/Open/Next recap & handoff prompt | ❌ No clock; rambles indefinitely into tangents | ⚠️ Soft reminders only; rarely enforces hard-stop chat cutoffs |
+| **4-Phase Structure** | ✅ Automatic `0–25%` Roadmap → `25–75%` Focus → `75–95%` Wrap-Up → `100%` Hard Stop | ❌ Unstructured chat; drifts off goal | ❌ Open-ended companion chat without sprint phasing |
+| **Proactive Check-Ins** | ✅ 1-tap deep links via Desktop alerts, Chrome Alarms, Telegram, Discord, ntfy, or Webhooks | ❌ Passive; never pings you back into a session | ✅ Push check-ins, but locked inside a proprietary app |
+| **Local-First Privacy** | ✅ 100% local (`~/.timebox/state.json` + Chrome storage) or self-hosted on your own Cloudflare account | ⚠️ Cloud chat history only | ❌ Always-on cloud capture / vendor-hosted memory |
+| **MCP Compatibility** | ✅ STDIO (`npx timebox-mcp`) + Streamable HTTP (`/mcp`) + [Smithery](./smithery.yaml) / [Glama](./glama.json) / [MCP Registry](./server.json) | ⚠️ Client-dependent; no built-in timebox MCP tools | ❌ Closed proprietary ecosystems |
+| **Cost** | ✅ **$0** — MIT Open Source (free local CLI, extension & Cloudflare Free Tier) | 💲 Free–$20+/mo *(still no clock or hard stop)* | 💲 $12–$30+/mo subscription |
+
+---
+
+## 🎯 Ready-to-Use Daily Presets (`skills/presets/`)
+
+Copy-paste a battle-tested workflow into **ChatGPT**, **Claude**, or **Gemini** in 5 seconds. Every preset enforces the 4-phase pacing model and works **both** with a live clock (`npx timebox-mcp` or Cloudflare Worker) **and** standalone with zero setup.
+
+| Preset | Duration | Best For | Output at `00:00` Hard Stop | Link |
+| --- | --- | --- | --- | --- |
+| **🎓 20-Min Tutor** | `20 min` | Learning any concept, API, or paper without AI yapping | 3-question recall quiz + 3-bullet cheatsheet + 24h review ping | [`skills/presets/20min-tutor.md`](./skills/presets/20min-tutor.md) |
+| **🧠 45-Min Deep Work** | `45 min` | Shipping a PR, spec, draft, or bug fix in one focus block | 3-bullet sprint recap + 10-min break check-in ping | [`skills/presets/45min-deep-work.md`](./skills/presets/45min-deep-work.md) |
+| **🎤 15-Min Mock Interview** | `15 min` | System design, coding, behavioral, or product mock rounds | Strict cutoff + 1–5 rubric scorecard + targeted drill prompt | [`skills/presets/15min-mock-interview.md`](./skills/presets/15min-mock-interview.md) |
+| **🔔 1-Hr "Free Dot" Check-In** | `60 min` | Proactive accountability ping & 1-tap return to chat | Scheduled notification + pre-loaded deep link back into AI | [`skills/presets/1hr-dot-checkin.md`](./skills/presets/1hr-dot-checkin.md) |
+
+👉 Browse platform setup instructions and contribution tips in **[`skills/presets/README.md`](./skills/presets/README.md)**.
 
 ---
 
@@ -305,6 +336,8 @@ node scripts/validate-repo.mjs
 
 ```text
 timebox/
+├── assets/
+│   └── timebox-demo.svg           # Animated 4-phase hard-stop & proactive check-in SVG demo
 ├── cli/                           # Zero-config npx timebox-mcp CLI & local STDIO MCP server
 │   ├── src/
 │   │   ├── bin.ts                 # Executable CLI entrypoint (serve / init / --help)
@@ -330,8 +363,9 @@ timebox/
 │   ├── windsurf/
 │   ├── vscode/
 │   └── README.md
-├── skills/                        # Downloadable Skill Pack
+├── skills/                        # Downloadable Skill Pack & Daily Presets
 │   ├── README.md                  # Skill pack overview
+│   ├── presets/                   # Ready-to-use daily workflows (20m Tutor, 45m Deep Work, 15m Interview, 1h Check-In)
 │   ├── chatgpt/INSTRUCTIONS.md    # ChatGPT Custom GPT instructions
 │   ├── claude/SKILL.md            # Claude Skill (YAML frontmatter + MCP rules)
 │   └── gemini/INSTRUCTIONS.md     # Gemini Gem instructions
@@ -350,9 +384,22 @@ timebox/
 │   ├── extension-release.yml      # Extension validation, tests & zip release packaging
 │   ├── pages.yml                  # Automatic GitHub Pages deployment for docs/
 │   └── release.yml                # Automated timebox-skills.zip release packaging
+├── smithery.yaml                  # Smithery MCP directory manifest
+├── glama.json                     # Glama MCP directory manifest
+├── server.json                    # Official MCP Registry manifest (io.github.prataykarali/timebox)
+├── CONTRIBUTING.md                # Contributor guide (presets, clients, channels, PR checklist)
+├── CHANGELOG.md                   # Release history & phase milestones
 ├── LICENSE                        # MIT
 └── README.md
 ```
+
+---
+
+## 🤝 MCP Registries, Contributing & Releases
+
+- **MCP Directory Manifests:** [Smithery (`smithery.yaml`)](./smithery.yaml) · [Glama (`glama.json`)](./glama.json) · [Official MCP Registry (`server.json`)](./server.json)
+- **Want to contribute a preset, client config, or notification channel?** Read [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+- **See what shipped in each release:** Read [`CHANGELOG.md`](./CHANGELOG.md).
 
 ---
 
