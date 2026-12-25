@@ -1,6 +1,6 @@
 {
   "name": "timebox-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zero-config local STDIO MCP server and setup CLI for Timebox real-time AI pacing and proactive check-ins.",
   "type": "module",
   "license": "MIT",
