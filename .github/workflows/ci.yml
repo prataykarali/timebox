@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-validate:
+    name: Typecheck, Lint, Tests & Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install server dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: TypeScript typecheck
+        working-directory: server
+        run: npm run typecheck
+
+      - name: Lint server code
+        working-directory: server
+        run: npm run lint
+
+      - name: Run unit tests
+        working-directory: server
+        run: npm test
+
+      - name: Validate OpenAPI 3.1 schema
+        working-directory: server
+        run: npm run validate:openapi
+
+      - name: Validate skill pack & SEO/GEO/AEO assets
+        run: node scripts/validate-repo.mjs

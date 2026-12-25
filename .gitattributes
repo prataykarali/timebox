@@ -1,0 +1,9 @@
+# Normalize line endings across platforms
+* text=auto eol=lf
+
+# GitHub Linguist language classification
+*.ts linguist-language=TypeScript
+*.md linguist-documentation=false linguist-language=Markdown
+skills/** linguist-documentation=false
+docs/** linguist-documentation=true
+package-lock.json linguist-generated=true

@@ -1,0 +1,23 @@
+{
+  "name": "timebox-server",
+  "version": "1.0.0",
+  "description": "Free-tier Cloudflare Worker exposing MCP (Streamable HTTP) and OpenAPI 3.1 REST Actions for Timebox real-time AI pacing and proactive check-ins.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "lint": "node scripts/lint.mjs",
+    "validate:openapi": "node scripts/validate-openapi.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build:check": "wrangler deploy --dry-run --outdir=.wrangler/dry-run"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250310.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9",
+    "wrangler": "^4.4.0"
+  }
+}

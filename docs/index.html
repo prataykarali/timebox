@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Timebox — Give ChatGPT, Claude &amp; Gemini a Real Clock &amp; Hard Stop</title>
+    <meta
+      name="description"
+      content="Open-source skill pack and free Cloudflare Worker (MCP + OpenAPI 3.1) giving ChatGPT, Claude, and Gemini real wall-clock awareness, 4-phase pacing, a 100% hard stop, and proactive check-ins."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://prataykarali.github.io/timebox/" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Timebox" />
+    <meta property="og:url" content="https://prataykarali.github.io/timebox/" />
+    <meta
+      property="og:title"
+      content="Timebox — Give AI a Real Clock, 4-Phase Pacing &amp; Hard Stop"
+    />
+    <meta
+      property="og:description"
+      content="Stop ChatGPT, Claude, and Gemini from rambling past your time budget. Free open-source Skill Pack + Cloudflare Worker (MCP &amp; OpenAPI 3.1) with 1-tap proactive check-ins."
+    />
+    <meta
+      property="og:image"
+      content="https://prataykarali.github.io/timebox/og-image.png"
+    />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta
+      property="og:image:alt"
+      content="Timebox: Give AI a Real Clock and Hard Stop with 4-phase pacing (0-25% Roadmap, 25-75% Focus, 75-95% Wrap-Up, 100% Hard Stop)"
+    />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Timebox — Give AI a Real Clock &amp; Hard Stop"
+    />
+    <meta
+      name="twitter:description"
+      content="Open-source Skill Pack + free Cloudflare Worker (MCP + OpenAPI 3.1) that gives ChatGPT, Claude, and Gemini real wall-clock pacing and a 100% hard stop."
+    />
+    <meta
+      name="twitter:image"
+      content="https://prataykarali.github.io/timebox/og-image.png"
+    />
+
+    <link rel="stylesheet" href="./styles.css" />
+
+    <!-- Structured Data: SoftwareApplication + FAQPage -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Timebox",
+            "applicationCategory": "ProductivityApplication",
+            "operatingSystem": "Web, ChatGPT, Claude, Gemini, Cloudflare Workers",
+            "url": "https://prataykarali.github.io/timebox/",
+            "codeRepository": "https://github.com/prataykarali/timebox",
+            "license": "https://opensource.org/licenses/MIT",
+            "softwareVersion": "1.0.0",
+            "description": "Open-source skill pack and free-tier Cloudflare Worker (MCP Streamable HTTP + OpenAPI 3.1) giving ChatGPT, Claude, and Gemini real wall-clock awareness, 4-phase time-budgeted pacing, a 100% hard stop, and proactive check-ins with 1-tap AI deep links.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does Timebox work without deploying a server?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Every skill in the downloadable Skill Pack (ChatGPT Custom GPT, Claude Skill, and Gemini Gem) includes a built-in standalone fallback mode that enforces the 4-phase pacing model and 100% hard stop immediately. Deploying the free Cloudflare Worker upgrades Timebox with a real wall clock and proactive check-in notifications."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does the 4-phase pacing model prevent AI from rambling?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Timebox divides every session into four bands: 0-25% Roadmap (locks one goal and 2-4 milestones), 25-75% Focus (tight scannable interactive chunks), 75-95% Wrap-Up (flags remaining time and stops new threads), and 100% Hard Stop (stops immediately with a 3-bullet Done/Open/Next recap and a copyable Continue in New Chat prompt)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How much does hosting the Timebox Cloudflare Worker cost?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "It is free to self-host on Cloudflare Workers' free tier, which includes 100,000 requests per day, KV storage for sessions and check-ins, and 1-minute Cron Triggers for proactive Telegram, Discord, ntfy, or webhook pings."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which AI clients are supported by Timebox?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Timebox supports ChatGPT (Custom GPTs + OpenAPI 3.1 Actions), Claude (Claude Skills/Projects + Streamable HTTP MCP), and Gemini (Gemini Gems + MCP bridges), plus 1-tap Continue in New Chat deep links for all three."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="#top" aria-label="Timebox Home">
+          <span class="brand-mark" aria-hidden="true">⏱</span>
+          <span>Timebox</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#pacing">4-Phase Model</a>
+          <a href="#playground">Interactive Demo</a>
+          <a href="#setup">30s Setup</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a
+          class="nav-cta"
+          href="https://github.com/prataykarali/timebox"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ★ Star on GitHub
+        </a>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container">
+          <div class="eyebrow">Open Source · MIT · MCP + OpenAPI 3.1 · Free Cloudflare Tier</div>
+          <h1>
+            Give AI a <span class="gradient-text">Real Clock &amp; Hard Stop</span>
+          </h1>
+          <p class="hero-sub">
+            LLMs have no sense of time. <strong>Timebox</strong> gives ChatGPT, Claude, and Gemini
+            real wall-clock awareness, 4-phase time-budgeted pacing, a ruthless 100% hard stop so
+            they stop yapping, and proactive check-ins with 1-tap deep links.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#playground">Try Interactive Demo</a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip"
+            >
+              ⬇ Download Skill Pack (.zip)
+            </a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/prataykarali/timebox"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View on GitHub
+            </a>
+          </div>
+          <div class="trust-pills" aria-label="Key capabilities">
+            <span class="pill">ChatGPT Custom GPT + OpenAPI 3.1</span>
+            <span class="pill">Claude Skill + Streamable HTTP MCP</span>
+            <span class="pill">Gemini Gem + Standalone Fallback</span>
+            <span class="pill">Telegram · Discord · ntfy · Webhook Pings</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4-Phase Pacing Model -->
+      <section class="section" id="pacing">
+        <div class="container">
+          <div class="section-header">
+            <h2>The 4-Phase Pacing Model</h2>
+            <p>
+              Every turn anchors to your real time budget so sessions stay crisp, interactive, and
+              finish cleanly before the clock hits zero.
+            </p>
+          </div>
+          <div class="phase-grid">
+            <article class="phase-card" data-phase="roadmap">
+              <span class="phase-band">0–25%</span>
+              <h3>1. Roadmap</h3>
+              <p>
+                Locks the single concrete goal, proposes 2–4 milestones sized to your budget, and
+                jumps immediately into Step 1.
+              </p>
+            </article>
+            <article class="phase-card" data-phase="focus">
+              <span class="phase-band">25–75%</span>
+              <h3>2. Focus</h3>
+              <p>
+                Works in tight, scannable interactive chunks (&lt;30s read), parks tangents, and
+                checks the real clock between turns.
+              </p>
+            </article>
+            <article class="phase-card" data-phase="wrapup">
+              <span class="phase-band">75–95%</span>
+              <h3>3. Wrap-Up</h3>
+              <p>
+                Flags remaining time clearly, stops opening new threads, and drives the highest-value
+                open item to a clean checkpoint.
+              </p>
+            </article>
+            <article class="phase-card" data-phase="hard_stop">
+              <span class="phase-band">100%</span>
+              <h3>4. Hard Stop</h3>
+              <p>
+                Stops yapping immediately. Outputs a 3-bullet recap (Done / Open / Next) + a
+                1-tap <strong>Continue in New Chat</strong> handoff prompt.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Interactive Playground -->
+      <section class="section" id="playground">
+        <div class="container">
+          <div class="section-header">
+            <h2>Live Interactive Timebox Playground</h2>
+            <p>
+              Scrub the clock or auto-play a simulated session from 0% Roadmap all the way to the
+              100% Hard Stop with working 1-tap AI deep links.
+            </p>
+          </div>
+
+          <div class="playground-shell">
+            <div class="playground-topbar">
+              <div class="playground-controls">
+                <label for="demo-scenario" class="sr-only" hidden>Session preset</label>
+                <select id="demo-scenario" class="select-input" aria-label="Choose demo scenario">
+                  <option value="auth">SaaS Auth Architecture (25m)</option>
+                  <option value="interview">System Design Interview Prep (20m)</option>
+                  <option value="launch">Product Launch Outline (15m)</option>
+                </select>
+                <button
+                  id="demo-play"
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  aria-pressed="false"
+                >
+                  ▶ Auto-Play Session
+                </button>
+                <button id="demo-reset" type="button" class="btn btn-secondary btn-sm">
+                  ↺ Reset
+                </button>
+              </div>
+              <div id="demo-status-badge" class="status-badge" aria-live="polite">
+                <span id="demo-status-dot" class="status-dot" aria-hidden="true"></span>
+                <span id="demo-status-text">23m left · 10% — Roadmap</span>
+              </div>
+            </div>
+
+            <div class="playground-body">
+              <div class="bar-wrap">
+                <div class="segmented-track" aria-hidden="true">
+                  <div class="segment roadmap active"></div>
+                  <div class="segment focus"></div>
+                  <div class="segment wrapup"></div>
+                  <div class="segment hardstop"></div>
+                </div>
+                <div class="scrubber-row">
+                  <label for="demo-slider" style="font-size: 0.82rem; color: var(--text-muted)">
+                    Elapsed:
+                  </label>
+                  <input
+                    id="demo-slider"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="10"
+                    aria-label="Scrub session progress percentage"
+                  />
+                </div>
+                <div class="phase-jumpers" role="group" aria-label="Jump to pacing phase">
+                  <button type="button" class="jump-btn is-active" data-phase="roadmap" data-pct="10">
+                    0–25% Roadmap
+                  </button>
+                  <button type="button" class="jump-btn" data-phase="focus" data-pct="50">
+                    25–75% Focus
+                  </button>
+                  <button type="button" class="jump-btn" data-phase="wrapup" data-pct="85">
+                    75–95% Wrap-Up
+                  </button>
+                  <button type="button" class="jump-btn" data-phase="hard_stop" data-pct="100">
+                    100% Hard Stop
+                  </button>
+                </div>
+              </div>
+
+              <div class="chat-sim">
+                <div id="demo-chat-tag" class="chat-tag">[Timebox: 23m left | 10% — Roadmap]</div>
+                <div id="demo-chat-response" class="chat-response"></div>
+
+                <div id="demo-handoff" class="handoff-box" hidden>
+                  <div class="handoff-header">
+                    <span class="handoff-title">1-Tap Continue in New Chat</span>
+                    <button id="demo-copy-handoff" type="button" class="copy-btn">
+                      Copy Prompt
+                    </button>
+                  </div>
+                  <pre id="demo-handoff-prompt" class="handoff-prompt"></pre>
+                  <div class="deeplink-row">
+                    <a
+                      id="deeplink-chatgpt"
+                      class="deeplink-btn chatgpt"
+                      href="https://chatgpt.com/?q=Continue%20my%20Timebox%20session"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      ↗ Continue in ChatGPT
+                    </a>
+                    <a
+                      id="deeplink-claude"
+                      class="deeplink-btn claude"
+                      href="https://claude.ai/new?q=Continue%20my%20Timebox%20session"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      ↗ Continue in Claude
+                    </a>
+                    <a
+                      id="deeplink-gemini"
+                      class="deeplink-btn gemini"
+                      href="https://gemini.google.com/app?q=Continue%20my%20Timebox%20session"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      ↗ Continue in Gemini
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 30-Second Setup Tabs -->
+      <section class="section" id="setup">
+        <div class="container">
+          <div class="section-header">
+            <h2>30-Second Setup</h2>
+            <p>
+              Works standalone immediately with zero infrastructure, or connect the free Cloudflare
+              Worker for live clock checks and proactive check-in pings.
+            </p>
+          </div>
+
+          <div class="tabs-shell">
+            <div class="tab-list" role="tablist" aria-label="AI client setup instructions">
+              <button
+                id="tab-chatgpt"
+                class="tab-btn"
+                role="tab"
+                aria-selected="true"
+                aria-controls="panel-chatgpt"
+              >
+                ChatGPT (Custom GPT)
+              </button>
+              <button
+                id="tab-claude"
+                class="tab-btn"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panel-claude"
+                tabindex="-1"
+              >
+                Claude (Skill + MCP)
+              </button>
+              <button
+                id="tab-gemini"
+                class="tab-btn"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panel-gemini"
+                tabindex="-1"
+              >
+                Gemini (Gem)
+              </button>
+            </div>
+
+            <!-- ChatGPT Panel -->
+            <div id="panel-chatgpt" class="tab-panel" role="tabpanel" aria-labelledby="tab-chatgpt">
+              <ol class="steps-list">
+                <li>
+                  Open <strong>ChatGPT → Explore GPTs → Create → Configure</strong> and name it
+                  <strong>Timebox</strong>.
+                </li>
+                <li>
+                  Paste
+                  <a
+                    href="https://github.com/prataykarali/timebox/blob/main/skills/chatgpt/INSTRUCTIONS.md"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style="text-decoration: underline"
+                    ><code>skills/chatgpt/INSTRUCTIONS.md</code></a
+                  >
+                  into <strong>Instructions</strong> (under 8,000 chars).
+                </li>
+                <li>
+                  <em>Optional live clock &amp; check-ins:</em> Click
+                  <strong>Create new action → Import from URL</strong> and paste your Worker's
+                  OpenAPI 3.1 schema URL below.
+                </li>
+              </ol>
+              <div class="code-block-wrap">
+                <div class="code-block-header">
+                  <span>OpenAPI 3.1 Action URL</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-chatgpt">
+                    Copy
+                  </button>
+                </div>
+                <pre id="code-chatgpt">https://&lt;your-worker&gt;.workers.dev/openapi.json</pre>
+              </div>
+              <div class="code-block-wrap">
+                <div class="code-block-header">
+                  <span>First Prompt to Try</span>
+                  <button type="button" class="copy-btn" data-copy-target="prompt-chatgpt">
+                    Copy
+                  </button>
+                </div>
+                <pre id="prompt-chatgpt">Start a 25-minute timebox to outline my product launch.</pre>
+              </div>
+            </div>
+
+            <!-- Claude Panel -->
+            <div
+              id="panel-claude"
+              class="tab-panel"
+              role="tabpanel"
+              aria-labelledby="tab-claude"
+              hidden
+            >
+              <ol class="steps-list">
+                <li>
+                  Upload
+                  <a
+                    href="https://github.com/prataykarali/timebox/blob/main/skills/claude/SKILL.md"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style="text-decoration: underline"
+                    ><code>skills/claude/SKILL.md</code></a
+                  >
+                  as a Claude Skill (or paste into a Claude Project's Custom Instructions).
+                </li>
+                <li>
+                  <em>Optional live clock &amp; check-ins:</em> Add your Worker's Streamable HTTP
+                  MCP endpoint to Claude Desktop / Cursor / Claude Code:
+                </li>
+              </ol>
+              <div class="code-block-wrap">
+                <div class="code-block-header">
+                  <span>MCP Configuration (JSON)</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-claude">Copy</button>
+                </div>
+                <pre id="code-claude">{
+  "mcpServers": {
+    "timebox": {
+      "url": "https://&lt;your-worker&gt;.workers.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_TIMEBOX_API_KEY"
+      }
+    }
+  }
+}</pre>
+              </div>
+            </div>
+
+            <!-- Gemini Panel -->
+            <div
+              id="panel-gemini"
+              class="tab-panel"
+              role="tabpanel"
+              aria-labelledby="tab-gemini"
+              hidden
+            >
+              <ol class="steps-list">
+                <li>
+                  Open <strong>Gemini → Gem manager → New Gem</strong> and name it
+                  <strong>Timebox</strong>.
+                </li>
+                <li>
+                  Paste
+                  <a
+                    href="https://github.com/prataykarali/timebox/blob/main/skills/gemini/INSTRUCTIONS.md"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style="text-decoration: underline"
+                    ><code>skills/gemini/INSTRUCTIONS.md</code></a
+                  >
+                  into <strong>Instructions</strong> and click <strong>Save</strong>.
+                </li>
+                <li>
+                  <em>Optional live clock:</em> If using Gemini CLI or an MCP bridge, connect to
+                  <code>https://&lt;your-worker&gt;.workers.dev/mcp</code>.
+                </li>
+              </ol>
+              <div class="code-block-wrap">
+                <div class="code-block-header">
+                  <span>First Prompt to Try</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-gemini">Copy</button>
+                </div>
+                <pre id="code-gemini">Give me a 15-minute timebox to write my weekly update.</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Free Cloudflare Worker Highlights -->
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <h2>One Free Cloudflare Worker, Dual Protocol</h2>
+            <p>
+              Zero-dependency TypeScript backend running inside Cloudflare's free tier (100,000
+              requests/day + KV + 1-minute Cron Triggers).
+            </p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <h3>MCP + OpenAPI 3.1</h3>
+              <p>
+                Exposes Streamable HTTP MCP at <code>/mcp</code> and a valid OpenAPI 3.1 schema at
+                <code>/openapi.json</code> from the same Worker.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Dot-Style Proactive Check-Ins</h3>
+              <p>
+                Say <em>"ping me in 1 hour to review the PR"</em> and get a Telegram, Discord, ntfy,
+                or webhook push with a 1-tap deep link back into chat.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Privacy-First &amp; Self-Hosted</h3>
+              <p>
+                Optional constant-time Bearer / <code>X-API-Key</code> auth, zero third-party
+                analytics, MIT licensed, and deploys in under 2 minutes.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="section" id="faq">
+        <div class="container">
+          <div class="section-header">
+            <h2>Frequently Asked Questions</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>Does Timebox work without deploying a server?</summary>
+              <p>
+                Yes. Every skill file (ChatGPT, Claude, Gemini) works standalone immediately using
+                turn-based pacing estimates and enforces the exact same 4-phase rules and 100% hard
+                stop. Deploying the free Cloudflare Worker upgrades it with a real wall clock and
+                proactive check-ins.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>How much does hosting the Cloudflare Worker cost?</summary>
+              <p>
+                $0/month for personal use. Timebox fits comfortably inside Cloudflare Workers' free
+                tier (100,000 requests/day, KV storage, and 1-minute Cron Triggers).
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>How do 1-tap "Continue in New Chat" deep links work?</summary>
+              <p>
+                Both the 100% Hard Stop recap and scheduled check-in notifications encode your
+                compact handoff prompt into <code>https://chatgpt.com/?q=...</code>,
+                <code>https://claude.ai/new?q=...</code>, or
+                <code>https://gemini.google.com/app?q=...</code> so you jump right back in with zero
+                lost context.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>Timebox</strong> · MIT License · Built for focused human-AI sessions.
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/prataykarali/timebox" target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
+          <a
+            href="https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip"
+          >
+            Skill Pack ZIP
+          </a>
+          <a href="./llms.txt">llms.txt</a>
+          <a href="./sitemap.xml">Sitemap</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
