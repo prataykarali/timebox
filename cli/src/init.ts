@@ -3,12 +3,23 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline/promises';
 
-export type SupportedClient = 'claude-desktop' | 'cursor' | 'windsurf' | 'vscode';
+export type SupportedClient =
+  | 'claude-desktop'
+  | 'cursor'
+  | 'windsurf'
+  | 'vscode'
+  | 'claude-code'
+  | 'gemini-cli'
+  | 'codex-cli';
+
+export type ConfigFormat = 'json' | 'toml';
 
 export interface ClientDefinition {
   id: SupportedClient;
   label: string;
-  rootKey: 'mcpServers' | 'servers';
+  format: ConfigFormat;
+  rootKey: 'mcpServers' | 'servers' | 'mcp_servers';
+  cliCommand?: string;
   getDefaultPath: (platform: NodeJS.Platform, homeDir: string, cwd: string, appData?: string) => string;
   getDetectionDir: (platform: NodeJS.Platform, homeDir: string, cwd: string, appData?: string) => string;
 }
@@ -17,6 +28,7 @@ export const SUPPORTED_CLIENTS: ClientDefinition[] = [
   {
     id: 'claude-desktop',
     label: 'Claude Desktop',
+    format: 'json',
     rootKey: 'mcpServers',
     getDefaultPath: (platform, homeDir, _cwd, appData) => {
       if (platform === 'darwin') {
@@ -42,6 +54,7 @@ export const SUPPORTED_CLIENTS: ClientDefinition[] = [
   {
     id: 'cursor',
     label: 'Cursor',
+    format: 'json',
     rootKey: 'mcpServers',
     getDefaultPath: (_platform, homeDir) => path.join(homeDir, '.cursor', 'mcp.json'),
     getDetectionDir: (_platform, homeDir) => path.join(homeDir, '.cursor'),
@@ -49,6 +62,7 @@ export const SUPPORTED_CLIENTS: ClientDefinition[] = [
   {
     id: 'windsurf',
     label: 'Windsurf',
+    format: 'json',
     rootKey: 'mcpServers',
     getDefaultPath: (_platform, homeDir) => path.join(homeDir, '.codeium', 'windsurf', 'mcp_config.json'),
     getDetectionDir: (_platform, homeDir) => path.join(homeDir, '.codeium', 'windsurf'),
@@ -56,6 +70,7 @@ export const SUPPORTED_CLIENTS: ClientDefinition[] = [
   {
     id: 'vscode',
     label: 'VS Code',
+    format: 'json',
     rootKey: 'servers',
     getDefaultPath: (_platform, _homeDir, cwd) => path.join(cwd, '.vscode', 'mcp.json'),
     getDetectionDir: (platform, homeDir, cwd, appData) => {
@@ -71,6 +86,33 @@ export const SUPPORTED_CLIENTS: ClientDefinition[] = [
       return path.join(homeDir, '.config', 'Code');
     },
   },
+  {
+    id: 'claude-code',
+    label: 'Claude Code',
+    format: 'json',
+    rootKey: 'mcpServers',
+    cliCommand: 'claude mcp add timebox -- npx -y timebox-mcp',
+    getDefaultPath: (_platform, _homeDir, cwd) => path.join(cwd, '.mcp.json'),
+    getDetectionDir: (_platform, homeDir) => path.join(homeDir, '.claude'),
+  },
+  {
+    id: 'gemini-cli',
+    label: 'Gemini CLI',
+    format: 'json',
+    rootKey: 'mcpServers',
+    cliCommand: 'gemini mcp add timebox npx -y timebox-mcp',
+    getDefaultPath: (_platform, homeDir) => path.join(homeDir, '.gemini', 'settings.json'),
+    getDetectionDir: (_platform, homeDir) => path.join(homeDir, '.gemini'),
+  },
+  {
+    id: 'codex-cli',
+    label: 'Codex CLI',
+    format: 'toml',
+    rootKey: 'mcp_servers',
+    cliCommand: 'codex mcp add timebox -- npx -y timebox-mcp',
+    getDefaultPath: (_platform, homeDir) => path.join(homeDir, '.codex', 'config.toml'),
+    getDetectionDir: (_platform, homeDir) => path.join(homeDir, '.codex'),
+  },
 ];
 
 const CLIENT_ALIASES: Record<string, SupportedClient> = {
@@ -81,6 +123,14 @@ const CLIENT_ALIASES: Record<string, SupportedClient> = {
   vscode: 'vscode',
   'vs-code': 'vscode',
   code: 'vscode',
+  'claude-code': 'claude-code',
+  claudecode: 'claude-code',
+  'gemini-cli': 'gemini-cli',
+  geminicli: 'gemini-cli',
+  gemini: 'gemini-cli',
+  'codex-cli': 'codex-cli',
+  codexcli: 'codex-cli',
+  codex: 'codex-cli',
 };
 
 export function normalizeClientName(input: string): SupportedClient | null {
@@ -96,12 +146,27 @@ export function getClientDefinition(client: SupportedClient): ClientDefinition {
   return def;
 }
 
+export function getClientCliCommand(client: SupportedClient): string | undefined {
+  return getClientDefinition(client).cliCommand;
+}
+
 export function buildClientConfig(client: SupportedClient): Record<string, unknown> {
   if (client === 'vscode') {
     return {
       servers: {
         timebox: {
           type: 'stdio',
+          command: 'npx',
+          args: ['-y', 'timebox-mcp'],
+        },
+      },
+    };
+  }
+
+  if (client === 'codex-cli') {
+    return {
+      mcp_servers: {
+        timebox: {
           command: 'npx',
           args: ['-y', 'timebox-mcp'],
         },
@@ -117,6 +182,31 @@ export function buildClientConfig(client: SupportedClient): Record<string, unkno
       },
     },
   };
+}
+
+const CODEX_TOML_BLOCK = ['[mcp_servers.timebox]', 'command = "npx"', 'args = ["-y", "timebox-mcp"]'].join('\n');
+
+export function formatClientConfig(client: SupportedClient): string {
+  const def = getClientDefinition(client);
+  if (def.format === 'toml') {
+    return CODEX_TOML_BLOCK;
+  }
+  return JSON.stringify(buildClientConfig(client), null, 2);
+}
+
+function mergeTomlTimeboxSection(existingRaw: string): string {
+  const trimmed = existingRaw.trimEnd();
+  if (!trimmed) {
+    return `${CODEX_TOML_BLOCK}\n`;
+  }
+
+  // Replace existing [mcp_servers.timebox] section if present
+  const sectionRe = /^\[mcp_servers\.timebox\]\s*$(?:\r?\n(?!\[).*$)*/m;
+  if (sectionRe.test(trimmed)) {
+    return `${trimmed.replace(sectionRe, CODEX_TOML_BLOCK)}\n`;
+  }
+
+  return `${trimmed}\n\n${CODEX_TOML_BLOCK}\n`;
 }
 
 export function detectInstalledClients(
@@ -162,6 +252,24 @@ export interface WriteConfigResult {
 export function writeClientConfig(client: SupportedClient, targetPath: string): WriteConfigResult {
   const def = getClientDefinition(client);
   const snippet = buildClientConfig(client);
+
+  if (def.format === 'toml') {
+    let created = true;
+    let existingRaw = '';
+    if (fs.existsSync(targetPath)) {
+      created = false;
+      existingRaw = fs.readFileSync(targetPath, 'utf8');
+    }
+    const nextContent = mergeTomlTimeboxSection(existingRaw);
+    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+    fs.writeFileSync(targetPath, nextContent, 'utf8');
+    return {
+      filePath: targetPath,
+      config: snippet,
+      created,
+    };
+  }
+
   const snippetServers = snippet[def.rootKey] as Record<string, unknown>;
 
   let existing: Record<string, unknown> = {};
@@ -254,8 +362,8 @@ export function getInitHelpText(): string {
     'Usage: npx timebox-mcp init [options]',
     '',
     'Options:',
-    '  -c, --client <name>   Target client: claude-desktop, cursor, windsurf, vscode',
-    '  -p, --print           Print the MCP config JSON to stdout without writing',
+    '  -c, --client <name>   Target client: claude-desktop, cursor, windsurf, vscode, claude-code, gemini-cli, codex-cli',
+    '  -p, --print           Print the MCP config (JSON/TOML) to stdout without writing',
     '  -w, --write           Write/merge the MCP config into the client config file',
     '      --path <file>     Override the target config file path',
     '  -h, --help            Show this help message',
@@ -264,7 +372,9 @@ export function getInitHelpText(): string {
     '  npx timebox-mcp init',
     '  npx timebox-mcp init --client claude-desktop --write',
     '  npx timebox-mcp init --client cursor --print',
-    '  npx timebox-mcp init --client vscode --write',
+    '  npx timebox-mcp init --client claude-code --write',
+    '  npx timebox-mcp init --client gemini-cli --write',
+    '  npx timebox-mcp init --client codex-cli --write',
   ].join('\n');
 }
 
@@ -307,7 +417,7 @@ export async function runInitCommand(argv: string[], io: InitRunIO = {}): Promis
     selectedClient = normalizeClientName(args.client);
     if (!selectedClient) {
       stderr.write(
-        `Error: Unknown client "${args.client}". Supported clients: claude-desktop, cursor, windsurf, vscode.\n`,
+        `Error: Unknown client "${args.client}". Supported clients: claude-desktop, cursor, windsurf, vscode, claude-code, gemini-cli, codex-cli.\n`,
       );
       return 1;
     }
@@ -317,7 +427,7 @@ export async function runInitCommand(argv: string[], io: InitRunIO = {}): Promis
   } else {
     if (!stdin.isTTY) {
       stderr.write(
-        'Error: Non-interactive terminal detected. Pass --client <claude-desktop|cursor|windsurf|vscode> with --print or --write.\n',
+        'Error: Non-interactive terminal detected. Pass --client <claude-desktop|cursor|windsurf|vscode|claude-code|gemini-cli|codex-cli> with --print or --write.\n',
       );
       return 1;
     }
@@ -366,18 +476,23 @@ export async function runInitCommand(argv: string[], io: InitRunIO = {}): Promis
   }
 
   const targetPath = resolveClientConfigPath(selectedClient, args.configPath, platform, homeDir, cwd, appData);
+  const def = getClientDefinition(selectedClient);
 
   if (shouldPrint) {
-    const snippet = buildClientConfig(selectedClient);
-    stdout.write(`${JSON.stringify(snippet, null, 2)}\n`);
+    stdout.write(`${formatClientConfig(selectedClient)}\n`);
+    if (def.format === 'toml' && def.cliCommand) {
+      stdout.write(`\n# Or run directly:\n# ${def.cliCommand}\n`);
+    }
     return 0;
   }
 
   try {
     const result = writeClientConfig(selectedClient, targetPath);
-    const def = getClientDefinition(selectedClient);
     const action = result.created ? 'Created' : 'Updated';
     stdout.write(`${action} ${def.label} MCP config at: ${result.filePath}\n`);
+    if (def.cliCommand) {
+      stdout.write(`1-liner alternative: ${def.cliCommand}\n`);
+    }
     stdout.write('Restart or reload your client to activate the Timebox MCP tools.\n');
     return 0;
   } catch (err) {

@@ -5,6 +5,26 @@ All notable changes to **Timebox** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] (v1.1.0)
+
+### Added
+
+#### 1-Click MCP Install Badges & Live Social Proof (`README.md`, `docs/`)
+- Native 1-click **Install in Cursor** (`cursor://anysphere.cursor-deeplink/mcp/install?...`) and **Install in VS Code** (`https://insiders.vscode.dev/redirect/mcp/install?...`) MCP install badges in `README.md`, `clients/README.md`, and `docs/index.html`.
+- Live shields.io badges in `README.md` for `npm version` (`timebox-mcp`), `npm downloads` (`timebox-mcp`), and `GitHub release` (`prataykarali/timebox`).
+
+#### Terminal AI Coding Agent Support (`clients/`, `cli/`)
+- Added 1-click config templates & setup guides for **Claude Code** (`clients/claude-code/mcp.json` + `README.md`), **Gemini CLI** (`clients/gemini-cli/settings.json` + `README.md`), and **Codex CLI** (`clients/codex-cli/config.toml` + `README.md`).
+- Extended `npx timebox-mcp init` with `--client claude-code`, `--client gemini-cli`, and `--client codex-cli` (including idempotent TOML section merging for `~/.codex/config.toml` and native 1-liner commands).
+- Added a **Terminal Agents (Claude / Gemini / Codex)** quick-start tab to the landing page (`docs/index.html`).
+
+#### Direct Terminal Subcommands (`cli/`)
+- Added `npx timebox-mcp start <minutes> <title> [--goal "..."]` to start a timebox directly from the terminal.
+- Added `npx timebox-mcp status [session_id] [--all]` to display active timeboxes with a clean ASCII progress bar, elapsed %, 4-phase pacing band, and remaining time.
+- Added `npx timebox-mcp checkin <minutes> <message> [--client chatgpt|claude|gemini]` to schedule local check-ins and print a 1-tap AI deep link.
+- All direct CLI subcommands share `~/.timebox/state.json` with the STDIO MCP server while keeping default `npx timebox-mcp` / `serve` STDIO output strictly clean.
+- Added comprehensive unit tests in `cli/test/init.test.ts` and `cli/test/commands.test.ts`.
+
 ## [1.0.0] — 2026-12-25
 
 Initial public launch of **Timebox** — giving ChatGPT, Claude, and Gemini a real clock, 4-phase time-budgeted pacing, a hard stop so they stop yapping when time is up, and proactive check-ins.

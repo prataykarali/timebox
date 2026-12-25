@@ -1,7 +1,10 @@
 # ⏱️ Timebox
 
-**Give ChatGPT, Claude, Gemini, Cursor, Windsurf, and VS Code a real clock, 4-phase time-budgeted pacing, a hard stop so they stop yapping when time is up, and proactive check-ins.**
+**Give ChatGPT, Claude, Gemini, Cursor, Windsurf, VS Code, Claude Code, Gemini CLI, and Codex CLI a real clock, 4-phase time-budgeted pacing, a hard stop so they stop yapping when time is up, and proactive check-ins.**
 
+[![npm version](https://img.shields.io/npm/v/timebox-mcp?color=cb3837&logo=npm)](https://www.npmjs.com/package/timebox-mcp)
+[![npm downloads](https://img.shields.io/npm/dm/timebox-mcp?color=10B981&logo=npm)](https://www.npmjs.com/package/timebox-mcp)
+[![GitHub release](https://img.shields.io/github/v/release/prataykarali/timebox?color=6366F1&logo=github)](https://github.com/prataykarali/timebox/releases/latest)
 [![CI](https://github.com/prataykarali/timebox/actions/workflows/ci.yml/badge.svg)](https://github.com/prataykarali/timebox/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![npx timebox-mcp](https://img.shields.io/badge/CLI-npx%20timebox--mcp-111827?logo=npm&logoColor=white)](./cli)
@@ -12,6 +15,9 @@
 [![Glama MCP](https://img.shields.io/badge/Glama-glama.json-10B981)](./glama.json)
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-server.json-6366F1)](./server.json)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1.0-6BA539)](./server/src/openapi.ts)
+
+[![Install in Cursor](https://img.shields.io/badge/Install%20in-Cursor-000000?style=for-the-badge&logo=cursor&logoColor=white)](cursor://anysphere.cursor-deeplink/mcp/install?name=timebox&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInRpbWVib3gtbWNwIl19)
+[![Install in VS Code](https://img.shields.io/badge/Install%20in-VS%20Code-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=timebox&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22timebox-mcp%22%5D%7D)
 
 **[Live Interactive Demo & Site](https://prataykarali.github.io/timebox/)** · **[Daily Presets (`skills/presets/`)](./skills/presets/README.md)** · **[1-Click Skill Pack (`timebox-skills.zip`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip)** · **[Browser Extension (`extension/`)](./extension/README.md)** · **[Mobile (`mobile/`)](./mobile/README.md)** · **[1-Click Client Configs (`clients/`)](./clients/README.md)** · **[Changelog](./CHANGELOG.md)** · **[Contributing](./CONTRIBUTING.md)**
 
@@ -25,9 +31,9 @@ LLMs have **no sense of time**. Ask for a 20-minute brainstorm and they will hap
 
 **Timebox** fixes this across **every surface** you use — start 100% locally in 10 seconds, or deploy to Cloudflare's free tier for phone push check-ins:
 
-1. **Zero-Config Local CLI & STDIO MCP Server (`cli/`)** — Run `npx timebox-mcp` with **no cloud deployment**. Auto-configure Claude Desktop, Cursor, Windsurf, or VS Code via `npx timebox-mcp init`, with local `~/.timebox/state.json` persistence and desktop/terminal alerts.
+1. **Zero-Config Local CLI & STDIO MCP Server (`cli/`)** — Run `npx timebox-mcp` with **no cloud deployment**. Auto-configure **Claude Desktop, Cursor, Windsurf, VS Code, Claude Code, Gemini CLI, or Codex CLI** via `npx timebox-mcp init`, or run quick terminal commands (`start`, `status`, `checkin`) sharing local `~/.timebox/state.json` persistence and desktop/terminal alerts.
 2. **Chrome / Edge / Brave Extension (`extension/`)** — A draggable floating **4-phase countdown pill** on **ChatGPT**, **Claude**, and **Gemini** (Shadow DOM) with 1-click **"Wrap Up & New Chat"** and local `chrome.alarms` check-ins.
-3. **1-Click AI Client Configs (`clients/`)** — Drop-in MCP config templates for **Claude Desktop**, **Cursor**, **Windsurf**, and **VS Code**.
+3. **1-Click AI Client Configs (`clients/`)** — Drop-in MCP config templates and 1-liners for **Claude Desktop**, **Cursor**, **Windsurf**, **VS Code**, **Claude Code**, **Gemini CLI**, and **Codex CLI**.
 4. **Downloadable Skill Pack (`skills/`)** — Ready-to-paste pacing instructions for **ChatGPT Custom GPTs**, **Claude Skills**, and **Gemini Gems** (works standalone *or* connected to MCP / OpenAPI).
 5. **Free Cloudflare Worker (`server/`)** — Zero-dependency TypeScript Worker exposing **MCP Streamable HTTP** (`/mcp`) + **OpenAPI 3.1 REST** (`/openapi.json`) + **Cron & KV** proactive check-ins to **Telegram, Discord, ntfy, or webhooks** with a **1-tap deep link** back into chat.
 6. **Mobile Support (`mobile/`)** — 2-minute **iOS (Apple Shortcuts + ntfy / Telegram)** and **Android (ntfy + ready-to-import HTTP Shortcuts)** setup for proactive phone check-ins that open **ChatGPT**, **Claude**, or **Gemini** in 1 tap.
@@ -63,17 +69,31 @@ Copy-paste a battle-tested workflow into **ChatGPT**, **Claude**, or **Gemini** 
 ## ⚡ Quick Start (Pick Your Path)
 
 ### Option 1: Zero-Config Local MCP (`npx timebox-mcp`) — *10 Seconds*
-Best for **Claude Desktop, Cursor, Windsurf, and VS Code** — no Cloudflare account required:
+Best for **Claude Desktop, Cursor, Windsurf, VS Code, Claude Code, Gemini CLI, and Codex CLI** — no Cloudflare account required:
+
+[![Install in Cursor](https://img.shields.io/badge/Install%20in-Cursor-000000?style=for-the-badge&logo=cursor&logoColor=white)](cursor://anysphere.cursor-deeplink/mcp/install?name=timebox&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInRpbWVib3gtbWNwIl19)
+[![Install in VS Code](https://img.shields.io/badge/Install%20in-VS%20Code-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=timebox&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22timebox-mcp%22%5D%7D)
 
 ```bash
-# Auto-detect your AI client and write or print the MCP config:
-npx -y timebox-mcp init
+# Terminal AI coding agents (1-liner):
+claude mcp add timebox -- npx -y timebox-mcp
+gemini mcp add timebox npx -y timebox-mcp
+codex mcp add timebox -- npx -y timebox-mcp
 
-# Or target a specific client directly:
+# Or auto-detect & configure any desktop/IDE/terminal client:
+npx -y timebox-mcp init
 npx -y timebox-mcp init --client claude-desktop --write
 npx -y timebox-mcp init --client cursor --write
 npx -y timebox-mcp init --client windsurf --write
 npx -y timebox-mcp init --client vscode --write
+npx -y timebox-mcp init --client claude-code --write
+npx -y timebox-mcp init --client gemini-cli --write
+npx -y timebox-mcp init --client codex-cli --write
+
+# Or run directly from your terminal (shares ~/.timebox/state.json with MCP):
+npx -y timebox-mcp start 25 "Design auth flow" --goal "Lock session vs JWT"
+npx -y timebox-mcp status
+npx -y timebox-mcp checkin 60 "Review PR #42" --client claude
 ```
 
 Restart your client and try: *"Start a 25-minute timebox to design the auth flow."*
@@ -103,7 +123,7 @@ Best for **ChatGPT, Claude, and Gemini on your phone**:
 
 | Surface | Setup Time | Real Clock & Pacing Tools | State Persistence | Proactive Check-Ins | Best For |
 | --- | --- | --- | --- | --- | --- |
-| **Local CLI (`npx timebox-mcp`)** | ~10 sec | Yes (STDIO MCP — all 5 tools) | Local `~/.timebox/state.json` | Local desktop + terminal alerts | Claude Desktop, Cursor, Windsurf, VS Code (zero cloud) |
+| **Local CLI (`npx timebox-mcp`)** | ~10 sec | Yes (STDIO MCP + direct `start`/`status`/`checkin` CLI) | Local `~/.timebox/state.json` | Local desktop + terminal alerts | Claude Desktop, Cursor, Windsurf, VS Code, Claude Code, Gemini CLI, Codex CLI (zero cloud) |
 | **Browser Extension (`extension/`)** | ~30 sec | Yes (live floating pill + timer) | `chrome.storage` | Chrome desktop notifications (+ optional Worker) | ChatGPT, Claude, Gemini web users |
 | **Skill Pack (`skills/`)** | ~30 sec | Prompt-guided (+ optional server) | In-chat | Via optional Worker | Zero-install Custom GPTs, Claude Skills, Gemini Gems |
 | **Cloudflare Worker (`server/`)** | ~2 min | Yes (Streamable HTTP MCP + OpenAPI 3.1) | Cloudflare KV | Phone/desktop via Telegram, Discord, ntfy, webhook + 1-tap AI deep link | Cross-device mobile pings, ChatGPT Actions, remote MCP |
@@ -125,8 +145,13 @@ Best for **ChatGPT, Claude, and Gemini on your phone**:
 ## 🧩 Setup by AI Client
 
 <details open>
-<summary><strong>Claude Desktop / Cursor / Windsurf / VS Code (Local STDIO or Cloud MCP)</strong></summary>
+<summary><strong>Claude Desktop / Cursor / Windsurf / VS Code / Claude Code / Gemini CLI / Codex CLI (Local STDIO or Cloud MCP)</strong></summary>
 
+- **1-Click IDE Install:** Click **Install in Cursor** or **Install in VS Code** above.
+- **Terminal AI Agents (1-Liner):**
+  - **Claude Code:** `claude mcp add timebox -- npx -y timebox-mcp` ([guide](./clients/claude-code/README.md))
+  - **Gemini CLI:** `gemini mcp add timebox npx -y timebox-mcp` ([guide](./clients/gemini-cli/README.md))
+  - **Codex CLI:** `codex mcp add timebox -- npx -y timebox-mcp` ([guide](./clients/codex-cli/README.md))
 - **Local (zero cloud):** Run `npx -y timebox-mcp init` — or add this to your MCP config:
   ```json
   {
@@ -138,7 +163,7 @@ Best for **ChatGPT, Claude, and Gemini on your phone**:
     }
   }
   ```
-- **Cloud (Cloudflare Worker):** Use the 1-click templates in [`clients/`](./clients/README.md) for Claude Desktop, Cursor, Windsurf, and VS Code pointing at `https://<your-worker>.workers.dev/mcp`.
+- **Cloud (Cloudflare Worker):** Use the 1-click templates in [`clients/`](./clients/README.md) pointing at `https://<your-worker>.workers.dev/mcp`.
 
 </details>
 
@@ -348,9 +373,10 @@ timebox/
 │   └── timebox-demo.svg           # Animated 4-phase hard-stop & proactive check-in SVG demo
 ├── cli/                           # Zero-config npx timebox-mcp CLI & local STDIO MCP server
 │   ├── src/
-│   │   ├── bin.ts                 # Executable CLI entrypoint (serve / init / --help)
+│   │   ├── bin.ts                 # Executable CLI entrypoint (serve / init / start / status / checkin)
+│   │   ├── commands.ts            # Direct terminal subcommands (start, status, checkin)
 │   │   ├── mcp-stdio.ts           # JSON-RPC 2.0 STDIO MCP transport
-│   │   ├── init.ts                # Interactive & non-interactive client config setup
+│   │   ├── init.ts                # Interactive & non-interactive client config setup (7 clients)
 │   │   ├── tools.ts               # 5 core Timebox MCP tools
 │   │   ├── store.ts               # File-backed ~/.timebox/state.json persistence
 │   │   ├── scheduler.ts           # Local check-in & hard-stop notification poller
@@ -365,11 +391,14 @@ timebox/
 │   ├── src/                       # Shadow DOM floating pill, background alarms, popup, options
 │   ├── test/                      # Vitest unit tests
 │   └── README.md
-├── clients/                       # 1-click MCP client configs (Claude Desktop, Cursor, Windsurf, VS Code)
+├── clients/                       # 1-click MCP client configs (Desktop, IDEs & Terminal AI Agents)
 │   ├── claude-desktop/
 │   ├── cursor/
 │   ├── windsurf/
 │   ├── vscode/
+│   ├── claude-code/
+│   ├── gemini-cli/
+│   ├── codex-cli/
 │   └── README.md
 ├── mobile/                        # iOS & Android mobile AI support (Apple Shortcuts, HTTP Shortcuts, ntfy/Telegram)
 │   ├── README.md                  # 2-minute iOS & Android setup guide

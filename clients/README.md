@@ -1,13 +1,34 @@
 # 🔌 1-Click AI Client MCP Configs
 
-Drop-in MCP configuration files to connect **Claude Desktop**, **Cursor**, **Windsurf**, and **VS Code** to your deployed **Timebox Cloudflare Worker** (`https://<your-worker>.workers.dev/mcp`).
+Drop-in MCP configuration files and 1-liner commands to connect **Claude Desktop**, **Cursor**, **Windsurf**, **VS Code**, **Claude Code**, **Gemini CLI**, and **Codex CLI** to **Timebox** — either locally via `npx -y timebox-mcp` (zero cloud) or remotely via your deployed **Timebox Cloudflare Worker** (`https://<your-worker>.workers.dev/mcp`).
+
+[![Install in Cursor](https://img.shields.io/badge/Install%20in-Cursor-000000?style=for-the-badge&logo=cursor&logoColor=white)](cursor://anysphere.cursor-deeplink/mcp/install?name=timebox&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInRpbWVib3gtbWNwIl19)
+[![Install in VS Code](https://img.shields.io/badge/Install%20in-VS%20Code-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=timebox&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22timebox-mcp%22%5D%7D)
 
 Once connected, your AI client gains all 5 Timebox MCP tools:
 - `get_time` — Real UTC + localized IANA wall-clock time
 - `start_timebox` — Start a named timebox session with a hard time budget
 - `check_timebox` — Check elapsed/remaining time and current 4-phase pacing band
-- `schedule_checkin` — Schedule proactive Telegram / Discord / ntfy / webhook pings with 1-tap AI deep links
+- `schedule_checkin` — Schedule proactive desktop/terminal or Telegram / Discord / ntfy / webhook pings with 1-tap AI deep links
 - `cancel_checkin` — Cancel a scheduled check-in
+
+---
+
+## Terminal AI Coding Agents (1-Liner Local MCP)
+
+| Agent | 1-Liner Command | Template & Guide |
+| --- | --- | --- |
+| **Claude Code** | `claude mcp add timebox -- npx -y timebox-mcp` | [`claude-code/README.md`](./claude-code/README.md) · [`mcp.json`](./claude-code/mcp.json) |
+| **Gemini CLI** | `gemini mcp add timebox npx -y timebox-mcp` | [`gemini-cli/README.md`](./gemini-cli/README.md) · [`settings.json`](./gemini-cli/settings.json) |
+| **Codex CLI** | `codex mcp add timebox -- npx -y timebox-mcp` | [`codex-cli/README.md`](./codex-cli/README.md) · [`config.toml`](./codex-cli/config.toml) |
+
+Or use the built-in CLI setup helper for any desktop, IDE, or terminal client:
+
+```bash
+npx -y timebox-mcp init --client claude-code --write
+npx -y timebox-mcp init --client gemini-cli --write
+npx -y timebox-mcp init --client codex-cli --write
+```
 
 ---
 
@@ -19,6 +40,9 @@ Once connected, your AI client gains all 5 Timebox MCP tools:
 | **Cursor** | [`cursor/mcp.json`](./cursor/mcp.json) | `~/.cursor/mcp.json` *(or `<project>/.cursor/mcp.json`)* | `%USERPROFILE%\.cursor\mcp.json` | `~/.cursor/mcp.json` |
 | **Windsurf** | [`windsurf/mcp_config.json`](./windsurf/mcp_config.json) | `~/.codeium/windsurf/mcp_config.json` | `%USERPROFILE%\.codeium\windsurf\mcp_config.json` | `~/.codeium/windsurf/mcp_config.json` |
 | **VS Code** | [`vscode/mcp.json`](./vscode/mcp.json) | `<project>/.vscode/mcp.json` *(or `~/Library/Application Support/Code/User/mcp.json`)* | `<project>\.vscode\mcp.json` *(or `%APPDATA%\Code\User\mcp.json`)* | `<project>/.vscode/mcp.json` *(or `~/.config/Code/User/mcp.json`)* |
+| **Claude Code** | [`claude-code/mcp.json`](./claude-code/mcp.json) | `<project>/.mcp.json` | `<project>\.mcp.json` | `<project>/.mcp.json` |
+| **Gemini CLI** | [`gemini-cli/settings.json`](./gemini-cli/settings.json) | `~/.gemini/settings.json` | `%USERPROFILE%\.gemini\settings.json` | `~/.gemini/settings.json` |
+| **Codex CLI** | [`codex-cli/config.toml`](./codex-cli/config.toml) | `~/.codex/config.toml` | `%USERPROFILE%\.codex\config.toml` | `~/.codex/config.toml` |
 
 ---
 

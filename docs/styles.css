@@ -553,6 +553,52 @@ a {
 .deeplink-btn.claude { border-color: rgba(245, 158, 11, 0.5); }
 .deeplink-btn.gemini { border-color: rgba(56, 189, 248, 0.5); }
 
+/* 1-Click IDE Install Bar */
+.oneclick-install-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.install-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: 1px solid var(--border-strong);
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.install-badge:hover {
+  transform: translateY(-1px);
+}
+
+.install-cursor {
+  background: #0f172a;
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.45);
+}
+
+.install-cursor:hover {
+  background: #1e293b;
+}
+
+.install-vscode {
+  background: rgba(0, 122, 204, 0.22);
+  color: #e0f2fe;
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.install-vscode:hover {
+  background: rgba(0, 122, 204, 0.35);
+}
+
 /* Setup Tabs */
 .tabs-shell {
   background: var(--bg-elev);

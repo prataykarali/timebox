@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   buildClientConfig,
   detectInstalledClients,
+  formatClientConfig,
+  getClientCliCommand,
   normalizeClientName,
   resolveClientConfigPath,
   runInitCommand,
@@ -197,5 +199,87 @@ describe('init config generator', () => {
     );
     expect(badJson).toBe(1);
     expect(stderr).toContain('not valid JSON');
+  });
+
+  it('supports claude-code, gemini-cli, and codex-cli normalization, paths, commands, and TOML writes', async () => {
+    expect(normalizeClientName('claude-code')).toBe('claude-code');
+    expect(normalizeClientName('claudecode')).toBe('claude-code');
+    expect(normalizeClientName('gemini-cli')).toBe('gemini-cli');
+    expect(normalizeClientName('gemini')).toBe('gemini-cli');
+    expect(normalizeClientName('codex-cli')).toBe('codex-cli');
+    expect(normalizeClientName('codex')).toBe('codex-cli');
+
+    expect(getClientCliCommand('claude-code')).toBe('claude mcp add timebox -- npx -y timebox-mcp');
+    expect(getClientCliCommand('gemini-cli')).toBe('gemini mcp add timebox npx -y timebox-mcp');
+    expect(getClientCliCommand('codex-cli')).toBe('codex mcp add timebox -- npx -y timebox-mcp');
+
+    expect(resolveClientConfigPath('claude-code', undefined, 'linux', '/home/dev', '/work')).toBe(
+      path.join('/work', '.mcp.json'),
+    );
+    expect(resolveClientConfigPath('gemini-cli', undefined, 'linux', '/home/dev', '/work')).toBe(
+      path.join('/home/dev', '.gemini', 'settings.json'),
+    );
+    expect(resolveClientConfigPath('codex-cli', undefined, 'linux', '/home/dev', '/work')).toBe(
+      path.join('/home/dev', '.codex', 'config.toml'),
+    );
+
+    expect(formatClientConfig('codex-cli')).toContain('[mcp_servers.timebox]');
+    expect(formatClientConfig('codex-cli')).toContain('command = "npx"');
+
+    // Merge into existing TOML config without clobbering other settings
+    const dir = makeTempDir();
+    const tomlPath = path.join(dir, 'config.toml');
+    fs.writeFileSync(tomlPath, 'model = "o4-mini"\n\n[mcp_servers.other]\ncommand = "other"\n', 'utf8');
+
+    const res = writeClientConfig('codex-cli', tomlPath);
+    expect(res.created).toBe(false);
+    const savedToml = fs.readFileSync(tomlPath, 'utf8');
+    expect(savedToml).toContain('model = "o4-mini"');
+    expect(savedToml).toContain('[mcp_servers.other]');
+    expect(savedToml).toContain('[mcp_servers.timebox]');
+    expect(savedToml).toContain('args = ["-y", "timebox-mcp"]');
+
+    // Updating again replaces section idempotently rather than duplicating
+    writeClientConfig('codex-cli', tomlPath);
+    const updatedToml = fs.readFileSync(tomlPath, 'utf8');
+    expect(updatedToml.match(/\[mcp_servers\.timebox\]/g)).toHaveLength(1);
+
+    // Non-interactive --print and --write for terminal agents
+    let stdout = '';
+    let stderr = '';
+    const captureIO = {
+      stdout: {
+        write: (c: string | Uint8Array) => {
+          stdout += String(c);
+          return true;
+        },
+      },
+      stderr: {
+        write: (c: string | Uint8Array) => {
+          stderr += String(c);
+          return true;
+        },
+      },
+      stdin: Object.assign(new PassThrough(), { isTTY: false }),
+    };
+
+    expect(await runInitCommand(['--client', 'codex-cli', '--print'], captureIO)).toBe(0);
+    expect(stderr).toBe('');
+    expect(stdout).toContain('[mcp_servers.timebox]');
+    expect(stdout).toContain('codex mcp add timebox -- npx -y timebox-mcp');
+
+    stdout = '';
+    const geminiPath = path.join(makeTempDir(), 'settings.json');
+    expect(await runInitCommand(['--client', 'gemini-cli', '--write', '--path', geminiPath], captureIO)).toBe(0);
+    expect(stdout).toContain('Created Gemini CLI MCP config');
+    expect(stdout).toContain('gemini mcp add timebox npx -y timebox-mcp');
+    expect(JSON.parse(fs.readFileSync(geminiPath, 'utf8'))).toEqual({
+      mcpServers: {
+        timebox: {
+          command: 'npx',
+          args: ['-y', 'timebox-mcp'],
+        },
+      },
+    });
   });
 });
