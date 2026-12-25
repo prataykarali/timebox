@@ -2,16 +2,22 @@
 .DS_Store
 Thumbs.db
 
-# Environment variables
+# Environment variables & Cloudflare Wrangler local secrets
 .env
 .env*.local
+.dev.vars
+.dev.vars.*
 
 # Dependencies
 node_modules/
 
-# Build outputs
+# Cloudflare Wrangler
+.wrangler/
+
+# Build & test outputs
 dist/
 build/
+coverage/
 
 # Logs
 *.log
