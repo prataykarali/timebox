@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "timebox": {
+      "command": "npx",
+      "args": ["-y", "timebox-mcp"]
+    }
+  }
+}

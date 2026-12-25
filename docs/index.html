@@ -60,7 +60,7 @@
             "@type": "SoftwareApplication",
             "name": "Timebox",
             "applicationCategory": "ProductivityApplication",
-            "operatingSystem": "Web, macOS, Linux, Windows, Chrome, ChatGPT, Claude, Gemini, Cursor, Windsurf, VS Code, Cloudflare Workers",
+            "operatingSystem": "Web, macOS, Linux, Windows, Chrome, ChatGPT, Claude, Gemini, Cursor, Windsurf, VS Code, Claude Code, Gemini CLI, Codex CLI, Cloudflare Workers",
             "url": "https://prataykarali.github.io/timebox/",
             "codeRepository": "https://github.com/prataykarali/timebox",
             "license": "https://opensource.org/licenses/MIT",
@@ -171,6 +171,7 @@
           </div>
           <div class="trust-pills" aria-label="Key capabilities">
             <span class="pill">npx timebox-mcp (Local STDIO MCP)</span>
+            <span class="pill">Claude Code · Gemini CLI · Codex CLI</span>
             <span class="pill">Chrome / Edge / Brave Extension</span>
             <span class="pill">Mobile (iOS &amp; Android) 1-Tap Deep Links</span>
             <span class="pill">4 Ready-to-Use Daily Presets</span>
@@ -545,19 +546,46 @@
           <div class="section-header">
             <h2>30-Second Setup</h2>
             <p>
-              Works standalone immediately with zero infrastructure, or connect the free Cloudflare
-              Worker for live clock checks and proactive check-in pings.
+              Install in 1 click for Cursor or VS Code, add Timebox to Claude Code / Gemini CLI /
+              Codex CLI, or paste a standalone skill into ChatGPT, Claude, or Gemini.
             </p>
+          </div>
+
+          <div class="oneclick-install-bar" aria-label="1-Click IDE MCP Install">
+            <a
+              class="install-badge install-cursor"
+              href="cursor://anysphere.cursor-deeplink/mcp/install?name=timebox&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInRpbWVib3gtbWNwIl19"
+            >
+              ⚡ Install in Cursor (1-Click MCP)
+            </a>
+            <a
+              class="install-badge install-vscode"
+              href="https://insiders.vscode.dev/redirect/mcp/install?name=timebox&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22timebox-mcp%22%5D%7D"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ⚡ Install in VS Code (1-Click MCP)
+            </a>
           </div>
 
           <div class="tabs-shell">
             <div class="tab-list" role="tablist" aria-label="AI client setup instructions">
               <button
-                id="tab-chatgpt"
+                id="tab-terminal"
                 class="tab-btn"
                 role="tab"
                 aria-selected="true"
+                aria-controls="panel-terminal"
+              >
+                Terminal Agents (Claude / Gemini / Codex)
+              </button>
+              <button
+                id="tab-chatgpt"
+                class="tab-btn"
+                role="tab"
+                aria-selected="false"
                 aria-controls="panel-chatgpt"
+                tabindex="-1"
               >
                 ChatGPT (Custom GPT)
               </button>
@@ -583,8 +611,56 @@
               </button>
             </div>
 
+            <!-- Terminal Agents Panel -->
+            <div id="panel-terminal" class="tab-panel" role="tabpanel" aria-labelledby="tab-terminal">
+              <div class="code-block-wrap">
+                <div class="code-block-header">
+                  <span>Claude Code (1-Liner MCP)</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-claude-code">
+                    Copy
+                  </button>
+                </div>
+                <pre id="code-claude-code">claude mcp add timebox -- npx -y timebox-mcp</pre>
+              </div>
+              <div class="code-block-wrap">
+                <div class="code-block-header">
+                  <span>Gemini CLI (1-Liner MCP)</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-gemini-cli">
+                    Copy
+                  </button>
+                </div>
+                <pre id="code-gemini-cli">gemini mcp add timebox npx -y timebox-mcp</pre>
+              </div>
+              <div class="code-block-wrap">
+                <div class="code-block-header">
+                  <span>Codex CLI (1-Liner MCP)</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-codex-cli">
+                    Copy
+                  </button>
+                </div>
+                <pre id="code-codex-cli">codex mcp add timebox -- npx -y timebox-mcp</pre>
+              </div>
+              <div class="code-block-wrap">
+                <div class="code-block-header">
+                  <span>Direct Terminal CLI (Shares ~/.timebox/state.json with MCP)</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-direct-cli">
+                    Copy
+                  </button>
+                </div>
+                <pre id="code-direct-cli">npx -y timebox-mcp start 25 "Refactor auth flow" --goal "Ship PR"
+npx -y timebox-mcp status
+npx -y timebox-mcp checkin 60 "Review PR #42" --client claude</pre>
+              </div>
+            </div>
+
             <!-- ChatGPT Panel -->
-            <div id="panel-chatgpt" class="tab-panel" role="tabpanel" aria-labelledby="tab-chatgpt">
+            <div
+              id="panel-chatgpt"
+              class="tab-panel"
+              role="tabpanel"
+              aria-labelledby="tab-chatgpt"
+              hidden
+            >
               <ol class="steps-list">
                 <li>
                   Open <strong>ChatGPT → Explore GPTs → Create → Configure</strong> and name it
@@ -725,9 +801,10 @@
             <article class="feature-card feature-card-flex">
               <h3>Zero-Config Local CLI (<code>npx timebox-mcp</code>)</h3>
               <p>
-                Run a local STDIO MCP server for Claude Desktop, Cursor, Windsurf, and VS Code with
-                <code>~/.timebox/state.json</code> persistence and native desktop/terminal alerts —
-                no cloud account required.
+                Run a local STDIO MCP server for Claude Desktop, Cursor, Windsurf, VS Code, Claude
+                Code, Gemini CLI, and Codex CLI — plus direct <code>start</code>,
+                <code>status</code>, and <code>checkin</code> terminal commands sharing
+                <code>~/.timebox/state.json</code>.
               </p>
               <div class="inline-cmd">
                 <code id="code-cli-card">npx -y timebox-mcp init</code>
