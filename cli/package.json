@@ -1,0 +1,44 @@
+{
+  "name": "timebox-mcp",
+  "version": "1.0.0",
+  "description": "Zero-config local STDIO MCP server and setup CLI for Timebox real-time AI pacing and proactive check-ins.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "timebox-mcp": "./dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "timebox",
+    "claude",
+    "cursor",
+    "windsurf",
+    "vscode",
+    "ai-pacing"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prataykarali/timebox.git",
+    "directory": "cli"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node -e \"import('node:fs').then(fs => fs.chmodSync('dist/bin.js', 0o755))\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}

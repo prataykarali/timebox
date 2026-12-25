@@ -44,3 +44,34 @@ jobs:
 
       - name: Validate skill pack & SEO/GEO/AEO assets
         run: node scripts/validate-repo.mjs
+
+  cli-build-and-test:
+    name: CLI Typecheck, Build & Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cli/package-lock.json
+
+      - name: Install CLI dependencies
+        working-directory: cli
+        run: npm ci
+
+      - name: TypeScript typecheck (CLI)
+        working-directory: cli
+        run: npm run typecheck
+
+      - name: Build CLI package
+        working-directory: cli
+        run: npm run build
+
+      - name: Run CLI unit tests
+        working-directory: cli
+        run: npm test

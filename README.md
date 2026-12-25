@@ -1,14 +1,16 @@
 # ⏱️ Timebox
 
-**Give ChatGPT, Claude, and Gemini a real clock, 4-phase time-budgeted pacing, a hard stop so they stop yapping when time is up, and proactive check-ins.**
+**Give ChatGPT, Claude, Gemini, Cursor, Windsurf, and VS Code a real clock, 4-phase time-budgeted pacing, a hard stop so they stop yapping when time is up, and proactive check-ins.**
 
 [![CI](https://github.com/prataykarali/timebox/actions/workflows/ci.yml/badge.svg)](https://github.com/prataykarali/timebox/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![npx timebox-mcp](https://img.shields.io/badge/CLI-npx%20timebox--mcp-111827?logo=npm&logoColor=white)](./cli)
+[![Chrome / Edge Extension](https://img.shields.io/badge/Extension-Chrome%20%2F%20Edge%20MV3-4285F4?logo=googlechrome&logoColor=white)](./extension)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20Free%20Tier-F38020?logo=cloudflare&logoColor=white)](./server)
-[![MCP Compatible](https://img.shields.io/badge/MCP-Streamable%20HTTP-7C3AED)](./server/src/mcp.ts)
+[![MCP Compatible](https://img.shields.io/badge/MCP-STDIO%20%2B%20Streamable%20HTTP-7C3AED)](./cli/src/mcp-stdio.ts)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1.0-6BA539)](./server/src/openapi.ts)
 
-**[Live Interactive Demo & Site](https://prataykarali.github.io/timebox/)** · **[1-Click Skill Pack Download (`timebox-skills.zip`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip)** · **[Launch & Marketing Kit](./marketing/LAUNCH_KIT.md)**
+**[Live Interactive Demo & Site](https://prataykarali.github.io/timebox/)** · **[1-Click Skill Pack (`timebox-skills.zip`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip)** · **[Browser Extension (`extension/`)](./extension/README.md)** · **[1-Click Client Configs (`clients/`)](./clients/README.md)** · **[Launch Kit](./marketing/LAUNCH_KIT.md)**
 
 ---
 
@@ -16,9 +18,57 @@
 
 LLMs have **no sense of time**. Ask for a 20-minute brainstorm and they will happily write 2,000-word essays for an hour, drift into tangents, and never wrap up.
 
-**Timebox** fixes this in two modular pieces:
-1. **Downloadable Skill Pack (`skills/`)** — Ready-to-paste instructions for **ChatGPT Custom GPTs**, **Claude Skills**, and **Gemini Gems** (works standalone *or* connected to the server).
-2. **Free Cloudflare Worker (`server/`)** — A single zero-dependency TypeScript Worker exposing **both** an **MCP Streamable HTTP** endpoint (`/mcp`) and **OpenAPI 3.1 REST Actions** (`/openapi.json`), plus **Cron + KV** proactive check-ins that ping you on Telegram, Discord, ntfy, or a webhook with a **1-tap deep link** back into chat.
+**Timebox** fixes this across **every surface** you use — start 100% locally in 10 seconds, or deploy to Cloudflare's free tier for phone push check-ins:
+
+1. **Zero-Config Local CLI & STDIO MCP Server (`cli/`)** — Run `npx timebox-mcp` with **no cloud deployment**. Auto-configure Claude Desktop, Cursor, Windsurf, or VS Code via `npx timebox-mcp init`, with local `~/.timebox/state.json` persistence and desktop/terminal alerts.
+2. **Chrome / Edge / Brave Extension (`extension/`)** — A draggable floating **4-phase countdown pill** on **ChatGPT**, **Claude**, and **Gemini** (Shadow DOM) with 1-click **"Wrap Up & New Chat"** and local `chrome.alarms` check-ins.
+3. **1-Click AI Client Configs (`clients/`)** — Drop-in MCP config templates for **Claude Desktop**, **Cursor**, **Windsurf**, and **VS Code**.
+4. **Downloadable Skill Pack (`skills/`)** — Ready-to-paste pacing instructions for **ChatGPT Custom GPTs**, **Claude Skills**, and **Gemini Gems** (works standalone *or* connected to MCP / OpenAPI).
+5. **Free Cloudflare Worker (`server/`)** — Zero-dependency TypeScript Worker exposing **MCP Streamable HTTP** (`/mcp`) + **OpenAPI 3.1 REST** (`/openapi.json`) + **Cron & KV** proactive check-ins to **Telegram, Discord, ntfy, or webhooks** with a **1-tap deep link** back into chat.
+
+---
+
+## ⚡ Quick Start (Pick Your Path)
+
+### Option 1: Zero-Config Local MCP (`npx timebox-mcp`) — *10 Seconds*
+Best for **Claude Desktop, Cursor, Windsurf, and VS Code** — no Cloudflare account required:
+
+```bash
+# Auto-detect your AI client and write or print the MCP config:
+npx -y timebox-mcp init
+
+# Or target a specific client directly:
+npx -y timebox-mcp init --client claude-desktop --write
+npx -y timebox-mcp init --client cursor --write
+npx -y timebox-mcp init --client windsurf --write
+npx -y timebox-mcp init --client vscode --write
+```
+
+Restart your client and try: *"Start a 25-minute timebox to design the auth flow."*
+See [`cli/README.md`](./cli/README.md) for all flags and environment variables.
+
+### Option 2: Chrome / Edge / Brave Browser Extension — *30 Seconds*
+Best for **ChatGPT, Claude, and Gemini in the browser**:
+
+1. Download `timebox-extension.zip` from [GitHub Releases](https://github.com/prataykarali/timebox/releases/latest) (or clone this repo and use `extension/`).
+2. Open `chrome://extensions` (or `edge://extensions`), toggle **Developer mode**, and click **Load unpacked**.
+3. Open [chatgpt.com](https://chatgpt.com), [claude.ai](https://claude.ai), or [gemini.google.com](https://gemini.google.com) — the floating **Timebox Countdown Pill** appears automatically.
+
+See [`extension/README.md`](./extension/README.md) for details and optional Worker sync.
+
+### Option 3: Skill Pack + Optional Cloud Worker
+Paste a skill from [`skills/`](./skills/README.md) into ChatGPT Custom GPTs, Claude Skills/Projects, or Gemini Gems — and optionally deploy [`server/`](./server) to Cloudflare Workers for cross-device mobile push check-ins.
+
+---
+
+## 🔍 Local vs. Cloud Setup Comparison
+
+| Surface | Setup Time | Real Clock & Pacing Tools | State Persistence | Proactive Check-Ins | Best For |
+| --- | --- | --- | --- | --- | --- |
+| **Local CLI (`npx timebox-mcp`)** | ~10 sec | Yes (STDIO MCP — all 5 tools) | Local `~/.timebox/state.json` | Local desktop + terminal alerts | Claude Desktop, Cursor, Windsurf, VS Code (zero cloud) |
+| **Browser Extension (`extension/`)** | ~30 sec | Yes (live floating pill + timer) | `chrome.storage` | Chrome desktop notifications (+ optional Worker) | ChatGPT, Claude, Gemini web users |
+| **Skill Pack (`skills/`)** | ~30 sec | Prompt-guided (+ optional server) | In-chat | Via optional Worker | Zero-install Custom GPTs, Claude Skills, Gemini Gems |
+| **Cloudflare Worker (`server/`)** | ~2 min | Yes (Streamable HTTP MCP + OpenAPI 3.1) | Cloudflare KV | Phone/desktop via Telegram, Discord, ntfy, webhook + 1-tap AI deep link | Cross-device mobile pings, ChatGPT Actions, remote MCP |
 
 ---
 
@@ -33,12 +83,28 @@ LLMs have **no sense of time**. Ask for a 20-minute brainstorm and they will hap
 
 ---
 
-## ⚡ 30-Second Setup
-
-Choose your AI client below — each works **standalone right away** or **upgraded with live clock & proactive pings** via the free Cloudflare Worker.
+## 🧩 Setup by AI Client
 
 <details open>
-<summary><strong>ChatGPT (Custom GPT + OpenAPI Actions)</strong></summary>
+<summary><strong>Claude Desktop / Cursor / Windsurf / VS Code (Local STDIO or Cloud MCP)</strong></summary>
+
+- **Local (zero cloud):** Run `npx -y timebox-mcp init` — or add this to your MCP config:
+  ```json
+  {
+    "mcpServers": {
+      "timebox": {
+        "command": "npx",
+        "args": ["-y", "timebox-mcp"]
+      }
+    }
+  }
+  ```
+- **Cloud (Cloudflare Worker):** Use the 1-click templates in [`clients/`](./clients/README.md) for Claude Desktop, Cursor, Windsurf, and VS Code pointing at `https://<your-worker>.workers.dev/mcp`.
+
+</details>
+
+<details>
+<summary><strong>ChatGPT (Custom GPT + OpenAPI Actions or Browser Extension)</strong></summary>
 
 1. Open [ChatGPT -> Explore GPTs -> Create](https://chatgpt.com/gpts/editor) and switch to **Configure**.
 2. Name it **Timebox** and copy-paste [`skills/chatgpt/INSTRUCTIONS.md`](./skills/chatgpt/INSTRUCTIONS.md) into **Instructions**.
@@ -52,33 +118,20 @@ Choose your AI client below — each works **standalone right away** or **upgrad
 </details>
 
 <details>
-<summary><strong>Claude (Claude Skills / Projects + MCP)</strong></summary>
+<summary><strong>Claude Web (Claude Skills / Projects)</strong></summary>
 
 1. Upload [`skills/claude/SKILL.md`](./skills/claude/SKILL.md) as a Claude Skill (or paste it into a Claude Project's **Custom Instructions**).
-2. *(Optional — for real clock & proactive check-ins)* Add your deployed Worker's MCP endpoint in Claude / Cursor / Claude Desktop:
-   ```json
-   {
-     "mcpServers": {
-       "timebox": {
-         "url": "https://<your-worker>.workers.dev/mcp",
-         "headers": {
-           "Authorization": "Bearer YOUR_TIMEBOX_API_KEY"
-         }
-       }
-     }
-   }
-   ```
-   *(Omit `headers` if you didn't set `TIMEBOX_API_KEY`.)*
+2. *(Optional)* Pair with the [Browser Extension](./extension/README.md) or connect your deployed Worker's MCP endpoint (`https://<your-worker>.workers.dev/mcp`).
 3. Try: *"Start a 20-minute timebox to prep for my system design interview."*
 
 </details>
 
 <details>
-<summary><strong>Gemini (Gemini Gems)</strong></summary>
+<summary><strong>Gemini (Gemini Gems or Browser Extension)</strong></summary>
 
 1. Open [Gemini -> Gem manager -> New Gem](https://gemini.google.com/gems/create).
 2. Name it **Timebox** and paste [`skills/gemini/INSTRUCTIONS.md`](./skills/gemini/INSTRUCTIONS.md) into **Instructions**.
-3. *(Optional)* If you use Gemini CLI or an MCP bridge, point it at `https://<your-worker>.workers.dev/mcp`.
+3. *(Optional)* Pair with the [Browser Extension](./extension/README.md), or point Gemini CLI / an MCP bridge at `npx -y timebox-mcp` or `https://<your-worker>.workers.dev/mcp`.
 4. Save and try: *"Give me a 15-minute timebox to write my weekly update."*
 
 </details>
@@ -142,32 +195,42 @@ Your server is now live with:
 ## 🏗️ Architecture
 
 ```text
-┌─────────────────────┐   MCP (/mcp)          ┌──────────────────────────────────┐
-│  Claude / Cursor    │ ────────────────────▶ │                                  │
-└─────────────────────┘                       │    Timebox Cloudflare Worker     │
-                                              │         (server/src/)            │
-┌─────────────────────┐   OpenAPI 3.1 (/api)  │  • get_time / start / check      │
-│ ChatGPT Custom GPT  │ ────────────────────▶ │  • schedule_checkin / cancel     │
-└─────────────────────┘                       │  • KV (sessions + pending queue) │
-                                              │  • Cron Trigger (every 1 min)    │
-┌─────────────────────┐   Standalone / MCP    └───────────────┬──────────────────┘
-│    Gemini Gem       │ ────────────────────▶                 │
-└─────────────────────┘                                       │ Due check-ins
-                                                              ▼
-                                              ┌──────────────────────────────────┐
-                                              │ Telegram / Discord / ntfy / Hook │
-                                              │  + 1-Tap Deep Link back to AI:   │
-                                              │  https://chatgpt.com/?q=...      │
-                                              │  https://claude.ai/new?q=...     │
-                                              │  https://gemini.google.com/...   │
-                                              └──────────────────────────────────┘
+┌───────────────────────────┐   STDIO MCP        ┌──────────────────────────────────┐
+│ Claude Desktop / Cursor / │ ─────────────────▶ │   Local CLI (cli/ - timebox-mcp) │
+│ Windsurf / VS Code        │                    │  • All 5 core MCP tools          │
+└───────────────────────────┘                    │  • ~/.timebox/state.json         │
+                                                 │  • Local desktop/terminal alerts │
+                                                 └──────────────────────────────────┘
+
+┌───────────────────────────┐   Shadow DOM       ┌──────────────────────────────────┐
+│ ChatGPT / Claude / Gemini │ ─────────────────▶ │ Chrome/Edge Extension (extension)│
+│ Web Tabs                  │                    │  • Floating 4-phase pill         │
+└───────────────────────────┘                    │  • 1-click Wrap Up & New Chat    │
+                                                 └───────────────┬──────────────────┘
+                                                                 │ (Optional sync)
+┌───────────────────────────┐   MCP / OpenAPI                    ▼
+│ Remote MCP / ChatGPT GPT  │ ─────────────────▶ ┌──────────────────────────────────┐
+└───────────────────────────┘                    │    Timebox Cloudflare Worker     │
+                                                 │         (server/src/)            │
+                                                 │  • get_time / start / check      │
+                                                 │  • schedule_checkin / cancel     │
+                                                 │  • KV + 1-min Cron Trigger       │
+                                                 └───────────────┬──────────────────┘
+                                                                 │ Due check-ins
+                                                                 ▼
+                                                 ┌──────────────────────────────────┐
+                                                 │ Telegram / Discord / ntfy / Hook │
+                                                 │  + 1-Tap Deep Link back to AI    │
+                                                 └──────────────────────────────────┘
 ```
 
 ---
 
 ## 🛠️ Tool & Endpoint Reference
 
-| MCP Tool Name | REST Endpoint | OpenAPI `operationId` | Purpose |
+All 5 tools share identical names and schemas across the **Local STDIO CLI (`cli/`)** and the **Cloudflare Worker (`server/`)**:
+
+| MCP Tool Name | REST Endpoint (Worker) | OpenAPI `operationId` | Purpose |
 | --- | --- | --- | --- |
 | `get_time` | `GET /api/time?timezone=UTC` | `getTime` | Current UTC + localized IANA timezone time |
 | `start_timebox` | `POST /api/timebox/start` | `startTimebox` | Start a named timebox (`title`, `duration_minutes`, optional `goal`, `timezone`) |
@@ -202,14 +265,22 @@ Your server is now live with:
 ### 3. Proactive Check-In (Dot-Style Ping)
 > **You:** "Remind me in 1 hour to review the pull request and open it in Claude."
 >
-> **AI:** Calls `schedule_checkin(delay_minutes=60, ai_client="claude", ...)` -> One hour later, you get a Telegram / Discord / ntfy ping with a **Continue in Claude** button pre-loaded with your exact PR review context.
+> **AI:** Calls `schedule_checkin(delay_minutes=60, ai_client="claude", ...)` -> One hour later, you get a desktop alert (local CLI / extension) or a Telegram / Discord / ntfy ping (Worker) with a **Continue in Claude** link pre-loaded with your exact PR review context.
 
 ---
 
 ## 🧪 Local Development & Testing
 
 ```bash
-cd server
+# 1. Local CLI & STDIO MCP Server (cli/)
+cd cli
+npm install
+npm run typecheck         # TypeScript strict check
+npm run build             # Compile dist/bin.js
+npm test                  # Vitest unit tests (STDIO MCP, tools, state store, init)
+
+# 2. Cloudflare Worker (server/)
+cd ../server
 npm install
 npm run typecheck         # TypeScript strict check
 npm run lint              # Code hygiene lint check
@@ -217,8 +288,15 @@ npm test                  # Vitest unit tests (pacing, MCP, REST, OpenAPI, deep 
 npm run validate:openapi  # OpenAPI 3.1 schema validation
 npm run dev               # Local Wrangler dev server
 
-# From repository root:
-node scripts/validate-repo.mjs  # Skill pack + SEO/GEO/AEO & OG image checks
+# 3. Chrome / Edge Extension & Client Configs (extension/)
+cd ../extension
+npm install
+npm run validate          # Validate MV3 manifest & clients/**/*.json
+npm test                  # Vitest unit tests (timer, prompts, deep links, storage, composer)
+
+# 4. Repository-wide skill pack & SEO/OG checks (from root)
+cd ..
+node scripts/validate-repo.mjs
 ```
 
 ---
@@ -227,49 +305,51 @@ node scripts/validate-repo.mjs  # Skill pack + SEO/GEO/AEO & OG image checks
 
 ```text
 timebox/
-├── docs/                          # SEO/GEO/AEO GitHub Pages landing site & interactive playground
-│   ├── index.html                 # Interactive 4-phase playground, setup tabs, OpenGraph + JSON-LD
-│   ├── styles.css
-│   ├── app.js
-│   ├── og-image.png               # 1280x640 social preview card
-│   ├── llms.txt                   # AI-readable overview (llms.txt standard)
-│   ├── robots.txt
-│   ├── sitemap.xml
-│   └── .nojekyll
-├── marketing/
-│   └── LAUNCH_KIT.md              # Ready-to-paste Show HN, Reddit, X, Product Hunt & Shorts copy
-├── scripts/
-│   └── validate-repo.mjs          # Skill pack & SEO/OG asset validator
-├── skills/
+├── cli/                           # Zero-config npx timebox-mcp CLI & local STDIO MCP server
+│   ├── src/
+│   │   ├── bin.ts                 # Executable CLI entrypoint (serve / init / --help)
+│   │   ├── mcp-stdio.ts           # JSON-RPC 2.0 STDIO MCP transport
+│   │   ├── init.ts                # Interactive & non-interactive client config setup
+│   │   ├── tools.ts               # 5 core Timebox MCP tools
+│   │   ├── store.ts               # File-backed ~/.timebox/state.json persistence
+│   │   ├── scheduler.ts           # Local check-in & hard-stop notification poller
+│   │   ├── notifications.ts       # Desktop (macOS/Linux/Windows) + terminal fallback
+│   │   ├── time.ts                # IANA timezone & 4-phase pacing engine
+│   │   ├── deeplink.ts            # 1-tap deep-link builder (ChatGPT / Claude / Gemini)
+│   │   └── types.ts               # Shared TypeScript types
+│   ├── test/                      # Vitest unit tests
+│   └── README.md
+├── extension/                     # Chrome / Edge / Brave Manifest V3 browser extension
+│   ├── manifest.json              # MV3 manifest
+│   ├── src/                       # Shadow DOM floating pill, background alarms, popup, options
+│   ├── test/                      # Vitest unit tests
+│   └── README.md
+├── clients/                       # 1-click MCP client configs (Claude Desktop, Cursor, Windsurf, VS Code)
+│   ├── claude-desktop/
+│   ├── cursor/
+│   ├── windsurf/
+│   ├── vscode/
+│   └── README.md
+├── skills/                        # Downloadable Skill Pack
 │   ├── README.md                  # Skill pack overview
 │   ├── chatgpt/INSTRUCTIONS.md    # ChatGPT Custom GPT instructions
 │   ├── claude/SKILL.md            # Claude Skill (YAML frontmatter + MCP rules)
 │   └── gemini/INSTRUCTIONS.md     # Gemini Gem instructions
-├── server/
-│   ├── scripts/
-│   │   ├── lint.mjs               # Code hygiene linter
-│   │   └── validate-openapi.mjs   # OpenAPI 3.1 validator
-│   ├── src/
-│   │   ├── index.ts               # Cloudflare Worker fetch + scheduled Cron entrypoint
-│   │   ├── mcp.ts                 # Streamable HTTP MCP server (/mcp)
-│   │   ├── openapi.ts             # OpenAPI 3.1.0 schema (/openapi.json)
-│   │   ├── tools.ts               # 5 core Timebox tools
-│   │   ├── time.ts                # IANA timezone & 4-phase pacing engine
-│   │   ├── deeplink.ts            # 1-tap deep-link builder (ChatGPT / Claude / Gemini)
-│   │   ├── notifications.ts       # Telegram, Discord, ntfy, generic webhook + Cron processor
-│   │   ├── auth.ts                # Optional Bearer / X-API-Key authentication
-│   │   └── types.ts               # Shared TypeScript types
-│   ├── test/                      # Comprehensive Vitest unit test suite
-│   ├── package.json
-│   ├── tsconfig.json
-│   ├── vitest.config.ts
+├── server/                        # Free-tier Cloudflare Worker (Streamable HTTP MCP + OpenAPI 3.1)
+│   ├── scripts/                   # Lint & OpenAPI 3.1 validators
+│   ├── src/                       # Worker fetch/Cron, MCP, OpenAPI, tools, notifications
+│   ├── test/                      # Vitest unit tests
 │   └── wrangler.toml
+├── docs/                          # SEO/GEO/AEO GitHub Pages landing site & interactive playground
+├── marketing/
+│   └── LAUNCH_KIT.md              # Ready-to-paste Show HN, Reddit, X, Product Hunt & Shorts copy
+├── scripts/
+│   └── validate-repo.mjs          # Skill pack & SEO/OG asset validator
 ├── .github/workflows/
-│   ├── ci.yml                     # Typecheck, lint, tests, OpenAPI & repo validation
+│   ├── ci.yml                     # Server & CLI typecheck, build, lint, tests & validation
+│   ├── extension-release.yml      # Extension validation, tests & zip release packaging
 │   ├── pages.yml                  # Automatic GitHub Pages deployment for docs/
 │   └── release.yml                # Automated timebox-skills.zip release packaging
-├── .gitattributes
-├── .gitignore
 ├── LICENSE                        # MIT
 └── README.md
 ```
