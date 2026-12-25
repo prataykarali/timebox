@@ -1,0 +1,35 @@
+# Smithery MCP Directory configuration for Timebox
+# Docs: https://smithery.ai/docs/config#smitheryyaml
+
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      timeboxStateFile:
+        type: string
+        title: Timebox State File Path
+        description: Optional custom path for persisting local Timebox sessions and scheduled check-ins (defaults to ~/.timebox/state.json).
+      defaultTimezone:
+        type: string
+        title: Default IANA Timezone
+        default: UTC
+        description: Fallback IANA timezone used by get_time and start_timebox (e.g. America/New_York, Europe/London, UTC).
+    required: []
+  commandFunction: |-
+    (config) => {
+      const env = {};
+      if (config.timeboxStateFile) {
+        env.TIMEBOX_STATE_FILE = config.timeboxStateFile;
+      }
+      if (config.defaultTimezone) {
+        env.DEFAULT_TIMEZONE = config.defaultTimezone;
+      }
+      return {
+        command: 'npx',
+        args: ['-y', 'timebox-mcp'],
+        env,
+      };
+    }
+  exampleConfig:
+    defaultTimezone: UTC
