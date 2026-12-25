@@ -1,0 +1,42 @@
+# Timebox
+
+> Give ChatGPT, Claude, and Gemini a real wall clock, 4-phase time-budgeted pacing, a hard stop so they stop yapping when time is up, and proactive check-ins with 1-tap AI deep links.
+
+- Canonical Site: https://prataykarali.github.io/timebox/
+- Source Repository: https://github.com/prataykarali/timebox
+- License: MIT (100% open source, free Cloudflare Workers tier)
+
+## What Timebox Solves
+
+Large language models have no real sense of wall-clock time. Ask for a 20-minute brainstorm and an AI will ramble for an hour, drift into tangents, and never wrap up. Timebox combines a lightweight, ready-to-paste **Skill Pack** (`skills/`) with a zero-cost **Cloudflare Worker** (`server/`) so any chat session respects your real clock.
+
+## The 4-Phase Pacing Model
+
+1. **Phase 1 — Roadmap (`0–25%`)**: Locks the single concrete goal, proposes 2–4 milestones sized to the time budget, and jumps immediately into Step 1.
+2. **Phase 2 — Focus (`25–75%`)**: Works in short, scannable interactive chunks (<30s read), parks tangents, and checks the real clock between turns.
+3. **Phase 3 — Wrap-Up (`75–95%`)**: Flags remaining time explicitly, stops opening new threads, and drives the highest-value open item to a clean checkpoint.
+4. **Phase 4 — Hard Stop (`100%`)**: Stops yapping immediately and outputs a crisp **3-bullet recap** (Done / Open / Next) plus a copyable **"Continue in New Chat"** handoff prompt.
+
+## Server Interfaces (MCP + OpenAPI 3.1)
+
+The single Cloudflare Worker exposes both protocols on the free tier (100,000 requests/day + KV + 1-minute Cron Triggers):
+
+- **MCP Streamable HTTP**: `POST /mcp` (JSON-RPC 2.0 `initialize`, `tools/list`, `tools/call`, optional SSE).
+- **OpenAPI 3.1 Specification**: `GET /openapi.json` (ready to import into ChatGPT Custom GPT Actions).
+- **Health Check**: `GET /health`
+
+### Core Tools & REST Endpoints
+
+- `get_time` (`GET /api/time?timezone=UTC`): Returns current UTC and localized IANA timezone time.
+- `start_timebox` (`POST /api/timebox/start`): Starts a named timebox session (`title`, `duration_minutes`, optional `goal`, `timezone`).
+- `check_timebox` (`GET /api/timebox/{session_id}`): Returns elapsed/remaining seconds, percent elapsed, pacing phase, and next-action guidance.
+- `schedule_checkin` (`POST /api/checkins`): Schedules a proactive future ping via Telegram, Discord, ntfy, or generic webhook with a 1-tap deep link (`https://chatgpt.com/?q=...`, `https://claude.ai/new?q=...`, `https://gemini.google.com/app?q=...`).
+- `cancel_checkin` (`DELETE /api/checkins/{checkin_id}`): Cancels a scheduled check-in by ID.
+
+## Quick Setup Links
+
+- [ChatGPT Custom GPT Instructions](https://github.com/prataykarali/timebox/blob/main/skills/chatgpt/INSTRUCTIONS.md)
+- [Claude Skill (SKILL.md)](https://github.com/prataykarali/timebox/blob/main/skills/claude/SKILL.md)
+- [Gemini Gem Instructions](https://github.com/prataykarali/timebox/blob/main/skills/gemini/INSTRUCTIONS.md)
+- [1-Click Skill Pack Download (ZIP)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip)
+- [Cloudflare Worker Deployment Guide](https://github.com/prataykarali/timebox#deploy-to-cloudflare-free-tier)

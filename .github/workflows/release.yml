@@ -1,0 +1,50 @@
+name: Release Skill Pack
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Package & Publish timebox-skills.zip
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate skill pack before packaging
+        run: node scripts/validate-repo.mjs
+
+      - name: Package timebox-skills.zip
+        run: |
+          mkdir -p dist
+          (cd skills && zip -r ../dist/timebox-skills.zip chatgpt/INSTRUCTIONS.md claude/SKILL.md gemini/INSTRUCTIONS.md README.md)
+          unzip -l dist/timebox-skills.zip
+
+      - name: Determine release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish GitHub Release with timebox-skills.zip
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Timebox ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          files: dist/timebox-skills.zip

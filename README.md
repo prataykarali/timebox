@@ -8,6 +8,8 @@
 [![MCP Compatible](https://img.shields.io/badge/MCP-Streamable%20HTTP-7C3AED)](./server/src/mcp.ts)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1.0-6BA539)](./server/src/openapi.ts)
 
+**[Live Interactive Demo & Site](https://prataykarali.github.io/timebox/)** · **[1-Click Skill Pack Download (`timebox-skills.zip`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip)** · **[Launch & Marketing Kit](./marketing/LAUNCH_KIT.md)**
+
 ---
 
 ## Why Timebox?
@@ -209,9 +211,14 @@ Your server is now live with:
 ```bash
 cd server
 npm install
-npm run typecheck   # TypeScript strict check
-npm test            # Vitest unit tests (pacing, MCP, REST, OpenAPI, deep links, check-ins)
-npm run dev         # Local Wrangler dev server
+npm run typecheck         # TypeScript strict check
+npm run lint              # Code hygiene lint check
+npm test                  # Vitest unit tests (pacing, MCP, REST, OpenAPI, deep links, check-ins)
+npm run validate:openapi  # OpenAPI 3.1 schema validation
+npm run dev               # Local Wrangler dev server
+
+# From repository root:
+node scripts/validate-repo.mjs  # Skill pack + SEO/GEO/AEO & OG image checks
 ```
 
 ---
@@ -220,12 +227,28 @@ npm run dev         # Local Wrangler dev server
 
 ```text
 timebox/
+├── docs/                          # SEO/GEO/AEO GitHub Pages landing site & interactive playground
+│   ├── index.html                 # Interactive 4-phase playground, setup tabs, OpenGraph + JSON-LD
+│   ├── styles.css
+│   ├── app.js
+│   ├── og-image.png               # 1280x640 social preview card
+│   ├── llms.txt                   # AI-readable overview (llms.txt standard)
+│   ├── robots.txt
+│   ├── sitemap.xml
+│   └── .nojekyll
+├── marketing/
+│   └── LAUNCH_KIT.md              # Ready-to-paste Show HN, Reddit, X, Product Hunt & Shorts copy
+├── scripts/
+│   └── validate-repo.mjs          # Skill pack & SEO/OG asset validator
 ├── skills/
 │   ├── README.md                  # Skill pack overview
 │   ├── chatgpt/INSTRUCTIONS.md    # ChatGPT Custom GPT instructions
 │   ├── claude/SKILL.md            # Claude Skill (YAML frontmatter + MCP rules)
 │   └── gemini/INSTRUCTIONS.md     # Gemini Gem instructions
 ├── server/
+│   ├── scripts/
+│   │   ├── lint.mjs               # Code hygiene linter
+│   │   └── validate-openapi.mjs   # OpenAPI 3.1 validator
 │   ├── src/
 │   │   ├── index.ts               # Cloudflare Worker fetch + scheduled Cron entrypoint
 │   │   ├── mcp.ts                 # Streamable HTTP MCP server (/mcp)
@@ -241,7 +264,10 @@ timebox/
 │   ├── tsconfig.json
 │   ├── vitest.config.ts
 │   └── wrangler.toml
-├── .github/workflows/ci.yml       # Automated typecheck & unit tests
+├── .github/workflows/
+│   ├── ci.yml                     # Typecheck, lint, tests, OpenAPI & repo validation
+│   ├── pages.yml                  # Automatic GitHub Pages deployment for docs/
+│   └── release.yml                # Automated timebox-skills.zip release packaging
 ├── .gitattributes
 ├── .gitignore
 ├── LICENSE                        # MIT

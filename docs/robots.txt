@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://prataykarali.github.io/timebox/sitemap.xml

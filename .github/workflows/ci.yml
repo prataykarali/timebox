@@ -7,12 +7,9 @@ on:
     branches: [main]
 
 jobs:
-  test-and-typecheck:
-    name: Typecheck & Unit Tests
+  test-and-validate:
+    name: Typecheck, Lint, Tests & Validation
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: server
 
     steps:
       - name: Checkout repository
@@ -25,11 +22,25 @@ jobs:
           cache: npm
           cache-dependency-path: server/package-lock.json
 
-      - name: Install dependencies
+      - name: Install server dependencies
+        working-directory: server
         run: npm ci
 
       - name: TypeScript typecheck
+        working-directory: server
         run: npm run typecheck
 
+      - name: Lint server code
+        working-directory: server
+        run: npm run lint
+
       - name: Run unit tests
+        working-directory: server
         run: npm test
+
+      - name: Validate OpenAPI 3.1 schema
+        working-directory: server
+        run: npm run validate:openapi
+
+      - name: Validate skill pack & SEO/GEO/AEO assets
+        run: node scripts/validate-repo.mjs
