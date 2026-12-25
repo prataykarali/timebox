@@ -1,0 +1,101 @@
+name: Extension CI & Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'extension/**'
+      - 'clients/**'
+      - '.github/workflows/extension-release.yml'
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'extension/**'
+      - 'clients/**'
+      - '.github/workflows/extension-release.yml'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optional release tag to attach timebox-extension.zip (e.g. v1.0.0)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  validate-test-package:
+    name: Validate Manifest/Clients, Test & Package Extension
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+
+      - name: Install extension dev dependencies
+        working-directory: extension
+        run: npm ci
+
+      - name: Validate manifest.json (MV3) and clients/**/*.json
+        working-directory: extension
+        run: npm run validate
+
+      - name: Run extension unit tests
+        working-directory: extension
+        run: npm test
+
+      - name: Package clean timebox-extension.zip
+        run: |
+          mkdir -p dist
+          (
+            cd extension
+            zip -r ../dist/timebox-extension.zip manifest.json icons src \
+              -x "node_modules/*" "test/*" "scripts/*" "*.DS_Store"
+          )
+          unzip -l dist/timebox-extension.zip
+
+      - name: Upload timebox-extension.zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: timebox-extension
+          path: dist/timebox-extension.zip
+          if-no-files-found: error
+
+  publish-release:
+    name: Attach timebox-extension.zip to GitHub Release
+    needs: validate-test-package
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download packaged extension artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: timebox-extension
+          path: dist
+
+      - name: Determine release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Attach timebox-extension.zip to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Timebox ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          files: dist/timebox-extension.zip

@@ -1,0 +1,155 @@
+# 🌍 Timebox Awesome-List & Community Distribution Pack
+
+Ready-to-copy Pull Request titles, descriptions, and formatted list entries for the highest-signal open-source directories, plus a post-merge launch & distribution checklist.
+
+> **Repository:** `https://github.com/prataykarali/timebox`
+> **Live Demo & Docs:** `https://prataykarali.github.io/timebox/`
+> **License:** MIT
+
+---
+
+## 1. `awesome-mcp-servers`
+
+Common targets: `punkpeye/awesome-mcp-servers`, `wong2/awesome-mcp-servers`, `appcypher/awesome-mcp-servers`.
+
+### Suggested Section
+`Productivity` or `Time & Scheduling` (or `Communication` / `Personal Assistants`).
+
+### Formatted Markdown Entry
+```markdown
+- [prataykarali/timebox](https://github.com/prataykarali/timebox) 📇 ☁️ - Real wall-clock awareness, 4-phase time-budgeted pacing (0–25% Roadmap, 25–75% Focus, 75–95% Wrap-Up, 100% Hard Stop), and proactive Cron + KV check-ins with 1-tap deep links back into ChatGPT, Claude, and Gemini. Runs on Cloudflare Workers free tier with both Streamable HTTP MCP (`/mcp`) and OpenAPI 3.1.
+```
+
+### PR Title
+```text
+Add Timebox — real clock, 4-phase pacing & proactive check-ins MCP server
+```
+
+### PR Description
+```markdown
+## Summary
+Adds **[Timebox](https://github.com/prataykarali/timebox)** (MIT) to the list.
+
+### What it does
+- Exposes a zero-dependency TypeScript **Streamable HTTP MCP** server (`/mcp`) running on Cloudflare Workers' free tier (plus OpenAPI 3.1 Actions and drop-in configs for Claude Desktop, Cursor, Windsurf, and VS Code).
+- Implements 5 tools: `get_time`, `start_timebox`, `check_timebox`, `schedule_checkin`, and `cancel_checkin`.
+- Uses KV + 1-minute Cron Triggers to deliver proactive check-ins via Telegram, Discord, ntfy, or custom webhooks with 1-tap deep links back into ChatGPT, Claude, or Gemini.
+
+### Checklist
+- [x] Open-source (MIT license)
+- [x] Working documentation, tests, and interactive demo (`https://prataykarali.github.io/timebox/`)
+- [x] Placed in alphabetical order within the appropriate category
+```
+
+---
+
+## 2. `awesome-chatgpt`
+
+Common targets: `humanloop/awesome-chatgpt`, `kamranahmedse/awesome-chatgpt` / `f/awesome-chatgpt-prompts` (tools/extensions section).
+
+### Suggested Section
+`Browser Extensions` or `Custom GPTs & Productivity Tools`.
+
+### Formatted Markdown Entry
+```markdown
+- [Timebox](https://github.com/prataykarali/timebox) - Open-source Chrome/Edge extension, Custom GPT skill pack, and free Cloudflare Worker that gives ChatGPT a real clock, 4-phase pacing, a 100% hard stop with 1-click "Wrap Up & New Chat" handoff, and proactive check-ins.
+```
+
+### PR Title
+```text
+Add Timebox — real clock, 4-phase countdown pill & hard stop for ChatGPT
+```
+
+### PR Description
+```markdown
+## Summary
+Adds **[Timebox](https://github.com/prataykarali/timebox)**, an MIT-licensed toolkit that stops ChatGPT from rambling past your time budget.
+
+### Highlights
+- **Chrome / Edge Manifest V3 Extension:** Draggable Shadow DOM countdown pill on `chatgpt.com` with 4-phase color coding (`0–25%` Roadmap, `25–75%` Focus, `75–95%` Wrap-Up, `100%` Hard Stop), 1-click **Wrap Up & New Chat** composer insertion, and local/server "Remind Me Later" check-ins.
+- **Custom GPT Skill Pack + OpenAPI 3.1 Actions:** Works standalone or paired with a free-tier Cloudflare Worker.
+- **Live Interactive Demo:** https://prataykarali.github.io/timebox/
+```
+
+---
+
+## 3. `awesome-ai-agents`
+
+Common targets: `e2b-dev/awesome-ai-agents`, `kyrolabs/awesome-agents`, `Shubhamsaboo/awesome-llm-apps`.
+
+### Suggested Section
+`Productivity` or `Agent Tools & Frameworks`.
+
+### Formatted Markdown Entry
+```markdown
+- [Timebox](https://github.com/prataykarali/timebox) - Gives AI chat & coding agents (ChatGPT, Claude, Gemini, Cursor, Windsurf, VS Code) real wall-clock awareness, 4-phase time-budgeted pacing, a 100% hard-stop recap + handoff, and proactive scheduled check-ins via MCP and OpenAPI 3.1.
+```
+
+### PR Title
+```text
+Add Timebox — wall-clock pacing, hard stop & proactive check-ins for AI agents
+```
+
+### PR Description
+```markdown
+## Summary
+Adds **[Timebox](https://github.com/prataykarali/timebox)** (MIT), an open-source time-budgeting and proactive check-in layer for conversational and coding AI agents.
+
+### Key Capabilities
+- **4-Phase Pacing Protocol:** Anchors agents to real elapsed time (`0–25%` Roadmap → `25–75%` Focus → `75–95%` Wrap-Up → `100%` Hard Stop with 3-bullet recap + "Continue in New Chat" handoff).
+- **Multi-Client Support:** Streamable HTTP MCP server + 1-click configs for Claude Desktop, Cursor, Windsurf, and VS Code, plus OpenAPI 3.1 Actions and a Manifest V3 browser extension for ChatGPT, Claude, and Gemini.
+- **Proactive Check-Ins:** Cron + KV notifications (Telegram, Discord, ntfy, webhooks) and Chrome alarms with 1-tap deep links back into chat.
+```
+
+---
+
+## 4. `awesome-cloudflare`
+
+Common target: `zhuima/awesome-cloudflare` (or `cloudflare/awesome-cloudflare` community lists).
+
+### Suggested Section
+`Workers` / `AI & MCP` / `Developer Tools`.
+
+### Formatted Markdown Entry
+```markdown
+- [Timebox](https://github.com/prataykarali/timebox) - Zero-dependency Cloudflare Worker (Free Tier, KV + 1-minute Cron Triggers) exposing both Streamable HTTP MCP and OpenAPI 3.1 to give ChatGPT, Claude, and Gemini real wall-clock pacing and proactive check-in notifications.
+```
+
+### PR Title
+```text
+Add Timebox — Cloudflare Worker (KV + Cron) MCP & OpenAPI timebox server
+```
+
+### PR Description
+```markdown
+## Summary
+Adds **[Timebox](https://github.com/prataykarali/timebox)** (MIT), a self-hostable TypeScript Cloudflare Worker designed specifically to run comfortably within Cloudflare's Free Tier.
+
+### Why it fits `awesome-cloudflare`
+- Uses **Workers + KV + 1-minute Cron Triggers** with zero runtime dependencies.
+- Exposes **Streamable HTTP MCP** (`/mcp`) and **OpenAPI 3.1** (`/openapi.json`, `/api/*`) from a single Worker.
+- Includes one-click **Deploy to Cloudflare Workers** button, optional Bearer/`X-API-Key` auth, and full Vitest unit test coverage.
+```
+
+---
+
+## ✅ Post-Merge Launch & Distribution Checklist
+
+### Day 0: Repo & Release Readiness
+- [ ] Merge Phase 1/2 PR (`skills/`, `server/`, `docs/`, `marketing/LAUNCH_KIT.md`) and Phase 3 PR (`extension/`, `clients/`, `extension-release.yml`, `marketing/DISTRIBUTION.md`) into `main`.
+- [ ] Confirm GitHub Pages is live at `https://prataykarali.github.io/timebox/` and `og-image.png` renders cleanly in social card debuggers (X Card Validator, LinkedIn Post Inspector, OpenGraph.xyz).
+- [ ] Tag and push `v1.0.0` (`git tag v1.0.0 && git push origin v1.0.0`) so both release workflows publish:
+  - `timebox-skills.zip`
+  - `timebox-extension.zip`
+- [ ] Verify both zip downloads from `https://github.com/prataykarali/timebox/releases/latest` unpack cleanly (load `timebox-extension.zip` unpacked in Chrome/Edge as a final smoke test).
+- [ ] Add GitHub repository topics: `mcp`, `mcp-server`, `chatgpt`, `claude`, `gemini`, `chrome-extension`, `cloudflare-workers`, `productivity`, `ai-agents`, `openapi`.
+
+### Day 1: Community & Directory Submissions
+- [ ] Submit Show HN, Reddit (`r/ClaudeAI`, `r/ChatGPT`, `r/LocalLLaMA`), and X thread using `marketing/LAUNCH_KIT.md`.
+- [ ] Open PRs to `awesome-mcp-servers`, `awesome-chatgpt`, `awesome-ai-agents`, and `awesome-cloudflare` using the formatted entries above (verify each repo's `CONTRIBUTING.md` sorting/lint rules before submitting).
+- [ ] Submit Timebox to MCP registries/directories (e.g. Smithery, Glama, PulseMCP, mcp.so) pointing to `https://github.com/prataykarali/timebox` and `clients/`.
+
+### Week 1: Browser Store & Follow-Up
+- [ ] Package `timebox-extension.zip` for **Chrome Web Store** and **Microsoft Edge Add-ons** submission (include 1280×800 screenshots of the floating pill on ChatGPT/Claude/Gemini and the 100% Hard Stop recap).
+- [ ] Post a brief "v1.0.0 + Chrome Extension" update in relevant Discord communities (MCP, Cursor, Cloudflare Developers).
+- [ ] Triage early GitHub issues (especially selector updates if ChatGPT/Claude/Gemini change composer DOM attributes).
