@@ -1,0 +1,201 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { PassThrough } from 'node:stream';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  buildClientConfig,
+  detectInstalledClients,
+  normalizeClientName,
+  resolveClientConfigPath,
+  runInitCommand,
+  writeClientConfig,
+} from '../src/init.js';
+
+const tempDirs: string[] = [];
+
+function makeTempDir(): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'timebox-init-test-'));
+  tempDirs.push(dir);
+  return dir;
+}
+
+afterEach(() => {
+  while (tempDirs.length > 0) {
+    const dir = tempDirs.pop();
+    if (dir) fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+describe('init config generator', () => {
+  it('normalizes client names and aliases', () => {
+    expect(normalizeClientName('claude-desktop')).toBe('claude-desktop');
+    expect(normalizeClientName('Claude')).toBe('claude-desktop');
+    expect(normalizeClientName('cursor')).toBe('cursor');
+    expect(normalizeClientName('windsurf')).toBe('windsurf');
+    expect(normalizeClientName('vscode')).toBe('vscode');
+    expect(normalizeClientName('vs-code')).toBe('vscode');
+    expect(normalizeClientName('unknown')).toBeNull();
+  });
+
+  it('builds exact npx -y timebox-mcp configs for all 4 clients', () => {
+    for (const client of ['claude-desktop', 'cursor', 'windsurf'] as const) {
+      expect(buildClientConfig(client)).toEqual({
+        mcpServers: {
+          timebox: {
+            command: 'npx',
+            args: ['-y', 'timebox-mcp'],
+          },
+        },
+      });
+    }
+
+    expect(buildClientConfig('vscode')).toEqual({
+      servers: {
+        timebox: {
+          type: 'stdio',
+          command: 'npx',
+          args: ['-y', 'timebox-mcp'],
+        },
+      },
+    });
+  });
+
+  it('resolves OS-specific default config paths', () => {
+    expect(resolveClientConfigPath('claude-desktop', undefined, 'darwin', '/Users/dev', '/work')).toBe(
+      path.join('/Users/dev', 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json'),
+    );
+    expect(resolveClientConfigPath('cursor', undefined, 'linux', '/home/dev', '/work')).toBe(
+      path.join('/home/dev', '.cursor', 'mcp.json'),
+    );
+    expect(resolveClientConfigPath('windsurf', undefined, 'linux', '/home/dev', '/work')).toBe(
+      path.join('/home/dev', '.codeium', 'windsurf', 'mcp_config.json'),
+    );
+    expect(resolveClientConfigPath('vscode', undefined, 'linux', '/home/dev', '/work')).toBe(
+      path.join('/work', '.vscode', 'mcp.json'),
+    );
+  });
+
+  it('merges into existing client config without overwriting other MCP servers', () => {
+    const dir = makeTempDir();
+    const configPath = path.join(dir, 'claude_desktop_config.json');
+    fs.writeFileSync(
+      configPath,
+      JSON.stringify(
+        {
+          theme: 'dark',
+          mcpServers: {
+            filesystem: { command: 'npx', args: ['-y', '@modelcontextprotocol/server-filesystem'] },
+          },
+        },
+        null,
+        2,
+      ),
+      'utf8',
+    );
+
+    const res = writeClientConfig('claude-desktop', configPath);
+    expect(res.created).toBe(false);
+
+    const saved = JSON.parse(fs.readFileSync(configPath, 'utf8')) as {
+      theme: string;
+      mcpServers: Record<string, unknown>;
+    };
+    expect(saved.theme).toBe('dark');
+    expect(saved.mcpServers.filesystem).toBeDefined();
+    expect(saved.mcpServers.timebox).toEqual({
+      command: 'npx',
+      args: ['-y', 'timebox-mcp'],
+    });
+  });
+
+  it('detects installed client directories', () => {
+    const home = makeTempDir();
+    const cwd = makeTempDir();
+    fs.mkdirSync(path.join(home, '.cursor'), { recursive: true });
+    fs.mkdirSync(path.join(cwd, '.vscode'), { recursive: true });
+
+    const detected = detectInstalledClients('linux', home, cwd);
+    expect(detected).toContain('cursor');
+    expect(detected).toContain('vscode');
+    expect(detected).not.toContain('windsurf');
+  });
+
+  it('supports non-interactive --client --print and --client --write --path flags', async () => {
+    let stdout = '';
+    let stderr = '';
+    const captureIO = {
+      stdout: {
+        write: (c: string | Uint8Array) => {
+          stdout += String(c);
+          return true;
+        },
+      },
+      stderr: {
+        write: (c: string | Uint8Array) => {
+          stderr += String(c);
+          return true;
+        },
+      },
+      stdin: Object.assign(new PassThrough(), { isTTY: false }),
+    };
+
+    const printCode = await runInitCommand(['--client', 'vscode', '--print'], captureIO);
+    expect(printCode).toBe(0);
+    expect(stderr).toBe('');
+    expect(JSON.parse(stdout)).toEqual({
+      servers: {
+        timebox: {
+          type: 'stdio',
+          command: 'npx',
+          args: ['-y', 'timebox-mcp'],
+        },
+      },
+    });
+
+    stdout = '';
+    const targetFile = path.join(makeTempDir(), 'mcp.json');
+    const writeCode = await runInitCommand(
+      ['--client', 'cursor', '--write', '--path', targetFile],
+      captureIO,
+    );
+    expect(writeCode).toBe(0);
+    expect(stdout).toContain('Created Cursor MCP config');
+    expect(JSON.parse(fs.readFileSync(targetFile, 'utf8'))).toEqual({
+      mcpServers: {
+        timebox: {
+          command: 'npx',
+          args: ['-y', 'timebox-mcp'],
+        },
+      },
+    });
+  });
+
+  it('returns error code 1 on invalid client or malformed existing config', async () => {
+    let stderr = '';
+    const io = {
+      stdout: { write: () => true },
+      stderr: {
+        write: (c: string | Uint8Array) => {
+          stderr += String(c);
+          return true;
+        },
+      },
+      stdin: Object.assign(new PassThrough(), { isTTY: false }),
+    };
+
+    const badClient = await runInitCommand(['--client', 'notepad', '--print'], io);
+    expect(badClient).toBe(1);
+    expect(stderr).toContain('Unknown client');
+
+    stderr = '';
+    const brokenFile = path.join(makeTempDir(), 'broken.json');
+    fs.writeFileSync(brokenFile, '{invalid', 'utf8');
+    const badJson = await runInitCommand(
+      ['--client', 'cursor', '--write', '--path', brokenFile],
+      io,
+    );
+    expect(badJson).toBe(1);
+    expect(stderr).toContain('not valid JSON');
+  });
+});
