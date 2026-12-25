@@ -6,7 +6,7 @@ import { JsonRpcRequest, JsonRpcResponse, TimeboxError } from './types.js';
 
 export const MCP_PROTOCOL_VERSION = '2025-03-26';
 export const SERVER_NAME = 'timebox-mcp';
-export const SERVER_VERSION = '1.0.0';
+export const SERVER_VERSION = '1.1.0';
 
 export interface McpHandlerContext {
   store: StateStore;
