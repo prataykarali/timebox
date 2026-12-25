@@ -1,0 +1,200 @@
+{
+  "version": 67,
+  "categories": [
+    {
+      "id": "8c1f6e2a-4d3b-4a91-9b70-100000000001",
+      "name": "Timebox",
+      "shortcuts": [
+        {
+          "id": "8c1f6e2a-4d3b-4a91-9b70-200000000001",
+          "name": "Start Timebox",
+          "description": "Start a tracked Timebox session (POST /api/timebox/start)",
+          "method": "POST",
+          "url": "{{8c1f6e2a-4d3b-4a91-9b70-300000000001}}/api/timebox/start",
+          "requestBodyType": "custom_text",
+          "contentType": "application/json",
+          "bodyContent": "{\"title\":\"{{8c1f6e2a-4d3b-4a91-9b70-300000000003}}\",\"duration_minutes\":{{8c1f6e2a-4d3b-4a91-9b70-300000000004}},\"goal\":\"{{8c1f6e2a-4d3b-4a91-9b70-300000000005}}\"}",
+          "headers": [
+            {
+              "id": "8c1f6e2a-4d3b-4a91-9b70-400000000001",
+              "key": "Authorization",
+              "value": "Bearer {{8c1f6e2a-4d3b-4a91-9b70-300000000002}}"
+            }
+          ],
+          "responseHandling": {
+            "uiType": "dialog",
+            "successOutput": "response",
+            "failureOutput": "detailed"
+          },
+          "iconName": "flat_color_clock"
+        },
+        {
+          "id": "8c1f6e2a-4d3b-4a91-9b70-200000000002",
+          "name": "Schedule AI Check-In",
+          "description": "Schedule a proactive check-in with a 1-tap ChatGPT, Claude, or Gemini deep link (POST /api/checkins)",
+          "method": "POST",
+          "url": "{{8c1f6e2a-4d3b-4a91-9b70-300000000001}}/api/checkins",
+          "requestBodyType": "custom_text",
+          "contentType": "application/json",
+          "bodyContent": "{\"message\":\"{{8c1f6e2a-4d3b-4a91-9b70-300000000006}}\",\"delay_minutes\":{{8c1f6e2a-4d3b-4a91-9b70-300000000007}},\"ai_client\":\"{{8c1f6e2a-4d3b-4a91-9b70-300000000008}}\",\"channel\":\"{{8c1f6e2a-4d3b-4a91-9b70-300000000009}}\"}",
+          "headers": [
+            {
+              "id": "8c1f6e2a-4d3b-4a91-9b70-400000000002",
+              "key": "Authorization",
+              "value": "Bearer {{8c1f6e2a-4d3b-4a91-9b70-300000000002}}"
+            }
+          ],
+          "responseHandling": {
+            "uiType": "dialog",
+            "successOutput": "response",
+            "failureOutput": "detailed"
+          },
+          "iconName": "flat_color_bell"
+        },
+        {
+          "id": "8c1f6e2a-4d3b-4a91-9b70-200000000003",
+          "name": "Timebox Health Check",
+          "description": "Verify your Timebox Cloudflare Worker is reachable (GET /health)",
+          "method": "GET",
+          "url": "{{8c1f6e2a-4d3b-4a91-9b70-300000000001}}/health",
+          "headers": [],
+          "responseHandling": {
+            "uiType": "dialog",
+            "successOutput": "response",
+            "failureOutput": "detailed"
+          },
+          "iconName": "flat_color_checkmark"
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "8c1f6e2a-4d3b-4a91-9b70-300000000001",
+      "key": "timebox_worker_url",
+      "type": "constant",
+      "title": "Timebox Worker URL",
+      "value": "https://<your-worker>.workers.dev",
+      "rememberValue": false,
+      "urlEncode": false,
+      "jsonEncode": false
+    },
+    {
+      "id": "8c1f6e2a-4d3b-4a91-9b70-300000000002",
+      "key": "timebox_api_key",
+      "type": "constant",
+      "title": "Timebox API Key (optional)",
+      "value": "YOUR_TIMEBOX_API_KEY",
+      "rememberValue": false,
+      "urlEncode": false,
+      "jsonEncode": false
+    },
+    {
+      "id": "8c1f6e2a-4d3b-4a91-9b70-300000000003",
+      "key": "timebox_title",
+      "type": "text",
+      "title": "Timebox Title",
+      "value": "",
+      "rememberValue": false,
+      "urlEncode": false,
+      "jsonEncode": true
+    },
+    {
+      "id": "8c1f6e2a-4d3b-4a91-9b70-300000000004",
+      "key": "timebox_duration",
+      "type": "number",
+      "title": "Duration (minutes, 1-1440)",
+      "value": "25",
+      "rememberValue": true,
+      "urlEncode": false,
+      "jsonEncode": false
+    },
+    {
+      "id": "8c1f6e2a-4d3b-4a91-9b70-300000000005",
+      "key": "timebox_goal",
+      "type": "text",
+      "title": "Concrete Goal (optional)",
+      "value": "",
+      "rememberValue": false,
+      "urlEncode": false,
+      "jsonEncode": true
+    },
+    {
+      "id": "8c1f6e2a-4d3b-4a91-9b70-300000000006",
+      "key": "checkin_message",
+      "type": "text",
+      "title": "Check-In Reminder Message",
+      "value": "",
+      "rememberValue": false,
+      "urlEncode": false,
+      "jsonEncode": true
+    },
+    {
+      "id": "8c1f6e2a-4d3b-4a91-9b70-300000000007",
+      "key": "checkin_delay",
+      "type": "number",
+      "title": "Delay (minutes, e.g. 60)",
+      "value": "60",
+      "rememberValue": true,
+      "urlEncode": false,
+      "jsonEncode": false
+    },
+    {
+      "id": "8c1f6e2a-4d3b-4a91-9b70-300000000008",
+      "key": "ai_client",
+      "type": "select",
+      "title": "Target AI App (1-Tap Deep Link)",
+      "options": [
+        {
+          "id": "8c1f6e2a-4d3b-4a91-9b70-500000000001",
+          "label": "ChatGPT",
+          "value": "chatgpt"
+        },
+        {
+          "id": "8c1f6e2a-4d3b-4a91-9b70-500000000002",
+          "label": "Claude",
+          "value": "claude"
+        },
+        {
+          "id": "8c1f6e2a-4d3b-4a91-9b70-500000000003",
+          "label": "Gemini",
+          "value": "gemini"
+        }
+      ],
+      "rememberValue": true,
+      "urlEncode": false,
+      "jsonEncode": false
+    },
+    {
+      "id": "8c1f6e2a-4d3b-4a91-9b70-300000000009",
+      "key": "checkin_channel",
+      "type": "select",
+      "title": "Notification Channel",
+      "options": [
+        {
+          "id": "8c1f6e2a-4d3b-4a91-9b70-600000000001",
+          "label": "ntfy (Mobile Push)",
+          "value": "ntfy"
+        },
+        {
+          "id": "8c1f6e2a-4d3b-4a91-9b70-600000000002",
+          "label": "Telegram",
+          "value": "telegram"
+        },
+        {
+          "id": "8c1f6e2a-4d3b-4a91-9b70-600000000003",
+          "label": "Discord",
+          "value": "discord"
+        },
+        {
+          "id": "8c1f6e2a-4d3b-4a91-9b70-600000000004",
+          "label": "Webhook",
+          "value": "webhook"
+        }
+      ],
+      "rememberValue": true,
+      "urlEncode": false,
+      "jsonEncode": false
+    }
+  ]
+}

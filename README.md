@@ -13,7 +13,7 @@
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-server.json-6366F1)](./server.json)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1.0-6BA539)](./server/src/openapi.ts)
 
-**[Live Interactive Demo & Site](https://prataykarali.github.io/timebox/)** · **[Daily Presets (`skills/presets/`)](./skills/presets/README.md)** · **[1-Click Skill Pack (`timebox-skills.zip`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip)** · **[Browser Extension (`extension/`)](./extension/README.md)** · **[1-Click Client Configs (`clients/`)](./clients/README.md)** · **[Changelog](./CHANGELOG.md)** · **[Contributing](./CONTRIBUTING.md)**
+**[Live Interactive Demo & Site](https://prataykarali.github.io/timebox/)** · **[Daily Presets (`skills/presets/`)](./skills/presets/README.md)** · **[1-Click Skill Pack (`timebox-skills.zip`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip)** · **[Browser Extension (`extension/`)](./extension/README.md)** · **[Mobile (`mobile/`)](./mobile/README.md)** · **[1-Click Client Configs (`clients/`)](./clients/README.md)** · **[Changelog](./CHANGELOG.md)** · **[Contributing](./CONTRIBUTING.md)**
 
 ![Timebox Demo](assets/timebox-demo.svg)
 
@@ -30,6 +30,7 @@ LLMs have **no sense of time**. Ask for a 20-minute brainstorm and they will hap
 3. **1-Click AI Client Configs (`clients/`)** — Drop-in MCP config templates for **Claude Desktop**, **Cursor**, **Windsurf**, and **VS Code**.
 4. **Downloadable Skill Pack (`skills/`)** — Ready-to-paste pacing instructions for **ChatGPT Custom GPTs**, **Claude Skills**, and **Gemini Gems** (works standalone *or* connected to MCP / OpenAPI).
 5. **Free Cloudflare Worker (`server/`)** — Zero-dependency TypeScript Worker exposing **MCP Streamable HTTP** (`/mcp`) + **OpenAPI 3.1 REST** (`/openapi.json`) + **Cron & KV** proactive check-ins to **Telegram, Discord, ntfy, or webhooks** with a **1-tap deep link** back into chat.
+6. **Mobile Support (`mobile/`)** — 2-minute **iOS (Apple Shortcuts + ntfy / Telegram)** and **Android (ntfy + ready-to-import HTTP Shortcuts)** setup for proactive phone check-ins that open **ChatGPT**, **Claude**, or **Gemini** in 1 tap.
 
 ### Why Timebox? (vs. Vanilla AI & Paid Companions)
 
@@ -90,6 +91,12 @@ See [`extension/README.md`](./extension/README.md) for details and optional Work
 ### Option 3: Skill Pack + Optional Cloud Worker
 Paste a skill from [`skills/`](./skills/README.md) into ChatGPT Custom GPTs, Claude Skills/Projects, or Gemini Gems — and optionally deploy [`server/`](./server) to Cloudflare Workers for cross-device mobile push check-ins.
 
+### Option 4: Mobile (iOS & Android) — *2 Minutes*
+Best for **ChatGPT, Claude, and Gemini on your phone**:
+- **iOS:** Follow [`mobile/ios-shortcut-guide.md`](./mobile/ios-shortcut-guide.md) + **ntfy** or **Telegram** for 1-tap proactive check-ins.
+- **Android:** Import [`mobile/android-http-shortcuts.json`](./mobile/android-http-shortcuts.json) into **HTTP Shortcuts** + **ntfy**.
+- See [`mobile/README.md`](./mobile/README.md) for the complete 2-minute setup guide and 1-tap deep links (`chatgpt.com`, `claude.ai`, `gemini.google.com`).
+
 ---
 
 ## 🔍 Local vs. Cloud Setup Comparison
@@ -100,6 +107,7 @@ Paste a skill from [`skills/`](./skills/README.md) into ChatGPT Custom GPTs, Cla
 | **Browser Extension (`extension/`)** | ~30 sec | Yes (live floating pill + timer) | `chrome.storage` | Chrome desktop notifications (+ optional Worker) | ChatGPT, Claude, Gemini web users |
 | **Skill Pack (`skills/`)** | ~30 sec | Prompt-guided (+ optional server) | In-chat | Via optional Worker | Zero-install Custom GPTs, Claude Skills, Gemini Gems |
 | **Cloudflare Worker (`server/`)** | ~2 min | Yes (Streamable HTTP MCP + OpenAPI 3.1) | Cloudflare KV | Phone/desktop via Telegram, Discord, ntfy, webhook + 1-tap AI deep link | Cross-device mobile pings, ChatGPT Actions, remote MCP |
+| **Mobile (`mobile/`)** | ~2 min | Via Cloudflare Worker REST API | Cloudflare KV | iOS & Android push via ntfy / Telegram + 1-tap ChatGPT/Claude/Gemini deep link | On-the-go mobile AI check-ins & Home Screen shortcuts |
 
 ---
 
@@ -363,6 +371,10 @@ timebox/
 │   ├── windsurf/
 │   ├── vscode/
 │   └── README.md
+├── mobile/                        # iOS & Android mobile AI support (Apple Shortcuts, HTTP Shortcuts, ntfy/Telegram)
+│   ├── README.md                  # 2-minute iOS & Android setup guide
+│   ├── ios-shortcut-guide.md      # Exact Apple Shortcuts actions step-by-step
+│   └── android-http-shortcuts.json # Ready-to-import Android HTTP Shortcuts config
 ├── skills/                        # Downloadable Skill Pack & Daily Presets
 │   ├── README.md                  # Skill pack overview
 │   ├── presets/                   # Ready-to-use daily workflows (20m Tutor, 45m Deep Work, 15m Interview, 1h Check-In)
