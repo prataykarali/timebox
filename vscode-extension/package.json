@@ -1,0 +1,112 @@
+{
+  "name": "timebox-status-bar",
+  "displayName": "Timebox — AI Sprint Timer & Pacing",
+  "description": "Live status-bar countdown timer, 4-phase pacing alerts, and real-time ~/.timebox/state.json sync for VS Code & Cursor.",
+  "version": "0.1.0",
+  "publisher": "prataykarali",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prataykarali/timebox.git"
+  },
+  "homepage": "https://github.com/prataykarali/timebox#readme",
+  "bugs": {
+    "url": "https://github.com/prataykarali/timebox/issues"
+  },
+  "keywords": [
+    "timebox",
+    "pomodoro",
+    "timer",
+    "sprint",
+    "status-bar",
+    "cursor",
+    "mcp",
+    "ai-pacing",
+    "focus"
+  ],
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "timebox.startSprint",
+        "title": "Start Sprint",
+        "category": "Timebox",
+        "icon": "$(play)"
+      },
+      {
+        "command": "timebox.showStatus",
+        "title": "Show Status / Check-In",
+        "category": "Timebox",
+        "icon": "$(clock)"
+      },
+      {
+        "command": "timebox.wrapUp",
+        "title": "Wrap Up / Hard Stop",
+        "category": "Timebox",
+        "icon": "$(check)"
+      },
+      {
+        "command": "timebox.cancelSprint",
+        "title": "Cancel / Reset Sprint",
+        "category": "Timebox",
+        "icon": "$(close)"
+      }
+    ],
+    "configuration": {
+      "title": "Timebox",
+      "properties": {
+        "timebox.showPhaseNotifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show subtle VS Code / Cursor notifications when a sprint crosses 50%, 75%, and 100% Hard Stop."
+        },
+        "timebox.statusBarAlignment": {
+          "type": "string",
+          "enum": [
+            "left",
+            "right"
+          ],
+          "default": "right",
+          "description": "Position of the Timebox countdown item in the status bar."
+        },
+        "timebox.maxLabelLength": {
+          "type": "number",
+          "default": 28,
+          "minimum": 8,
+          "maximum": 80,
+          "description": "Maximum number of characters to display for the sprint title/goal in the status bar."
+        },
+        "timebox.stateFilePath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional override path for state.json. Leave empty to use TIMEBOX_STATE_FILE or ~/.timebox/state.json."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p tsconfig.build.json",
+    "watch": "tsc -p tsconfig.build.json --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "vscode:prepublish": "npm run compile",
+    "package": "npx --yes @vscode/vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}

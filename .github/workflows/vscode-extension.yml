@@ -1,0 +1,49 @@
+name: VS Code Extension CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'vscode-extension/**'
+      - '.github/workflows/vscode-extension.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'vscode-extension/**'
+      - '.github/workflows/vscode-extension.yml'
+
+jobs:
+  build-test-package:
+    name: Typecheck, Build, Test & Package VSIX
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vscode-extension/package-lock.json
+
+      - name: Install extension dependencies
+        working-directory: vscode-extension
+        run: npm ci
+
+      - name: TypeScript typecheck
+        working-directory: vscode-extension
+        run: npm run typecheck
+
+      - name: Compile extension
+        working-directory: vscode-extension
+        run: npm run compile
+
+      - name: Run unit tests
+        working-directory: vscode-extension
+        run: npm test
+
+      - name: Verify VSIX packaging
+        working-directory: vscode-extension
+        run: npx --yes @vscode/vsce package --no-dependencies --out timebox-status-bar.vsix
