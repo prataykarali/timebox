@@ -547,6 +547,71 @@
     });
   }
 
+  // 1-Click No-Install Launcher Widget
+  const launchDurationButtons = Array.from(document.querySelectorAll('.duration-pill[data-duration]'));
+  const launchGoalInput = document.getElementById('launch-goal');
+  const launchChatgpt = document.getElementById('launch-chatgpt');
+  const launchClaude = document.getElementById('launch-claude');
+  const launchGemini = document.getElementById('launch-gemini');
+  const launchCopyBtn = document.getElementById('launch-copy-btn');
+  const launchPromptPreview = document.getElementById('launch-prompt-preview');
+
+  let selectedLaunchDuration = 25;
+
+  function buildQuickLaunchPrompt(durationMinutes, rawGoal) {
+    const mins = Number(durationMinutes) || 25;
+    const goal = (rawGoal || '').trim();
+    const intro = goal
+      ? `Start a ${mins}-minute Timebox sprint on: "${goal}". Follow this strict 4-phase protocol and prefix every reply with [Timebox: Xm left | Y% — Phase]:`
+      : `Start a ${mins}-minute Timebox sprint with me. First ask me for my single goal, then follow this strict 4-phase protocol and prefix every reply with [Timebox: Xm left | Y% — Phase]:`;
+    return [
+      intro,
+      `1. 0–25% Roadmap: Lock scope and 2–3 concrete deliverables for this ${mins}-minute sprint, then jump straight into Step 1.`,
+      '2. 25–75% Focus: Deep execution in concise, scannable turns with brief progress check-ins and zero scope creep (park tangents).',
+      '3. 75–95% Wrap-Up: Flag remaining time, finalize deliverables, polish outputs, and cut low-priority items.',
+      '4. 100% Hard Stop: Stop immediately. Deliver a concise Sprint Recap (Done / Deferred / Next Steps) and output a copy-paste "New Chat Handoff" prompt for the next sprint.',
+    ].join('\n');
+  }
+
+  function updateQuickLauncher() {
+    const prompt = buildQuickLaunchPrompt(
+      selectedLaunchDuration,
+      launchGoalInput ? launchGoalInput.value : '',
+    );
+    const links = buildDeepLinks(prompt);
+    if (launchChatgpt) launchChatgpt.href = links.chatgpt;
+    if (launchClaude) launchClaude.href = links.claude;
+    if (launchGemini) launchGemini.href = links.gemini;
+    if (launchPromptPreview) launchPromptPreview.textContent = prompt;
+  }
+
+  launchDurationButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedLaunchDuration = Number(btn.dataset.duration) || 25;
+      launchDurationButtons.forEach((other) => {
+        const isActive = other === btn;
+        other.classList.toggle('is-active', isActive);
+        other.setAttribute('aria-pressed', String(isActive));
+      });
+      updateQuickLauncher();
+    });
+  });
+
+  if (launchGoalInput) {
+    launchGoalInput.addEventListener('input', updateQuickLauncher);
+  }
+
+  if (launchCopyBtn) {
+    launchCopyBtn.addEventListener('click', () => {
+      const prompt = buildQuickLaunchPrompt(
+        selectedLaunchDuration,
+        launchGoalInput ? launchGoalInput.value : '',
+      );
+      copyText(prompt, launchCopyBtn);
+    });
+  }
+
   // Initial render
+  updateQuickLauncher();
   renderDemo();
 })();
