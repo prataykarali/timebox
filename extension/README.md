@@ -1,6 +1,6 @@
 # ⏱️ Timebox Browser Extension (Chrome / Edge / Brave — Manifest V3)
 
-A sleek, draggable floating **Timebox Countdown Pill** injected directly onto **ChatGPT** (`chatgpt.com`), **Claude** (`claude.ai`), and **Gemini** (`gemini.google.com`) — rendered inside Shadow DOM so host AI chat UIs are never broken.
+A sleek, draggable floating **Timebox Countdown Pill** injected directly onto **ChatGPT** (`chatgpt.com` & `chat.openai.com`), **Claude** (`claude.ai`), and **Gemini** (`gemini.google.com`) — rendered inside Shadow DOM so host AI chat UIs are never broken.
 
 ## Features
 
@@ -10,7 +10,8 @@ A sleek, draggable floating **Timebox Countdown Pill** injected directly onto **
   - `0–25%` **Roadmap** (Sky) — Lock 1 goal and 2–4 milestones.
   - `25–75%` **Focus** (Indigo) — Tight interactive chunks; park tangents.
   - `75–95%` **Wrap-Up** (Amber) — Stop new threads; finish the highest-value open item.
-  - `100%` **Hard Stop** (Rose `00:00` pulse) — Stop immediately with a desktop alert.
+  - `100%` **Hard Stop** (Rose `00:00` pulse + Hard Stop Banner) — Stop immediately with a desktop alert, 1-click Wrap-Up prompt, and Shareable Sprint Recap Card CTA.
+- **Shareable "Sprint Recap Card" Generator:** Triggered at **100% Hard Stop** or on demand from the pill & toolbar popup — export a sleek 1200×630 dark card as **PNG**, **SVG**, **Copy Image**, **Share on X**, or **Copy for LinkedIn**.
 - **1-Click "Wrap Up & New Chat":** Inserts the Timebox hard-stop 3-bullet recap & *"Continue in New Chat"* handoff prompt directly into the active ChatGPT, Claude, or Gemini composer (with automatic clipboard fallback + toast if the composer isn't focused).
 - **Proactive Check-Ins ("Remind Me Later"):**
   - **Zero-setup local mode:** Uses `chrome.alarms` + Chrome desktop notifications. Clicking a notification opens ChatGPT, Claude, or Gemini in a new tab with your exact context pre-filled.

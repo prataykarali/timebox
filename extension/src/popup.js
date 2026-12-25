@@ -1,4 +1,10 @@
 import { getClientDisplayName } from './core/deeplink.js';
+import {
+  buildLinkedInPostText,
+  buildRecapSvg,
+  buildShareOnXUrl,
+  renderRecapToCanvas,
+} from './core/recap-card.js';
 import { computeTimerSnapshot, createIdleTimerState } from './core/timer.js';
 
 const timerCard = document.getElementById('timer-card');
@@ -18,6 +24,16 @@ const checkinClientSelect = document.getElementById('checkin-client');
 const checkinBtn = document.getElementById('checkin-btn');
 const statusMsg = document.getElementById('status-msg');
 const checkinListEl = document.getElementById('checkin-list');
+const toggleRecapBtn = document.getElementById('toggle-recap-btn');
+const closeRecapBtn = document.getElementById('close-recap-btn');
+const recapDrawer = document.getElementById('recap-drawer');
+const popupRecapCanvas = document.getElementById('popup-recap-canvas');
+const popupRecapMilestones = document.getElementById('popup-recap-milestones');
+const popupDlPngBtn = document.getElementById('popup-dl-png');
+const popupDlSvgBtn = document.getElementById('popup-dl-svg');
+const popupCopyImgBtn = document.getElementById('popup-copy-img');
+const popupShareXBtn = document.getElementById('popup-share-x');
+const popupCopyLiBtn = document.getElementById('popup-copy-li');
 const presetBtns = Array.from(document.querySelectorAll('.preset-btn'));
 const segmentEls = Array.from(document.querySelectorAll('.seg'));
 
@@ -164,6 +180,100 @@ resetBtn.addEventListener('click', async () => {
 
 openOptionsBtn.addEventListener('click', () => {
   sendMessage({ type: 'OPEN_OPTIONS' });
+});
+
+function getPopupRecapInput() {
+  const snap = computeTimerSnapshot(timerState, Date.now());
+  return {
+    title: topicInput.value.trim() || snap.topic || 'Deep Work Sprint',
+    durationMinutes: snap.durationMinutes || selectedPreset || 25,
+    client: checkinClientSelect.value || 'chatgpt',
+    milestones: popupRecapMilestones.value,
+    percentElapsed: snap.status === 'idle' ? 100 : snap.percentElapsed,
+  };
+}
+
+function updatePopupRecap() {
+  renderRecapToCanvas(popupRecapCanvas, getPopupRecapInput());
+}
+
+function downloadUrl(url, filename) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+toggleRecapBtn.addEventListener('click', () => {
+  const willOpen = recapDrawer.hidden;
+  recapDrawer.hidden = !willOpen;
+  if (willOpen) {
+    if (!popupRecapMilestones.value.trim()) {
+      const topic = topicInput.value.trim() || timerState.topic || 'Deep Work Sprint';
+      popupRecapMilestones.value = [
+        `Locked goal & roadmap for ${topic}`,
+        'Completed focused interactive sprint chunks',
+        'Stopped cleanly at 00:00 with zero drift',
+      ].join('\n');
+    }
+    updatePopupRecap();
+  }
+});
+
+closeRecapBtn.addEventListener('click', () => {
+  recapDrawer.hidden = true;
+});
+
+popupRecapMilestones.addEventListener('input', updatePopupRecap);
+topicInput.addEventListener('input', () => {
+  if (!recapDrawer.hidden) updatePopupRecap();
+});
+
+popupDlPngBtn.addEventListener('click', () => {
+  const data = renderRecapToCanvas(popupRecapCanvas, getPopupRecapInput());
+  const slug = data.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sprint';
+  downloadUrl(popupRecapCanvas.toDataURL('image/png'), `timebox-recap-${slug}.png`);
+  statusMsg.textContent = 'Downloaded Sprint Recap Card (PNG).';
+});
+
+popupDlSvgBtn.addEventListener('click', () => {
+  const input = getPopupRecapInput();
+  const svg = buildRecapSvg(input);
+  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const slug = input.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sprint';
+  downloadUrl(url, `timebox-recap-${slug}.svg`);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  statusMsg.textContent = 'Downloaded Sprint Recap Card (SVG).';
+});
+
+popupCopyImgBtn.addEventListener('click', async () => {
+  renderRecapToCanvas(popupRecapCanvas, getPopupRecapInput());
+  try {
+    if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+      const blob = await new Promise((resolve) => popupRecapCanvas.toBlob(resolve, 'image/png'));
+      if (blob) {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        statusMsg.textContent = 'Copied Recap Card PNG to clipboard!';
+        return;
+      }
+    }
+  } catch {
+    // fallback to text
+  }
+  await navigator.clipboard?.writeText?.(buildLinkedInPostText(getPopupRecapInput()));
+  statusMsg.textContent = 'Copied sprint recap text to clipboard!';
+});
+
+popupShareXBtn.addEventListener('click', () => {
+  window.open(buildShareOnXUrl(getPopupRecapInput()), '_blank', 'noopener,noreferrer');
+});
+
+popupCopyLiBtn.addEventListener('click', async () => {
+  await navigator.clipboard?.writeText?.(buildLinkedInPostText(getPopupRecapInput()));
+  statusMsg.textContent = 'Copied LinkedIn recap post!';
 });
 
 checkinBtn.addEventListener('click', async () => {

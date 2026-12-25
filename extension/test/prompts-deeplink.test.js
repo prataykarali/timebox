@@ -10,6 +10,7 @@ import { buildCheckinPrompt, buildWrapUpPrompt } from '../src/core/prompts.js';
 describe('deeplink & client detection', () => {
   it('detects ChatGPT, Claude, and Gemini URLs', () => {
     expect(detectClientFromUrl('https://chatgpt.com/c/abc')).toBe('chatgpt');
+    expect(detectClientFromUrl('https://chat.openai.com/c/legacy')).toBe('chatgpt');
     expect(detectClientFromUrl('https://claude.ai/chat/123')).toBe('claude');
     expect(detectClientFromUrl('https://gemini.google.com/app')).toBe('gemini');
     expect(detectClientFromUrl('https://example.com')).toBeNull();

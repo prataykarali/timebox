@@ -12,16 +12,16 @@
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20Free%20Tier-F38020?logo=cloudflare&logoColor=white)](./server)
 [![MCP Compatible](https://img.shields.io/badge/MCP-STDIO%20%2B%20Streamable%20HTTP-7C3AED)](./cli/src/mcp-stdio.ts)
 [![Smithery MCP](https://img.shields.io/badge/Smithery-smithery.yaml-F97316)](./smithery.yaml)
-[![Glama MCP](https://img.shields.io/badge/Glama-glama.json-10B981)](./glama.json)
+[![Glama MCP Server](https://glama.ai/mcp/servers/prataykarali/timebox/badge)](https://glama.ai/mcp/servers/prataykarali/timebox)
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-server.json-6366F1)](./server.json)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1.0-6BA539)](./server/src/openapi.ts)
 
 [![Install in Cursor](https://img.shields.io/badge/Install%20in-Cursor-000000?style=for-the-badge&logo=cursor&logoColor=white)](cursor://anysphere.cursor-deeplink/mcp/install?name=timebox&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInRpbWVib3gtbWNwIl19)
 [![Install in VS Code](https://img.shields.io/badge/Install%20in-VS%20Code-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=timebox&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22timebox-mcp%22%5D%7D)
 
-**[Live Interactive Demo & Site](https://prataykarali.github.io/timebox/)** · **[Daily Presets (`skills/presets/`)](./skills/presets/README.md)** · **[1-Click Skill Pack (`timebox-skills.zip`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip)** · **[Browser Extension (`extension/`)](./extension/README.md)** · **[Mobile (`mobile/`)](./mobile/README.md)** · **[1-Click Client Configs (`clients/`)](./clients/README.md)** · **[Changelog](./CHANGELOG.md)** · **[Contributing](./CONTRIBUTING.md)**
+**[Live Interactive Demo & Sprint Recap Card](https://prataykarali.github.io/timebox/)** · **[Browser Extension (`extension/`)](./extension/README.md)** · **[VS Code / Cursor Extension (`vscode-extension/`)](./vscode-extension/)** · **[Daily Presets (`skills/presets/`)](./skills/presets/README.md)** · **[1-Click Skill Pack (`timebox-skills.zip`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip)** · **[Mobile (`mobile/`)](./mobile/README.md)** · **[1-Click Client Configs (`clients/`)](./clients/README.md)** · **[Changelog](./CHANGELOG.md)**
 
-![Timebox Demo](assets/timebox-demo.svg)
+![Timebox Demo — 4-Phase Real-Clock Pacing, 100% Hard Stop & Shareable Sprint Recap Card](docs/assets/timebox-demo.gif)
 
 ---
 
@@ -68,8 +68,20 @@ Copy-paste a battle-tested workflow into **ChatGPT**, **Claude**, or **Gemini** 
 
 ## ⚡ Quick Start (Pick Your Path)
 
-### Option 1: Zero-Config Local MCP (`npx timebox-mcp`) — *10 Seconds*
-Best for **Claude Desktop, Cursor, Windsurf, VS Code, Claude Code, Gemini CLI, and Codex CLI** — no Cloudflare account required:
+### 🌐 Everyday Web & App Users (ChatGPT, Gemini, Claude — Zero Coding)
+Use Timebox right inside **ChatGPT web/app**, **Gemini web/app**, and **Claude web/app** in 30 seconds:
+
+1. **Chrome / Edge / Brave Extension (`extension/`)** — Floating draggable **4-phase countdown pill** on [chatgpt.com](https://chatgpt.com) (`chat.openai.com`), [claude.ai](https://claude.ai), and [gemini.google.com](https://gemini.google.com) with a **100% Hard Stop banner**, 1-click **"Wrap Up & New Chat"**, and **Shareable Sprint Recap Card** generator (PNG / SVG / X / LinkedIn):
+   - Download `timebox-extension.zip` from [GitHub Releases](https://github.com/prataykarali/timebox/releases/latest) (or load `extension/` unpacked via `chrome://extensions` → **Developer mode** → **Load unpacked**).
+   - See [`extension/README.md`](./extension/README.md) for details.
+2. **Web & Mobile App Skill Pack (`skills/`)** — Copy-paste a 1-page instruction pack into **ChatGPT Custom GPT / Custom Instructions**, **Claude Projects / Skills**, or **Gemini Gems** — works immediately on desktop web and iOS/Android apps with zero server setup. See [`skills/README.md`](./skills/README.md).
+3. **Mobile Push Check-Ins (`mobile/`)** — 2-minute **iOS (Apple Shortcuts)** and **Android (HTTP Shortcuts)** setup for proactive phone pings that open ChatGPT, Claude, or Gemini in 1 tap. See [`mobile/README.md`](./mobile/README.md).
+
+### 💻 Developers (VS Code, Cursor, Claude Code, Gemini CLI, Codex — 10 Seconds)
+Best for **VS Code, Cursor, Windsurf, Claude Desktop, Claude Code, Gemini CLI, and Codex CLI** — zero cloud account required:
+
+- **Native VS Code / Cursor Status-Bar Extension:** See [`vscode-extension/`](./vscode-extension/) for a live IDE status-bar countdown pill and hard-stop commands.
+- **Zero-Config Local MCP (`npx timebox-mcp`):**
 
 [![Install in Cursor](https://img.shields.io/badge/Install%20in-Cursor-000000?style=for-the-badge&logo=cursor&logoColor=white)](cursor://anysphere.cursor-deeplink/mcp/install?name=timebox&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInRpbWVib3gtbWNwIl19)
 [![Install in VS Code](https://img.shields.io/badge/Install%20in-VS%20Code-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=timebox&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22timebox-mcp%22%5D%7D)
@@ -99,23 +111,8 @@ npx -y timebox-mcp checkin 60 "Review PR #42" --client claude
 Restart your client and try: *"Start a 25-minute timebox to design the auth flow."*
 See [`cli/README.md`](./cli/README.md) for all flags and environment variables.
 
-### Option 2: Chrome / Edge / Brave Browser Extension — *30 Seconds*
-Best for **ChatGPT, Claude, and Gemini in the browser**:
-
-1. Download `timebox-extension.zip` from [GitHub Releases](https://github.com/prataykarali/timebox/releases/latest) (or clone this repo and use `extension/`).
-2. Open `chrome://extensions` (or `edge://extensions`), toggle **Developer mode**, and click **Load unpacked**.
-3. Open [chatgpt.com](https://chatgpt.com), [claude.ai](https://claude.ai), or [gemini.google.com](https://gemini.google.com) — the floating **Timebox Countdown Pill** appears automatically.
-
-See [`extension/README.md`](./extension/README.md) for details and optional Worker sync.
-
-### Option 3: Skill Pack + Optional Cloud Worker
-Paste a skill from [`skills/`](./skills/README.md) into ChatGPT Custom GPTs, Claude Skills/Projects, or Gemini Gems — and optionally deploy [`server/`](./server) to Cloudflare Workers for cross-device mobile push check-ins.
-
-### Option 4: Mobile (iOS & Android) — *2 Minutes*
-Best for **ChatGPT, Claude, and Gemini on your phone**:
-- **iOS:** Follow [`mobile/ios-shortcut-guide.md`](./mobile/ios-shortcut-guide.md) + **ntfy** or **Telegram** for 1-tap proactive check-ins.
-- **Android:** Import [`mobile/android-http-shortcuts.json`](./mobile/android-http-shortcuts.json) into **HTTP Shortcuts** + **ntfy**.
-- See [`mobile/README.md`](./mobile/README.md) for the complete 2-minute setup guide and 1-tap deep links (`chatgpt.com`, `claude.ai`, `gemini.google.com`).
+### 🎨 Shareable Sprint Recap Cards (PNG & SVG)
+When a sprint hits **100% Hard Stop** (or anytime on demand), generate a sleek 1200×630 dark **Sprint Recap Card** showing your sprint duration, 4-phase completion bar (`25% • 50% • 75% • 100% Hard Stop`), and completed takeaways — available directly inside both the **[Chrome/Edge Extension](./extension/README.md)** and the **[Live Interactive Playground](https://prataykarali.github.io/timebox/#playground)** with 1-click **Download PNG**, **Download SVG**, **Copy Image**, **Share on X**, and **Copy for LinkedIn**.
 
 ---
 

@@ -27,7 +27,13 @@ export function detectClientFromUrl(url) {
   try {
     const { hostname } = new URL(url);
     const host = hostname.toLowerCase();
-    if (host === 'chatgpt.com' || host.endsWith('.chatgpt.com')) return 'chatgpt';
+    if (
+      host === 'chatgpt.com' ||
+      host.endsWith('.chatgpt.com') ||
+      host === 'chat.openai.com'
+    ) {
+      return 'chatgpt';
+    }
     if (host === 'claude.ai' || host.endsWith('.claude.ai')) return 'claude';
     if (host === 'gemini.google.com') return 'gemini';
     return null;

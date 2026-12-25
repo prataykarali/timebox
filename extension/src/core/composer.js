@@ -6,13 +6,18 @@
 const CLIENT_SELECTORS = Object.freeze({
   chatgpt: [
     '#prompt-textarea',
+    'div.ProseMirror#prompt-textarea',
     'div[contenteditable="true"][id="prompt-textarea"]',
+    'div[contenteditable="true"][data-testid="prompt-textarea"]',
+    'form div[contenteditable="true"][role="textbox"]',
     'form div[contenteditable="true"]',
     'form textarea',
   ],
   claude: [
     'div.ProseMirror[contenteditable="true"]',
+    '[data-testid="chat-input"][contenteditable="true"]',
     'fieldset div[contenteditable="true"]',
+    'div[contenteditable="true"][role="textbox"]',
     'div[contenteditable="true"][data-placeholder]',
     'div[contenteditable="true"]',
   ],
@@ -20,6 +25,7 @@ const CLIENT_SELECTORS = Object.freeze({
     'rich-textarea .ql-editor[contenteditable="true"]',
     '.ql-editor[contenteditable="true"]',
     'rich-textarea div[contenteditable="true"]',
+    'div[contenteditable="true"][role="textbox"][aria-label]',
     'div[contenteditable="true"][role="textbox"]',
     'textarea',
   ],
@@ -32,6 +38,21 @@ const CLIENT_SELECTORS = Object.freeze({
   ],
 });
 
+function isUsableComposer(el) {
+  if (!el) return false;
+  if (el.disabled === true || el.hidden === true) return false;
+  if (typeof el.getAttribute === 'function' && el.getAttribute('aria-disabled') === 'true') {
+    return false;
+  }
+  if (typeof el.getBoundingClientRect === 'function') {
+    const rect = el.getBoundingClientRect();
+    if (rect && rect.width === 0 && rect.height === 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /**
  * Finds the active prompt composer element for the given AI client.
  * @param {'chatgpt'|'claude'|'gemini'|null} client
@@ -39,12 +60,21 @@ const CLIENT_SELECTORS = Object.freeze({
  * @returns {HTMLElement|null}
  */
 export function findComposerElement(client, doc = globalThis.document) {
-  if (!doc || typeof doc.querySelector !== 'function') return null;
+  if (!doc) return null;
   const selectors = CLIENT_SELECTORS[client] || CLIENT_SELECTORS.default;
   for (const selector of selectors) {
-    const el = doc.querySelector(selector);
-    if (el) {
-      return el;
+    if (typeof doc.querySelectorAll === 'function') {
+      const matches = doc.querySelectorAll(selector);
+      for (const el of matches) {
+        if (isUsableComposer(el)) {
+          return el;
+        }
+      }
+    } else if (typeof doc.querySelector === 'function') {
+      const el = doc.querySelector(selector);
+      if (isUsableComposer(el)) {
+        return el;
+      }
     }
   }
   return null;
@@ -77,8 +107,19 @@ export function insertPromptIntoComposer(client, text, doc = globalThis.document
 
     const tagName = String(el.tagName || '').toUpperCase();
     if (tagName === 'TEXTAREA' || tagName === 'INPUT') {
-      el.value = promptText;
-      dispatchInputEvent(el);
+      const proto =
+        tagName === 'TEXTAREA'
+          ? globalThis.HTMLTextAreaElement?.prototype
+          : globalThis.HTMLInputElement?.prototype;
+      const nativeSetter = proto
+        ? Object.getOwnPropertyDescriptor(proto, 'value')?.set
+        : null;
+      if (nativeSetter && el instanceof (tagName === 'TEXTAREA' ? globalThis.HTMLTextAreaElement : globalThis.HTMLInputElement)) {
+        nativeSetter.call(el, promptText);
+      } else {
+        el.value = promptText;
+      }
+      dispatchInputEvent(el, promptText);
       return { inserted: true, method: 'textarea' };
     }
 
@@ -99,7 +140,7 @@ export function insertPromptIntoComposer(client, text, doc = globalThis.document
       el.textContent = promptText;
     }
 
-    dispatchInputEvent(el);
+    dispatchInputEvent(el, promptText);
     return { inserted: true, method: 'contenteditable' };
   } catch (err) {
     return {
@@ -109,12 +150,19 @@ export function insertPromptIntoComposer(client, text, doc = globalThis.document
   }
 }
 
-function dispatchInputEvent(el) {
+function dispatchInputEvent(el, data = '') {
   if (typeof el.dispatchEvent !== 'function') return;
   try {
     const EventCtor = globalThis.InputEvent || globalThis.Event;
     if (EventCtor) {
-      el.dispatchEvent(new EventCtor('input', { bubbles: true }));
+      el.dispatchEvent(
+        new EventCtor('input', {
+          bubbles: true,
+          cancelable: true,
+          inputType: 'insertText',
+          data,
+        }),
+      );
     }
     if (globalThis.Event) {
       el.dispatchEvent(new globalThis.Event('change', { bubbles: true }));

@@ -59,6 +59,33 @@
           <button type="button" class="btn btn-primary" id="start-btn">▶ Start 25m</button>
           <button type="button" class="btn btn-secondary" id="reset-btn">↺ Reset</button>
         </div>
+        <button type="button" class="btn btn-outline" id="toggle-recap-btn">
+          🎨 Share Recap Card
+        </button>
+      </section>
+
+      <section class="recap-card" id="recap-drawer" hidden>
+        <div class="section-title">
+          <span>🎨 Sprint Recap Card</span>
+          <button type="button" class="link-btn" id="close-recap-btn" aria-label="Close recap card">✕</button>
+        </div>
+        <div class="recap-canvas-wrap">
+          <canvas id="popup-recap-canvas" width="1200" height="630"></canvas>
+        </div>
+        <textarea
+          id="popup-recap-milestones"
+          class="textarea-input"
+          rows="3"
+          placeholder="One completed milestone per line (up to 3)..."
+          aria-label="Completed milestones"
+        ></textarea>
+        <div class="recap-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="popup-dl-png">⬇ PNG</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="popup-dl-svg">⬇ SVG</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="popup-copy-img">📋 Copy</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="popup-share-x">𝕏 X</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="popup-copy-li">in LinkedIn</button>
+        </div>
       </section>
 
       <section class="checkin-card">

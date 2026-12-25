@@ -1,27 +1,29 @@
-# Timebox Skill Pack
+# Timebox Skill Pack (ChatGPT, Claude & Gemini Web / App)
 
-Ready-to-use instruction packs that give **ChatGPT**, **Claude**, and **Gemini** real time-awareness, structured 4-phase pacing, a hard stop so they stop yapping when time is up, and proactive check-ins.
+Copy-paste instructions that give **ChatGPT**, **Claude**, and **Gemini** (web or mobile app) structured 4-phase pacing and a strict hard stop so AI stops rambling when your time is up — **zero coding or server setup required**.
 
-## Included Skills
+## 30-Second Setup (Works Immediately)
 
-| Platform | File | How to Install |
+| Platform (Web & Mobile App) | File to Copy | How to Set Up (No Code Needed) |
 | --- | --- | --- |
-| **ChatGPT (Custom GPT)** | [`chatgpt/INSTRUCTIONS.md`](./chatgpt/INSTRUCTIONS.md) | Paste into **Explore GPTs -> Create -> Configure -> Instructions** (optional: import `/openapi.json` under **Actions**) |
-| **Claude (Skills / Projects)** | [`claude/SKILL.md`](./claude/SKILL.md) | Upload `skills/claude/` as a Claude Skill or paste into Project Instructions (optional: connect `/mcp` server) |
-| **Gemini (Gems)** | [`gemini/INSTRUCTIONS.md`](./gemini/INSTRUCTIONS.md) | Paste into **Gem manager -> New Gem -> Instructions** |
+| **ChatGPT** (Custom GPT or Custom Instructions) | [`chatgpt/INSTRUCTIONS.md`](./chatgpt/INSTRUCTIONS.md) | Open **Explore GPTs → Create → Configure → Instructions** and paste *(or paste into Settings → Personalization → Custom Instructions)*. |
+| **Claude** (Project or Skill) | [`claude/SKILL.md`](./claude/SKILL.md) | Create a **Claude Project → Project Instructions** and paste *(or upload `skills/claude/SKILL.md` as a Claude Skill)*. |
+| **Gemini** (Gem) | [`gemini/INSTRUCTIONS.md`](./gemini/INSTRUCTIONS.md) | Open **Gem manager → New Gem → Instructions**, name it **Timebox**, and paste. |
+
+> **Tip for Desktop Web Users:** Pair these instructions with the free **[Chrome / Edge / Brave Extension](../extension/README.md)** to get a live floating countdown pill, 100% Hard Stop banner, and 1-click Shareable Sprint Recap Cards right inside ChatGPT, Claude, and Gemini.
 
 ## The 4-Phase Pacing Model
 
-Every Timebox session follows four strict phases based on elapsed percentage of the user's time budget:
+Every Timebox session follows four strict phases based on elapsed percentage of your time budget:
 
 | Phase | Elapsed Time | Behavior |
 | --- | --- | --- |
 | **1. Roadmap** | `0–25%` | Confirm the goal, lock the time budget, propose 2–4 concrete milestones, and start immediately. |
-| **2. Focus** | `25–75%` | Work in tight, interactive chunks. Keep answers high-signal, cut tangents, and check the clock between chunks. |
+| **2. Focus** | `25–75%` | Work in tight, interactive chunks. Keep answers scannable, park tangents, and check the clock between turns. |
 | **3. Wrap-up** | `75–95%` | Flag remaining time clearly. Stop opening new threads and finish the single highest-value open item. |
-| **4. Hard Stop** | `100%` | **Stop immediately.** Deliver a crisp **3-bullet recap** and a ready-to-copy **"Continue in New Chat"** summary prompt. |
+| **4. Hard Stop** | `100%` | **Stop immediately.** Deliver a crisp **3-bullet recap** (Done / Open / Next) and a ready-to-copy **"Continue in New Chat"** prompt. |
 
-## Server-Connected vs. Standalone Mode
+## Standalone vs. Live Clock Mode
 
-- **With the Timebox Server (`server/`):** The AI uses real wall-clock tools (`get_time`, `start_timebox`, `check_timebox`) and can schedule proactive Dot-like check-ins (`schedule_checkin`, `cancel_checkin`) that ping you on Telegram, Discord, ntfy, or a webhook with a 1-tap link back into chat.
-- **Standalone (No Server Required):** Every skill file includes graceful fallback instructions. The AI asks for your time budget, estimates turn pacing transparently, and still enforces the 4-phase structure, 3-bullet hard-stop recap, and "Continue in New Chat" handoff prompt.
+- **Standalone (Default — Zero Setup):** Works immediately in ChatGPT, Claude, and Gemini web and mobile apps. Just say *"Start a 25-minute timebox to outline my presentation"* — the AI tracks pacing across turns and enforces the exact same 4-phase rules and 100% hard-stop recap.
+- **Optional Live Clock & Reminders:** Want a real wall clock and phone/desktop check-in pings? Pair with the **[Browser Extension](../extension/README.md)**, run `npx timebox-mcp` locally, or optionally connect the free **[Timebox Cloudflare Worker](../server/)** (`/openapi.json` for ChatGPT Actions or `/mcp` for Claude).
