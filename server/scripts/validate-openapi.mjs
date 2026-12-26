@@ -39,6 +39,10 @@ const expectedOperations = [
   { path: '/api/time', method: 'get', operationId: 'getTime' },
   { path: '/api/timebox/start', method: 'post', operationId: 'startTimebox' },
   { path: '/api/timebox/{session_id}', method: 'get', operationId: 'checkTimebox' },
+  { path: '/api/timebox/{session_id}/update', method: 'post', operationId: 'updateTimebox' },
+  { path: '/api/timebox/{session_id}/finish', method: 'post', operationId: 'finishTimebox' },
+  { path: '/api/resume', method: 'post', operationId: 'createResumeSnapshot' },
+  { path: '/api/timebox/resume', method: 'post', operationId: 'resumeTimebox' },
   { path: '/api/checkins', method: 'post', operationId: 'scheduleCheckin' },
   { path: '/api/checkins/{checkin_id}', method: 'delete', operationId: 'cancelCheckin' },
 ];

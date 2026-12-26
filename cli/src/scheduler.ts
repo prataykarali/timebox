@@ -71,7 +71,7 @@ export class LocalScheduler {
       }
 
       for (const session of Object.values(state.sessions)) {
-        if (session.hard_stop_notified_at) continue;
+        if (session.hard_stop_notified_at || session.paused || session.finished) continue;
         const endsMs = Date.parse(session.ends_at);
         if (Number.isNaN(endsMs) || endsMs > nowMs) continue;
 

@@ -1,4 +1,13 @@
-import type { PacingBand, PacingInfo, PacingPhase } from './protocol.js';
+import type {
+  CanonicalPacingPhase,
+  HonestCompletionState,
+  PacingBand,
+  PacingPhase,
+  ResumeSnapshot,
+  RuntimeState,
+  ScopeLadderTier,
+  TaskProfile,
+} from './protocol.js';
 
 export type {
   CanonicalPacingPhase,
@@ -8,6 +17,9 @@ export type {
   PacingBand,
   PacingInfo,
   PacingPhase,
+  ResumeSnapshot,
+  RuntimeState,
+  RuntimeStateInput,
   ScopeLadderDefinition,
   ScopeLadderTier,
   TangentBucket,
@@ -25,16 +37,21 @@ export {
   PACING_PHASES,
   PHASE_THRESHOLDS,
   PHASE_TO_CANONICAL,
+  RUNTIME_STATES,
   SCOPE_LADDER_DEFINITIONS,
   SCOPE_LADDER_TIERS,
   TANGENT_BUCKETS,
   TASK_PROFILE_DEFINITIONS,
   TASK_PROFILES,
   TIMEBOX_PROTOCOL_VERSION,
+  computeRuntimeState,
+  formatRemainingShort,
+  formatTimeboxHeader,
   fromCanonicalPhase,
   isHonestCompletionState,
   isInterruptionAction,
   isPacingPhase,
+  isRuntimeState,
   isScopeLadderTier,
   isTangentBucket,
   isTaskProfile,
@@ -71,29 +88,101 @@ export interface TimeResult {
   utc_offset: string;
 }
 
+export interface CompletionSummary {
+  completed: string[];
+  unfinished: string[];
+  decisions: string[];
+  next_action: string;
+}
+
 export interface TimeboxSession {
   session_id: string;
   title: string;
   goal?: string;
+  objective?: string;
+  definition_of_done?: string;
+  scope_level?: ScopeLadderTier;
+  profile?: TaskProfile;
   duration_minutes: number;
   started_at: string;
   ends_at: string;
   timezone: string;
+  paused?: boolean;
+  paused_at?: string;
+  total_paused_ms?: number;
+  extended_minutes?: number;
+  replan_count?: number;
+  last_replanned_at?: string;
+  finished?: boolean;
+  finished_at?: string;
+  honest_completion?: HonestCompletionState;
+  completion_summary?: CompletionSummary;
+  resume_token?: string;
 }
 
 export interface TimeboxStatus extends TimeboxSession {
+  objective: string;
+  scope_level: ScopeLadderTier;
+  profile: TaskProfile;
   now: string;
+  server_now: string;
   local_now: string;
   elapsed_seconds: number;
   remaining_seconds: number;
   overtime_seconds: number;
   percent_elapsed: number;
+  elapsed_percent: number;
   phase: PacingPhase;
+  canonical_phase: CanonicalPacingPhase;
   phase_band: PacingBand;
   phase_label: string;
   is_overtime: boolean;
+  paused: boolean;
+  finished: boolean;
+  runtime_state: RuntimeState;
+  connection_state: RuntimeState;
+  status_header: string;
   guidance: string;
   next_action: string;
+}
+
+export interface FinishTimeboxResult {
+  session_id: string;
+  title: string;
+  objective: string;
+  definition_of_done?: string;
+  scope_level: ScopeLadderTier;
+  profile: TaskProfile;
+  finished: true;
+  finished_at: string;
+  server_now: string;
+  honest_completion: HonestCompletionState;
+  honest_completion_label: string;
+  verified: boolean;
+  runtime_state: RuntimeState;
+  connection_state: RuntimeState;
+  status_header: string;
+  summary: CompletionSummary;
+  resume_token?: string;
+  resume_expires_at?: string;
+  resume_snapshot?: ResumeSnapshot;
+}
+
+export interface CreateResumeSnapshotResult {
+  resume_token: string;
+  expires_at: string;
+  runtime_state: RuntimeState;
+  connection_state: RuntimeState;
+  snapshot: ResumeSnapshot;
+}
+
+export interface ResumeTimeboxResult {
+  resume_token: string;
+  resumed: true;
+  runtime_state: RuntimeState;
+  connection_state: RuntimeState;
+  snapshot: ResumeSnapshot;
+  session?: TimeboxStatus;
 }
 
 export type CheckinStatus = 'scheduled' | 'sent' | 'cancelled' | 'failed';
@@ -110,6 +199,8 @@ export interface ScheduledCheckin {
   deep_link: string;
   status: CheckinStatus;
   session_id?: string;
+  dedupe_id?: string;
+  deduplicated?: boolean;
   sent_at?: string;
   cancelled_at?: string;
   error?: string;
@@ -125,12 +216,14 @@ export interface CheckinDeliverySummary {
 export class TimeboxError extends Error {
   public readonly statusCode: number;
   public readonly code: string;
+  public readonly runtimeState?: RuntimeState;
 
-  constructor(message: string, statusCode = 400, code = 'BAD_REQUEST') {
+  constructor(message: string, statusCode = 400, code = 'BAD_REQUEST', runtimeState?: RuntimeState) {
     super(message);
     this.name = 'TimeboxError';
     this.statusCode = statusCode;
     this.code = code;
+    this.runtimeState = runtimeState;
   }
 }
 

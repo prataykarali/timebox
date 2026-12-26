@@ -301,6 +301,74 @@ export function isInterruptionAction(value: unknown): value is InterruptionActio
   return typeof value === 'string' && (INTERRUPTION_ACTIONS as readonly string[]).includes(value);
 }
 
+/**
+ * Explicit runtime / connection health states for V2.1 Connected Runtime.
+ */
+export const RUNTIME_STATES = [
+  'connected',
+  'degraded',
+  'expired',
+] as const;
+
+export type RuntimeState = (typeof RUNTIME_STATES)[number];
+
+export function isRuntimeState(value: unknown): value is RuntimeState {
+  return typeof value === 'string' && (RUNTIME_STATES as readonly string[]).includes(value);
+}
+
+export interface RuntimeStateInput {
+  isOvertime?: boolean;
+  finished?: boolean;
+  degraded?: boolean;
+}
+
+export function computeRuntimeState(input: RuntimeStateInput = {}): RuntimeState {
+  if (input.degraded) {
+    return 'degraded';
+  }
+  if (input.finished || input.isOvertime) {
+    return 'expired';
+  }
+  return 'connected';
+}
+
+/**
+ * User-approved handoff snapshot stored server-side behind a short-lived
+ * cryptographically random opaque resume token.
+ */
+export interface ResumeSnapshot {
+  objective: string;
+  definition_of_done?: string;
+  completed: string[];
+  unfinished: string[];
+  decisions: string[];
+  next_action: string;
+  profile: TaskProfile;
+  scope_level: ScopeLadderTier;
+  honest_completion?: HonestCompletionState;
+  source_session_id?: string;
+  created_at: string;
+  expires_at: string;
+}
+
+/**
+ * Formats remaining seconds into a concise label for `[Timebox: ...]` headers.
+ */
+export function formatRemainingShort(remainingSeconds: number): string {
+  const safe = Math.max(0, Math.floor(remainingSeconds));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
+
+  if (hours > 0) {
+    return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+  }
+  if (minutes > 0) {
+    return seconds > 0 ? `${minutes}m ${seconds}s` : `${minutes}m`;
+  }
+  return `${seconds}s`;
+}
+
 export interface PacingInfo {
   phase: PacingPhase;
   phase_band: PacingBand;

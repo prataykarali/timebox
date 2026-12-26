@@ -60,8 +60,11 @@ describe('STDIO MCP protocol handler', () => {
       ctx,
     );
     const tools = (listRes?.result as { tools: Array<{ name: string }> }).tools;
-    expect(tools).toHaveLength(5);
+    expect(tools).toHaveLength(9);
     expect(tools.map((t) => t.name)).toContain('start_timebox');
+    expect(tools.map((t) => t.name)).toContain('update_timebox');
+    expect(tools.map((t) => t.name)).toContain('finish_timebox');
+    expect(tools.map((t) => t.name)).toContain('resume_timebox');
 
     const startRes = handleJsonRpcLine(
       JSON.stringify({

@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ScheduledCheckin, TimeboxSession, TimeboxState } from './types.js';
+import { ResumeSnapshot, ScheduledCheckin, TimeboxSession, TimeboxState } from './types.js';
 
 export function resolveStateFilePath(overridePath?: string): string {
   const fromOverride = overridePath?.trim();
@@ -37,10 +37,15 @@ function normalizeState(raw: unknown): TimeboxState {
     obj.checkins && typeof obj.checkins === 'object' && !Array.isArray(obj.checkins)
       ? (obj.checkins as Record<string, ScheduledCheckin>)
       : {};
+  const hasResumeTokens =
+    obj.resume_tokens && typeof obj.resume_tokens === 'object' && !Array.isArray(obj.resume_tokens);
   return {
     version: 1,
     sessions,
     checkins,
+    ...(hasResumeTokens
+      ? { resume_tokens: obj.resume_tokens as Record<string, ResumeSnapshot> }
+      : {}),
   };
 }
 
@@ -113,5 +118,27 @@ export class StateStore {
   public listCheckins(): ScheduledCheckin[] {
     const state = this.load();
     return Object.values(state.checkins);
+  }
+
+  public getResumeSnapshot(token: string): ResumeSnapshot | undefined {
+    const state = this.load();
+    return state.resume_tokens?.[token];
+  }
+
+  public putResumeSnapshot(token: string, snapshot: ResumeSnapshot): void {
+    const state = this.load();
+    if (!state.resume_tokens) {
+      state.resume_tokens = {};
+    }
+    state.resume_tokens[token] = snapshot;
+    this.save(state);
+  }
+
+  public deleteResumeSnapshot(token: string): void {
+    const state = this.load();
+    if (state.resume_tokens && token in state.resume_tokens) {
+      delete state.resume_tokens[token];
+      this.save(state);
+    }
   }
 }
