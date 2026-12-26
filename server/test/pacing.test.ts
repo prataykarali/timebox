@@ -13,6 +13,7 @@ import {
   TASK_PROFILES,
   TASK_PROFILE_DEFINITIONS,
   TIMEBOX_PROTOCOL_VERSION,
+  formatTimeboxHeader,
   fromCanonicalPhase,
   isHonestCompletionState,
   isInterruptionAction,
@@ -123,21 +124,48 @@ describe('computePacingPhase (Timebox 2.0 boundaries: 15 / 70 / 90 / 100%)', () 
     const at100 = computePacingPhase(durationMs, durationMs);
     expect(at100.phase).toBe('hard_stop');
     expect(at100.phase_band).toBe('100%');
+    expect(at100.phase_label).toBe('Hard Stop (EXPIRED)');
     expect(at100.percent_elapsed).toBe(100);
     expect(at100.is_overtime).toBe(true);
     expect(at100.guidance).toContain('Honest Completion');
     expect(at100.guidance).toContain('3-bullet recap');
     expect(at100.guidance).toContain('Continue in New Chat');
+    expect(at100.guidance).toContain('[Timebox: EXPIRED]');
 
     const overtime = computePacingPhase(durationMs * 1.5, durationMs);
     expect(overtime.phase).toBe('hard_stop');
     expect(overtime.phase_band).toBe('100%');
+    expect(overtime.phase_label).toBe('Hard Stop (EXPIRED)');
     expect(overtime.percent_elapsed).toBe(100);
     expect(overtime.is_overtime).toBe(true);
 
     const zeroDuration = computePacingPhase(0, 0);
     expect(zeroDuration.phase).toBe('hard_stop');
+    expect(zeroDuration.phase_label).toBe('Hard Stop (EXPIRED)');
     expect(zeroDuration.is_overtime).toBe(true);
+  });
+
+  it('formats active [Timebox: ...] headers and [Timebox: EXPIRED] at >= 100%', () => {
+    const focus = computePacingPhase(durationMs * 0.5, durationMs);
+    expect(formatTimeboxHeader(focus, '10m 00s')).toBe(
+      '[Timebox: 10m 00s left | 50% — Focused Execution]',
+    );
+    expect(formatTimeboxHeader(focus)).toBe('[Timebox: 50% — Focused Execution]');
+
+    const at100 = computePacingPhase(durationMs, durationMs);
+    expect(formatTimeboxHeader(at100, '0s')).toBe('[Timebox: EXPIRED]');
+
+    const overtime = computePacingPhase(durationMs * 1.25, durationMs);
+    expect(formatTimeboxHeader(overtime)).toBe('[Timebox: EXPIRED]');
+
+    expect(
+      formatTimeboxHeader({
+        phase: 'finalization',
+        phase_label: 'Finalization & Deadline Negotiation',
+        percent_elapsed: 100,
+        is_overtime: false,
+      }),
+    ).toBe('[Timebox: EXPIRED]');
   });
 });
 

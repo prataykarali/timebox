@@ -25,7 +25,9 @@ All skill adapters inherit the canonical 4-phase pacing model from [`../core/PRO
 | **2. Focus** | `15–70%` | **Deliverable First** in small scannable chunks; classify tangents (dependency / useful nonessential / parking lot); wrap up early if DoD is met. |
 | **3. Wrap-up** | `70–90%` | **Scope Freeze** + **Verification Reserve**. Stop adding scope, verify against DoD, and announce any scope reduction explicitly. |
 | **4. Finalization** | `90–100%` | **Deadline Negotiation** at `90%` (finish cleanly vs. extend). Deliver result, **Honest Completion** state, and continuation prompt. |
-| **Hard Expiry** | `100%` | **Stop immediately — no silent overtime.** Output Honest Completion state, 3-bullet recap (Done / Open / Next), and copyable continuation prompt. |
+| **Hard Expiry** | `100%` | **Stop immediately — no silent overtime.** Enter `EXPIRED` state, output Honest Completion state, 3-bullet recap (Done / Open / Next), and copyable continuation prompt. |
+
+> **Post-Expiry & Anti-Forgetting Rule:** Every active turn MUST open with the `[Timebox: ...]` status header to prevent drift in long threads. After `100%` Hard Stop, follow-up messages without an explicit exit (*"untimed"*, *"exit timebox"*, *"stop timebox"*) open with `[Timebox: EXPIRED]` and ask in 1 short line whether to **Start a new timebox**, **Extend**, or **Switch to untimed chat** (with an empathetic human-first exception for personal distress or urgent non-task needs).
 
 ## Task Profiles & Daily Presets
 

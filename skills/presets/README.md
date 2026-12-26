@@ -4,7 +4,7 @@
 
 Ready-to-paste prompts that turn **ChatGPT**, **Claude**, and **Gemini** into deadline-aware, zero-fluff workflows in 5 seconds.
 
-Every preset inherits the **Timebox 2.0 4-Phase Pacing Model** (`0–15% Roadmap` → `15–70% Focus` → `70–90% Wrap-up` → `90–100% Finalization` → `100% Hard Expiry`), The 5 Rules, Scope Ladder, and Honest Completion — working **both** with a live clock (via `npx timebox-mcp` or the free Cloudflare Worker) **and** in standalone estimated turn-budget mode with zero setup.
+Every preset inherits the **Timebox 2.0 4-Phase Pacing Model** (`0–15% Roadmap` → `15–70% Focus` → `70–90% Wrap-up` → `90–100% Finalization` → `100% Hard Expiry`), The 5 Rules, Scope Ladder, Honest Completion, and the **Post-Expiry & Anti-Forgetting Rule** (mandatory `[Timebox: ...]` turn header, explicit `[Timebox: EXPIRED]` state after `100%`, and empathetic human-first exception) — working **both** with a live clock (via `npx timebox-mcp` or the free Cloudflare Worker) **and** in standalone estimated turn-budget mode with zero setup.
 
 ---
 

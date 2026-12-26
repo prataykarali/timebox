@@ -14,6 +14,7 @@ import {
   TASK_PROFILE_DEFINITIONS,
   TIMEBOX_PROTOCOL_VERSION,
   computePacingPhase,
+  formatTimeboxHeader,
   fromCanonicalPhase,
   isHonestCompletionState,
   isInterruptionAction,
@@ -51,7 +52,25 @@ describe('CLI Timebox 2.0 pacing engine boundaries', () => {
   it('handles edge cases (negative elapsed and zero duration)', () => {
     expect(computePacingPhase(-1000, durationMs).phase).toBe('roadmap');
     expect(computePacingPhase(0, 0).phase).toBe('hard_stop');
+    expect(computePacingPhase(0, 0).phase_label).toBe('Hard Stop (EXPIRED)');
     expect(computePacingPhase(0, 0).is_overtime).toBe(true);
+  });
+
+  it('represents EXPIRED state cleanly at >= 100% and formats headers', () => {
+    const focus = computePacingPhase(durationMs * 0.4, durationMs);
+    expect(formatTimeboxHeader(focus, '12m 00s')).toBe(
+      '[Timebox: 12m 00s left | 40% — Focused Execution]',
+    );
+    expect(formatTimeboxHeader(focus)).toBe('[Timebox: 40% — Focused Execution]');
+
+    const at100 = computePacingPhase(durationMs, durationMs);
+    expect(at100.phase_label).toBe('Hard Stop (EXPIRED)');
+    expect(at100.guidance).toContain('[Timebox: EXPIRED]');
+    expect(formatTimeboxHeader(at100, '0s')).toBe('[Timebox: EXPIRED]');
+
+    const overtime = computePacingPhase(durationMs * 1.4, durationMs);
+    expect(overtime.phase_label).toBe('Hard Stop (EXPIRED)');
+    expect(formatTimeboxHeader(overtime)).toBe('[Timebox: EXPIRED]');
   });
 });
 

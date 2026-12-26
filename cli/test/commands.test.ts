@@ -118,7 +118,7 @@ describe('direct CLI subcommands (start, status, checkin)', () => {
     const specificCode = runStatusCommand([sessionId], specificCap.io);
     expect(specificCode).toBe(0);
     expect(specificCap.getStdout()).toContain('[####################] 100.0%');
-    expect(specificCap.getStdout()).toContain('100% — Hard Stop');
+    expect(specificCap.getStdout()).toContain('100% — Hard Stop (EXPIRED)');
     expect(specificCap.getStdout()).toContain('overtime +5m 00s');
 
     // Listing without --all hides overtime sessions and prints hint

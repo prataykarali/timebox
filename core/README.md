@@ -8,7 +8,7 @@
 
 | Path | Role |
 | --- | --- |
-| [`PROTOCOL.md`](./PROTOCOL.md) | Canonical Timebox 2.0 behavioral specification (4-phase boundaries, The 5 Rules, Scope Ladder, Smart Tangent Intelligence, Drift Detection, Interruption Recovery, Deadline Negotiation, Task Profiles, and Standalone Turn-Budget Fallback). |
+| [`PROTOCOL.md`](./PROTOCOL.md) | Canonical Timebox 2.0 behavioral specification (4-phase boundaries, The 5 Rules, Scope Ladder, Smart Tangent Intelligence, Drift Detection, Interruption Recovery, Deadline Negotiation, Post-Expiry & Anti-Forgetting Rule, Task Profiles, and Standalone Turn-Budget Fallback). |
 | [`protocol.ts`](./protocol.ts) | Authoritative TypeScript types, constants, validation helpers, and `computePacingPhase()` engine shared with `server/` and `cli/`. |
 | [`profiles/developer.md`](./profiles/developer.md) | **Developer Mode** profile — code, debugging, PRs, architecture, and verification-first engineering sprints. |
 | [`profiles/study.md`](./profiles/study.md) | **Study Mode** profile — active recall, diagnostic calibration, and concept mastery sprints. |

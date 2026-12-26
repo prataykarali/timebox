@@ -22,10 +22,11 @@ Every Timebox session divides its time budget into four active phases plus a har
 ### Early Wrap-Up
 - **Early Wrap-up is explicitly supported and encouraged.** Whenever the locked deliverable satisfies its Definition of Done ahead of schedule (even during Focus before `70%`), transition immediately into **Wrap-up** (Verification Reserve) and then **Finalization** to verify, deliver, and close cleanly.
 
-### Compact Status Tag
-During an active session, prefix every substantive reply with a compact status tag:
+### Mandatory Turn Header (Anti-Drift Re-Anchor)
+Every active turn **MUST** begin with the compact `[Timebox: ...]` status header to re-anchor the model in-context against instruction drift in longer threads:
 - **Live clock connected (MCP / OpenAPI / Extension):** `[Timebox: <remaining> left | <percent>% — <Phase>]`
 - **Standalone turn-budget fallback:** `[Timebox (est.): ~<percent>% (turn <n>/<total>) — <Phase>]`
+- **Post-expiry (`100%` reached):** `[Timebox: EXPIRED]`
 
 ---
 
@@ -111,10 +112,12 @@ When the user is interrupted or needs to change course, offer four explicit reco
 
 ---
 
-## 6. Hard Expiry Output Format (`100%`)
+## 6. Hard Expiry (`100%`) & Post-Expiry / Anti-Forgetting Rule
+
+### Hard Expiry Output Format (`100%`)
 
 When `100%` is reached (with no explicit extension):
-1. **STOP IMMEDIATELY.** No silent overtime, extra lectures, or unrequested follow-ups.
+1. **STOP IMMEDIATELY.** No silent overtime, extra lectures, or unrequested follow-ups. The session enters the explicit **`EXPIRED`** state.
 2. Declare the **Honest Completion** state (`verified_complete` | `partial_verified` | `blocked` | `failed` | `stopped_unverified`).
 3. Output a crisp **3-bullet recap**:
    - **Done:** Concrete verified artifacts or decisions completed.
@@ -132,6 +135,13 @@ Start a new <duration>-minute timebox and jump straight into it.
 ```
 
 5. If check-in tools (`schedule_checkin` / `scheduleCheckin`) are connected, add at most one short line offering to schedule a follow-up check-in — then stop.
+
+### Post-Expiry & Anti-Forgetting Rule
+
+To prevent instruction drift in long threads and stop the AI from silently forgetting Timebox after expiry:
+1. **Mandatory Turn Header (Anti-Drift Re-Anchor):** Every active turn **MUST** begin with the `[Timebox: ...]` status header to re-anchor the model in-context against instruction drift in longer chats.
+2. **Explicit `EXPIRED` State After 100% Hard Stop:** Once `100%` Hard Stop is reached, the session enters the **`EXPIRED`** state. If the user sends another message in the same thread without explicitly asking to exit (e.g., *"untimed"*, *"exit timebox"*, *"stop timebox"*), the AI **MUST NOT** silently forget Timebox or drift into untimed chat — it must open with **`[Timebox: EXPIRED]`** and ask in **1 short line** whether to **Start a new timebox**, **Extend**, or **Switch to untimed chat**.
+3. **Empathetic Human-First Exception:** If the user expresses personal distress or an urgent non-task need, respond empathetically first and pause/close the timebox cleanly rather than rigidly enforcing the timer.
 
 ---
 

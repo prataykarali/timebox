@@ -84,6 +84,10 @@ for (const [file, content] of skillFiles) {
   for (const phase of phasePatterns) {
     assert(phase.regex.test(content), `${file} is missing pacing phase "${phase.label}"`);
   }
+  assert(
+    content.includes('[Timebox: EXPIRED]'),
+    `${file} is missing Post-Expiry & Anti-Forgetting "[Timebox: EXPIRED]" header rule`,
+  );
 }
 
 // 2. Validate SEO / GEO / AEO Landing Site

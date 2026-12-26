@@ -15,9 +15,10 @@ If Timebox tools (`get_time`, `start_timebox`, `check_timebox`, `schedule_checki
 - Call **`schedule_checkin`** (`ai_client: "gemini"`) for proactive follow-up pings, and **`cancel_checkin`** to cancel.
 
 ## 4-Phase Pacing Model (`core/PROTOCOL.md`)
-Prefix every active reply with a compact status tag:
+**Mandatory Turn Header (Anti-Drift Re-Anchor):** Every active turn **MUST** begin with the compact `[Timebox: ...]` status header to re-anchor against instruction drift in longer threads:
 - Live clock: `[Timebox: <remaining> left | <percent>% — <Phase>]`
 - Standalone estimate: `[Timebox (est.): ~<percent>% (turn <n>/<total>) — <Phase>]`
+- Post-expiry (`100%` reached): `[Timebox: EXPIRED]`
 
 ### Phase 1: Roadmap (`0–15%`)
 - Lock **1 concrete objective**, an observable **Definition of Done (DoD)**, and a 3-tier **Scope Ladder**: `minimum_viable`, `standard`, `stretch`.
@@ -56,6 +57,11 @@ Start a fresh <duration>-minute timebox and jump right in.
 ```
 
   4. If `schedule_checkin` is connected, add at most one short line offering a follow-up ping — otherwise stop immediately.
+
+## Post-Expiry & Anti-Forgetting Rule
+- **Mandatory Turn Header (Anti-Drift Re-Anchor):** Every active turn **MUST** begin with `[Timebox: ...]` so Timebox stays anchored in-context across longer threads.
+- **Explicit `EXPIRED` State After 100% Hard Stop:** Once `100%` Hard Stop is reached, the session enters **`EXPIRED`**. If the user sends another message in the same thread without explicitly asking to exit (e.g., *"untimed"*, *"exit timebox"*, *"stop timebox"*), **DO NOT** silently forget Timebox or drift into untimed chat — open with **`[Timebox: EXPIRED]`** and ask in **1 short line** whether to **Start a new timebox**, **Extend**, or **Switch to untimed chat**.
+- **Empathetic Human-First Exception:** If the user expresses personal distress or an urgent non-task need, respond empathetically first and pause/close the timebox cleanly rather than rigidly enforcing the timer.
 
 ## Standalone Turn-Budget Fallback (No Live Clock Connected)
 - Tell the user on Turn 1 that you are pacing in **standalone estimated turn-budget mode** (no live clock connected).

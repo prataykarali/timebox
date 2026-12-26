@@ -329,13 +329,13 @@ export function computePacingPhase(elapsedMs: number, durationMs: number): Pacin
     return {
       phase: 'hard_stop',
       phase_band: '100%',
-      phase_label: 'Hard Stop',
+      phase_label: 'Hard Stop (EXPIRED)',
       percent_elapsed: 100,
       is_overtime: true,
       guidance:
-        'HARD STOP (100% elapsed — no silent overtime). Declare the Honest Completion state (verified_complete | partial_verified | blocked | failed | stopped_unverified), deliver a crisp 3-bullet recap (Done / Open / Next), and output a ready-to-copy "Continue in New Chat" prompt.',
+        'HARD STOP / EXPIRED (100% elapsed — no silent overtime). Declare the Honest Completion state (verified_complete | partial_verified | blocked | failed | stopped_unverified), deliver a crisp 3-bullet recap (Done / Open / Next), and output a ready-to-copy "Continue in New Chat" prompt. Post-Expiry rule: if the user messages again without explicitly exiting ("untimed", "exit timebox", "stop timebox"), open with [Timebox: EXPIRED] and ask in 1 short line whether to Start a new timebox, Extend, or Switch to untimed chat.',
       next_action:
-        'Output the Honest Completion state, 3-bullet recap, and "Continue in New Chat" prompt, then stop.',
+        'Output the Honest Completion state, 3-bullet recap, and "Continue in New Chat" prompt, then hold the EXPIRED state until the user starts a new timebox, extends, or exits.',
     };
   }
 
@@ -392,4 +392,27 @@ export function computePacingPhase(elapsedMs: number, durationMs: number): Pacin
     next_action:
       'Lock the objective, Definition of Done, and Scope Ladder, and begin the first deliverable chunk immediately.',
   };
+}
+
+/**
+ * Formats the mandatory anti-drift `[Timebox: ...]` turn header for a pacing snapshot.
+ * Returns `[Timebox: EXPIRED]` whenever `percent_elapsed >= 100`, `is_overtime` is true,
+ * or `phase === 'hard_stop'`.
+ */
+export function formatTimeboxHeader(
+  pacing: Pick<PacingInfo, 'phase' | 'phase_label' | 'percent_elapsed' | 'is_overtime'>,
+  remainingLabel?: string,
+): string {
+  if (
+    pacing.is_overtime ||
+    pacing.phase === 'hard_stop' ||
+    pacing.percent_elapsed >= PHASE_THRESHOLDS.FINALIZATION_MAX
+  ) {
+    return '[Timebox: EXPIRED]';
+  }
+  const trimmedRemaining = remainingLabel?.trim();
+  if (trimmedRemaining) {
+    return `[Timebox: ${trimmedRemaining} left | ${pacing.percent_elapsed}% — ${pacing.phase_label}]`;
+  }
+  return `[Timebox: ${pacing.percent_elapsed}% — ${pacing.phase_label}]`;
 }

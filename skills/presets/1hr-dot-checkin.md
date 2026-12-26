@@ -17,7 +17,7 @@ Set up a proactive 1-hour Timebox check-in ("Free Dot" style):
 3. Call schedule_checkin with:
    - delay_minutes: 60
    - message: A short, motivating check-in ping referencing "<TASK OR GOAL>"
-   - prompt: A ready-to-run follow-up prompt that asks how "<TASK OR GOAL>" went, captures 1 blocker, and starts a crisp 10-minute Timebox debrief
+   - prompt: A ready-to-run follow-up prompt that asks how "<TASK OR GOAL>" went, captures 1 blocker, and starts a crisp 10-minute Timebox debrief (enforcing the mandatory `[Timebox: ...]` turn header, `[Timebox: EXPIRED]` post-expiry state after 100% unless explicitly exited, and empathetic human-first exception)
    - ai_client: "<chatgpt | claude | gemini>" (match the client we are using right now)
 4. Confirm in 3 short lines:
    - Scheduled trigger time (local + UTC)
