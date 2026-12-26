@@ -63,6 +63,26 @@ LLMs have **no sense of time**. Ask for a 20-minute brainstorm and they will hap
 
 ---
 
+## 🚀 Timebox 2.0: Timebox Relay (Real Alarms + Safe AI Dispatch)
+
+**Timebox Relay** upgrades Timebox from passive timers into a real-time, server-backed alarm and AI dispatch engine built on **Cloudflare Durable Objects (`TimeboxAlarmDO`)** and exposed uniformly across **Worker MCP (`/mcp`)**, **OpenAPI 3.1 REST (`/openapi.json`)**, and **Local STDIO MCP (`npx timebox-mcp`)**.
+
+### Two Strictly Separated Delivery Levels
+
+| Level | Delivery Mode | How It Works | Requires API Key? |
+| --- | --- | --- | --- |
+| **Level 2 (Default, Safe)** | `resume_link` | Durable Object fires `timebox.session.expired` independently of browser/chat state and sends a Telegram / Discord / ntfy / webhook alert with a 1-tap `resume_link` backed by an opaque, TTL-expiring `tb_res_<random>` token (`get_resume_context`). | **No** |
+| **Level 3 (Explicit Opt-In)** | `api_dispatch` | Dispatches directly to official server-side APIs — **OpenAI Responses API** (`/v1/responses`), **Anthropic Claude Messages API** (`/v1/messages`), or **Google Gemini GenerateContent API** (`generateContent`) — **only** when `auto_execute: true` is explicitly requested and the provider is authorized via `register_ai_provider` with `max_tokens` and `max_dispatches` budget guardrails. | **Yes** *(server-side Worker secret only; raw keys are never accepted in tool payloads)* |
+
+### Honest Platform Boundaries
+
+Timebox is engineered to be strictly honest about what AI platforms allow:
+- **No unprompted consumer chat injection:** No external server, skill, or MCP tool can push an unprompted message into an existing consumer **ChatGPT**, **Claude.ai**, or **Gemini** web/mobile thread without user action.
+- **Level 2 `resume_link` is the safe default:** Real alarms fire reliably via Cloudflare Durable Objects (`TimeboxAlarmDO`) even if your browser is closed, notify you on your phone/desktop, and restore your session context in 1 tap.
+- **Level 3 `api_dispatch` is strictly opt-in:** Autonomous AI execution only runs over official provider APIs with server-side secrets (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`), full lifecycle tracking (`queued` → `running` → `completed` / `failed` / `cancelled`), and hard budget caps.
+
+---
+
 ## 🎯 Ready-to-Use Daily Presets (`skills/presets/`)
 
 Copy-paste a battle-tested workflow into **ChatGPT**, **Claude**, or **Gemini** in 5 seconds. Every preset enforces the 4-phase pacing model and works **both** with a live clock (`npx timebox-mcp` or Cloudflare Worker) **and** standalone with zero setup.
@@ -254,14 +274,18 @@ Your server is now live with:
 
 | Variable / Secret | Required | Description |
 | --- | --- | --- |
-| `TIMEBOX_KV` | Yes | Cloudflare KV binding storing active sessions and scheduled check-ins |
+| `TIMEBOX_KV` | Yes | Cloudflare KV binding storing active sessions, scheduled check-ins, and Relay state |
+| `TIMEBOX_ALARMS` | Optional *(configured in `wrangler.toml`)* | Cloudflare Durable Object binding (`TimeboxAlarmDO`) for real-time alarm scheduling with bounded retry backoff (gracefully falls back to KV Cron when omitted) |
 | `TIMEBOX_API_KEY` | Optional | If set, requires `Authorization: Bearer <key>` or `X-API-Key: <key>` on `/mcp` and `/api/*` |
 | `DEFAULT_TIMEZONE` | Optional | Fallback IANA timezone (default: `UTC`) |
 | `DEFAULT_AI_CLIENT` | Optional | Default deep-link client: `chatgpt`, `claude`, or `gemini` (default: `chatgpt`) |
-| `TELEGRAM_BOT_TOKEN` & `TELEGRAM_CHAT_ID` | Optional | Send check-ins via Telegram with a 1-tap inline button |
-| `DISCORD_WEBHOOK_URL` | Optional | Send check-ins as a Discord webhook embed |
+| `TELEGRAM_BOT_TOKEN` & `TELEGRAM_CHAT_ID` | Optional | Send check-ins and alarm notifications via Telegram with a 1-tap inline button |
+| `DISCORD_WEBHOOK_URL` | Optional | Send check-ins and alarm notifications as a Discord webhook embed |
 | `NTFY_URL` | Optional | Send push notifications via [ntfy.sh](https://ntfy.sh) with 1-tap click action |
-| `WEBHOOK_URL` & `WEBHOOK_AUTH_HEADER` | Optional | POST JSON check-in events to any custom endpoint |
+| `WEBHOOK_URL` & `WEBHOOK_AUTH_HEADER` | Optional | POST JSON check-in and `timebox.session.expired` events to any custom endpoint |
+| `OPENAI_API_KEY` | Optional | Server-side secret for opt-in Level 3 `api_dispatch` via OpenAI Responses API (`POST /v1/responses`) |
+| `ANTHROPIC_API_KEY` | Optional | Server-side secret for opt-in Level 3 `api_dispatch` via Anthropic Claude Messages API (`POST /v1/messages`) |
+| `GEMINI_API_KEY` | Optional | Server-side secret for opt-in Level 3 `api_dispatch` via Google Gemini GenerateContent API (`generateContent`) |
 
 ---
 
@@ -301,15 +325,32 @@ Your server is now live with:
 
 ## 🛠️ Tool & Endpoint Reference
 
-All 5 tools share identical names and schemas across the **Local STDIO CLI (`cli/`)** and the **Cloudflare Worker (`server/`)**:
+All **15 tools** (9 core Timebox & session tools + 6 Timebox Relay tools) share identical names and schemas across the **Local STDIO CLI (`cli/`)** and the **Cloudflare Worker (`server/`)**:
+
+### Core Clock, Session & Check-In Tools
 
 | MCP Tool Name | REST Endpoint (Worker) | OpenAPI `operationId` | Purpose |
 | --- | --- | --- | --- |
 | `get_time` | `GET /api/time?timezone=UTC` | `getTime` | Current UTC + localized IANA timezone time |
 | `start_timebox` | `POST /api/timebox/start` | `startTimebox` | Start a named timebox (`title`, `duration_minutes`, optional `goal`, `timezone`) |
 | `check_timebox` | `GET /api/timebox/{session_id}` | `checkTimebox` | Elapsed/remaining time, `%` elapsed, pacing phase, and guidance |
+| `update_timebox` | `PATCH /api/timebox/{session_id}` | `updateTimebox` | Update session milestones, goal, or progress notes |
+| `finish_timebox` | `POST /api/timebox/{session_id}/finish` | `finishTimebox` | Finalize a session and generate a structured recap |
+| `create_resume_snapshot` | `POST /api/timebox/{session_id}/snapshot` | `createResumeSnapshot` | Create a portable resume snapshot for cross-chat handoff |
+| `resume_timebox` | `POST /api/timebox/resume` | `resumeTimebox` | Resume a session from a saved snapshot or session ID |
 | `schedule_checkin` | `POST /api/checkins` | `scheduleCheckin` | Schedule a proactive notification (`delay_minutes` or `trigger_at`) with 1-tap AI deep link |
 | `cancel_checkin` | `DELETE /api/checkins/{checkin_id}` | `cancelCheckin` | Cancel a scheduled check-in by ID |
+
+### Timebox Relay Tools (Real Alarms & Safe AI Dispatch)
+
+| MCP Tool Name | REST Endpoint (Worker) | OpenAPI `operationId` | Purpose |
+| --- | --- | --- | --- |
+| `schedule_alarm` | `POST /api/alarms` | `scheduleAlarm` | Schedule a Durable Objects real-time alarm (`dedupe_id` idempotency, `timebox.session.expired`, Level 2 `resume_link` or opt-in Level 3 `api_dispatch`) |
+| `dispatch_ai_message` | `POST /api/dispatch` | `dispatchAiMessage` | Return a safe Level 2 `resume_link` (default) or execute an opt-in Level 3 `api_dispatch` (`auto_execute: true`) |
+| `get_dispatch_status` | `GET /api/dispatch/{dispatch_id}` | `getDispatchStatus` | Inspect dispatch job lifecycle (`queued`, `running`, `completed`, `failed`, `cancelled`) and response metadata |
+| `cancel_dispatch` | `DELETE /api/dispatch/{dispatch_id}` | `cancelDispatch` | Cancel a queued dispatch and its linked Durable Object alarm |
+| `register_ai_provider` | `POST /api/providers` | `registerAiProvider` | Authorize a provider (`openai`, `claude`, `gemini`) using server-side secret refs (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`) and budget guardrails |
+| `get_resume_context` | `GET /api/resume/{resume_token}` | `getResumeContext` | Retrieve redacted session resume context for an opaque `tb_res_<random>` token (410 on expiry) |
 
 ---
 

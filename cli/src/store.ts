@@ -2,7 +2,16 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ResumeSnapshot, ScheduledCheckin, TimeboxSession, TimeboxState } from './types.js';
+import {
+  AIProvider,
+  DispatchJob,
+  RegisteredAIProvider,
+  ResumeSnapshot,
+  ScheduledAlarm,
+  ScheduledCheckin,
+  TimeboxSession,
+  TimeboxState,
+} from './types.js';
 
 export function resolveStateFilePath(overridePath?: string): string {
   const fromOverride = overridePath?.trim();
@@ -39,12 +48,22 @@ function normalizeState(raw: unknown): TimeboxState {
       : {};
   const hasResumeTokens =
     obj.resume_tokens && typeof obj.resume_tokens === 'object' && !Array.isArray(obj.resume_tokens);
+  const hasAlarms = obj.alarms && typeof obj.alarms === 'object' && !Array.isArray(obj.alarms);
+  const hasDispatches =
+    obj.dispatches && typeof obj.dispatches === 'object' && !Array.isArray(obj.dispatches);
+  const hasProviders =
+    obj.providers && typeof obj.providers === 'object' && !Array.isArray(obj.providers);
   return {
     version: 1,
     sessions,
     checkins,
     ...(hasResumeTokens
       ? { resume_tokens: obj.resume_tokens as Record<string, ResumeSnapshot> }
+      : {}),
+    ...(hasAlarms ? { alarms: obj.alarms as Record<string, ScheduledAlarm> } : {}),
+    ...(hasDispatches ? { dispatches: obj.dispatches as Record<string, DispatchJob> } : {}),
+    ...(hasProviders
+      ? { providers: obj.providers as Partial<Record<AIProvider, RegisteredAIProvider>> }
       : {}),
   };
 }
@@ -140,5 +159,57 @@ export class StateStore {
       delete state.resume_tokens[token];
       this.save(state);
     }
+  }
+
+  public getAlarm(alarmId: string): ScheduledAlarm | undefined {
+    const state = this.load();
+    return state.alarms?.[alarmId];
+  }
+
+  public putAlarm(alarm: ScheduledAlarm): void {
+    const state = this.load();
+    if (!state.alarms) {
+      state.alarms = {};
+    }
+    state.alarms[alarm.alarm_id] = alarm;
+    this.save(state);
+  }
+
+  public listAlarms(): ScheduledAlarm[] {
+    const state = this.load();
+    return Object.values(state.alarms ?? {});
+  }
+
+  public getDispatch(dispatchId: string): DispatchJob | undefined {
+    const state = this.load();
+    return state.dispatches?.[dispatchId];
+  }
+
+  public putDispatch(job: DispatchJob): void {
+    const state = this.load();
+    if (!state.dispatches) {
+      state.dispatches = {};
+    }
+    state.dispatches[job.dispatch_id] = job;
+    this.save(state);
+  }
+
+  public listDispatches(): DispatchJob[] {
+    const state = this.load();
+    return Object.values(state.dispatches ?? {});
+  }
+
+  public getProvider(provider: AIProvider): RegisteredAIProvider | undefined {
+    const state = this.load();
+    return state.providers?.[provider];
+  }
+
+  public putProvider(record: RegisteredAIProvider): void {
+    const state = this.load();
+    if (!state.providers) {
+      state.providers = {};
+    }
+    state.providers[record.provider] = record;
+    this.save(state);
   }
 }

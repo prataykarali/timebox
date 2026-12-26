@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 describe('Timebox CLI tools', () => {
-  it('exposes the 9 Timebox V2.1 tool definitions (preserving all 5 core tools)', () => {
+  it('exposes the 15 Timebox + Relay tool definitions (preserving all 9 core tools)', () => {
     expect(TOOL_DEFINITIONS.map((t) => t.name)).toEqual([
       'get_time',
       'start_timebox',
@@ -41,6 +41,12 @@ describe('Timebox CLI tools', () => {
       'finish_timebox',
       'create_resume_snapshot',
       'resume_timebox',
+      'schedule_alarm',
+      'dispatch_ai_message',
+      'get_dispatch_status',
+      'cancel_dispatch',
+      'register_ai_provider',
+      'get_resume_context',
     ]);
   });
 

@@ -13,7 +13,15 @@ Large language models have no real sense of wall-clock time. Ask for a 20-minute
 1. **Zero-Config Local CLI & STDIO MCP Server (`npx timebox-mcp`)**: Run `npx -y timebox-mcp` or `npx -y timebox-mcp init` to auto-configure Claude Desktop, Cursor, Windsurf, or VS Code with zero cloud deployment, local `~/.timebox/state.json` persistence, and desktop/terminal alerts.
 2. **Chrome / Edge / Brave Browser Extension (`extension/`)**: Manifest V3 extension injecting a draggable Shadow DOM 4-phase countdown pill onto ChatGPT (`chatgpt.com`), Claude (`claude.ai`), and Gemini (`gemini.google.com`) with 1-click "Wrap Up & New Chat" and local `chrome.alarms` proactive check-ins.
 3. **Ready-to-Use Daily Presets (`skills/presets/`) & Skill Pack (`skills/`)**: Copy-paste prompts and platform instructions for ChatGPT Custom GPTs, Claude Skills/Projects, and Gemini Gems (works standalone or connected to MCP / OpenAPI).
-4. **Free Cloudflare Worker (`server/`)**: Zero-dependency TypeScript Worker exposing Streamable HTTP MCP (`/mcp`), OpenAPI 3.1 REST (`/openapi.json`), and KV + 1-minute Cron proactive check-ins via Telegram, Discord, ntfy, or custom webhooks with 1-tap deep links back into chat.
+4. **Free Cloudflare Worker + Durable Objects (`server/`)**: Zero-dependency TypeScript Worker exposing Streamable HTTP MCP (`/mcp`), OpenAPI 3.1 REST (`/openapi.json`), Durable Objects real-time alarms (`TimeboxAlarmDO`), and KV + Cron fallback proactive check-ins via Telegram, Discord, ntfy, or custom webhooks with 1-tap `resume_link` deep links back into chat.
+
+## Timebox 2.0: Timebox Relay & Honest Platform Boundaries
+
+Timebox Relay adds a real-time Durable Objects alarm engine (`TimeboxAlarmDO`) and an AI Dispatch Router that strictly separates two delivery levels:
+
+- **Level 2 — `resume_link` (Default, Safe)**: Fires `timebox.session.expired` independently of browser or chat state, delivers Telegram / Discord / ntfy / webhook push notifications with a 1-tap `resume_link` backed by an opaque, TTL-expiring `tb_res_<random>` token (`get_resume_context`). Requires zero API keys.
+- **Level 3 — `api_dispatch` (Explicit Opt-In)**: Dispatches to official provider APIs — OpenAI Responses API (`/v1/responses`), Anthropic Claude Messages API (`/v1/messages`), or Google Gemini GenerateContent API (`generateContent`) — only when `auto_execute: true` is explicitly requested and the provider is authorized via `register_ai_provider` using server-side Worker secrets (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`) with `max_tokens` and `max_dispatches` budget guardrails.
+- **Honest Platform Boundaries**: No external server or MCP tool can inject an unprompted message into an existing consumer ChatGPT, Claude.ai, or Gemini web/mobile chat thread without user action. Default alarms use Level 2 `resume_link`; autonomous execution is strictly Level 3 `api_dispatch`.
 
 ## Timebox vs. Vanilla AI & Paid AI Companions
 
@@ -64,6 +72,15 @@ The single Cloudflare Worker exposes both protocols on the free tier (100,000 re
 - `check_timebox` (`GET /api/timebox/{session_id}`): Returns elapsed/remaining seconds, percent elapsed, pacing phase, and next-action guidance.
 - `schedule_checkin` (`POST /api/checkins`): Schedules a proactive future ping via desktop/Chrome alerts or Telegram, Discord, ntfy, or generic webhook with a 1-tap deep link (`https://chatgpt.com/?q=...`, `https://claude.ai/new?q=...`, `https://gemini.google.com/app?q=...`).
 - `cancel_checkin` (`DELETE /api/checkins/{checkin_id}`): Cancels a scheduled check-in by ID.
+
+### Timebox Relay Tools (Identical Across CLI & Worker)
+
+- `schedule_alarm` (`POST /api/alarms`): Schedules a Durable Object real-time alarm (`TimeboxAlarmDO`) with `dedupe_id` idempotency, bounded retry backoff, `timebox.session.expired` notifications, and Level 2 `resume_link` or opt-in Level 3 `api_dispatch`.
+- `dispatch_ai_message` (`POST /api/dispatch`): Returns a safe Level 2 `resume_link` (default) or executes an opt-in Level 3 `api_dispatch` (`auto_execute: true`) via OpenAI Responses, Claude Messages, or Gemini GenerateContent APIs.
+- `get_dispatch_status` (`GET /api/dispatch/{dispatch_id}`): Returns dispatch lifecycle status (`queued`, `running`, `completed`, `failed`, `cancelled`) and response metadata.
+- `cancel_dispatch` (`DELETE /api/dispatch/{dispatch_id}`): Cancels a queued dispatch and its linked Durable Object alarm.
+- `register_ai_provider` (`POST /api/providers`): Authorizes a provider (`openai`, `claude`, `gemini`) referencing server-side secret names only (rejects raw API keys) with `max_tokens` and `max_dispatches` budget caps.
+- `get_resume_context` (`GET /api/resume/{resume_token}`): Returns redacted session resume context for an opaque `tb_res_<random>` token (410 on expiry).
 
 ## MCP Directory & Registry Manifests
 

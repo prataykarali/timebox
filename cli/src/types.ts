@@ -63,6 +63,14 @@ export {
 
 export type AIClient = 'chatgpt' | 'claude' | 'gemini';
 
+export type AIProvider = 'openai' | 'claude' | 'gemini';
+
+export type DeliveryMode = 'resume_link' | 'api_dispatch';
+
+export type AlarmStatus = 'scheduled' | 'firing' | 'fired' | 'failed' | 'cancelled';
+
+export type DispatchStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
+
 export type LocalNotificationChannel = 'desktop' | 'terminal';
 
 export interface TimeResult {
@@ -194,11 +202,90 @@ export interface ScheduledCheckin {
   error?: string;
 }
 
+export interface ScheduledAlarm {
+  alarm_id: string;
+  event: 'timebox.session.expired';
+  session_id?: string;
+  title: string;
+  deadline_at: string;
+  created_at: string;
+  status: AlarmStatus;
+  delivery_mode: DeliveryMode;
+  target_ai: AIClient;
+  auto_execute: boolean;
+  notify_channels: string[];
+  resume_token: string;
+  resume_link: string;
+  prompt: string;
+  provider?: AIProvider;
+  model?: string;
+  max_tokens?: number;
+  dispatch_id?: string;
+  dedupe_id?: string;
+  deduplicated?: boolean;
+  engine: 'local_scheduler';
+  attempts: number;
+  max_retries: number;
+  fired_at?: string;
+  cancelled_at?: string;
+  last_error?: string;
+}
+
+export interface RegisteredAIProvider {
+  provider: AIProvider;
+  enabled: boolean;
+  auto_execute: boolean;
+  model: string;
+  max_tokens: number;
+  max_dispatches: number;
+  dispatches_used: number;
+  key_ref: string;
+  has_server_key: boolean;
+  registered_at: string;
+  updated_at: string;
+}
+
+export interface DispatchJob {
+  dispatch_id: string;
+  provider: AIProvider;
+  model: string;
+  delivery_mode: 'api_dispatch';
+  status: DispatchStatus;
+  auto_execute: boolean;
+  max_tokens: number;
+  prompt_preview: string;
+  session_id?: string;
+  alarm_id?: string;
+  resume_token?: string;
+  dedupe_id?: string;
+  deduplicated?: boolean;
+  created_at: string;
+  started_at?: string;
+  completed_at?: string;
+  cancelled_at?: string;
+  result_summary?: string;
+  provider_response_id?: string;
+  error?: string;
+}
+
+export interface ResumeContextResult {
+  resume_token: string;
+  valid: true;
+  expires_at: string;
+  runtime_state: RuntimeState;
+  connection_state: RuntimeState;
+  snapshot: ResumeSnapshot;
+  resume_links: Record<AIClient, string>;
+}
+
 export interface TimeboxState {
   version: 1;
   sessions: Record<string, TimeboxSession>;
   checkins: Record<string, ScheduledCheckin>;
   resume_tokens?: Record<string, ResumeSnapshot>;
+  alarms?: Record<string, ScheduledAlarm>;
+  dispatches?: Record<string, DispatchJob>;
+  providers?: Partial<Record<AIProvider, RegisteredAIProvider>>;
 }
 
 export class TimeboxError extends Error {

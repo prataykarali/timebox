@@ -123,6 +123,7 @@
         <nav class="nav-links" aria-label="Primary navigation">
           <a href="#quick-launch">1-Click Launch</a>
           <a href="#pacing">4-Phase Model</a>
+          <a href="#relay">Timebox Relay</a>
           <a href="#presets">Daily Presets</a>
           <a href="#compare">Compare</a>
           <a href="#playground">Demo</a>
@@ -359,6 +360,60 @@
               <p>
                 Stops yapping immediately. Outputs a 3-bullet recap (Done / Open / Next) + a
                 1-tap <strong>Continue in New Chat</strong> handoff prompt.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Timebox 2.0: Timebox Relay -->
+      <section class="section" id="relay">
+        <div class="container">
+          <div class="section-header">
+            <div class="eyebrow">Timebox 2.0 · Durable Objects + Official AI APIs</div>
+            <h2>Timebox Relay: Real Alarms &amp; Safe AI Dispatch</h2>
+            <p>
+              Real-time server alarms powered by <strong>Cloudflare Durable Objects</strong>
+              (<code>TimeboxAlarmDO</code>) that fire <code>timebox.session.expired</code> even when
+              your browser is closed — with strict separation between safe 1-tap resume links and
+              opt-in autonomous API dispatch.
+            </p>
+          </div>
+          <div class="phase-grid">
+            <article class="phase-card" data-phase="roadmap">
+              <span class="phase-band">Durable Objects</span>
+              <h3>Real Alarm Engine</h3>
+              <p>
+                <code>schedule_alarm</code> schedules idempotent (<code>dedupe_id</code>) alarms with
+                bounded retry backoff and graceful KV fallback, delivering Telegram, Discord, ntfy,
+                and webhook alerts independently of chat state.
+              </p>
+            </article>
+            <article class="phase-card" data-phase="focus">
+              <span class="phase-band">Level 2 · Default</span>
+              <h3>Safe <code>resume_link</code></h3>
+              <p>
+                Every alarm includes a 1-tap deep link backed by an opaque, TTL-expiring
+                <code>tb_res_&lt;token&gt;</code> (<code>get_resume_context</code>) — zero API keys,
+                zero unprompted autonomous writes.
+              </p>
+            </article>
+            <article class="phase-card" data-phase="wrapup">
+              <span class="phase-band">Level 3 · Opt-In</span>
+              <h3>Official <code>api_dispatch</code></h3>
+              <p>
+                When explicitly opted in (<code>auto_execute: true</code> +
+                <code>register_ai_provider</code>), dispatches via OpenAI Responses, Claude Messages,
+                or Gemini GenerateContent using server-side secrets with budget guardrails.
+              </p>
+            </article>
+            <article class="phase-card" data-phase="hard_stop">
+              <span class="phase-band">Honest Boundaries</span>
+              <h3>Zero Fake Magic</h3>
+              <p>
+                Consumer ChatGPT, Claude.ai, and Gemini web/app threads cannot be injected
+                unprompted by external servers. Timebox uses <strong>Level 2 resume links</strong> by
+                default and <strong>Level 3 official APIs</strong> only when you opt in.
               </p>
             </article>
           </div>
