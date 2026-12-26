@@ -22,37 +22,68 @@ function makeSession(overrides: Partial<TimeboxSession> = {}): TimeboxSession {
 }
 
 describe('computePacingPhase', () => {
-  it('returns roadmap phase for 0-24.9%', () => {
-    const res = computePacingPhase(2 * 60_000, 20 * 60_000);
-    expect(res.phase).toBe('roadmap');
-    expect(res.phase_band).toBe('0-25%');
-    expect(res.percent_elapsed).toBe(10);
-    expect(res.is_overtime).toBe(false);
+  it('returns roadmap phase for 0-14.9%', () => {
+    const start = computePacingPhase(0, 20 * 60_000);
+    expect(start.phase).toBe('roadmap');
+    expect(start.phase_band).toBe('0-15%');
+    expect(start.phase_label).toBe('Roadmap');
+    expect(start.percent_elapsed).toBe(0);
+    expect(start.is_overtime).toBe(false);
+
+    const nearEnd = computePacingPhase(2 * 60_000, 20 * 60_000);
+    expect(nearEnd.phase).toBe('roadmap');
+    expect(nearEnd.phase_band).toBe('0-15%');
+    expect(nearEnd.percent_elapsed).toBe(10);
   });
 
-  it('returns focus phase for 25-74.9%', () => {
-    const res = computePacingPhase(10 * 60_000, 20 * 60_000);
-    expect(res.phase).toBe('focus');
-    expect(res.phase_band).toBe('25-75%');
-    expect(res.percent_elapsed).toBe(50);
-    expect(res.is_overtime).toBe(false);
+  it('returns focus phase for 15-69.9%', () => {
+    const start = computePacingPhase(3 * 60_000, 20 * 60_000);
+    expect(start.phase).toBe('focus');
+    expect(start.phase_band).toBe('15-70%');
+    expect(start.phase_label).toBe('Focus');
+    expect(start.percent_elapsed).toBe(15);
+
+    const mid = computePacingPhase(10 * 60_000, 20 * 60_000);
+    expect(mid.phase).toBe('focus');
+    expect(mid.phase_band).toBe('15-70%');
+    expect(mid.percent_elapsed).toBe(50);
+    expect(mid.is_overtime).toBe(false);
   });
 
-  it('returns wrapup phase for 75-99.9% with final countdown label at >=95%', () => {
-    const warn = computePacingPhase(16 * 60_000, 20 * 60_000);
-    expect(warn.phase).toBe('wrapup');
-    expect(warn.phase_band).toBe('75-95%');
-    expect(warn.phase_label).toBe('Wrap-Up Warning');
+  it('returns wrapup phase for 70-89.9%', () => {
+    const start = computePacingPhase(14 * 60_000, 20 * 60_000);
+    expect(start.phase).toBe('wrapup');
+    expect(start.phase_band).toBe('70-90%');
+    expect(start.phase_label).toBe('Wrap-Up');
+    expect(start.percent_elapsed).toBe(70);
+    expect(start.is_overtime).toBe(false);
 
-    const final = computePacingPhase(19.5 * 60_000, 20 * 60_000);
-    expect(final.phase).toBe('wrapup');
-    expect(final.phase_label).toBe('Final Wrap-Up');
+    const mid = computePacingPhase(16 * 60_000, 20 * 60_000);
+    expect(mid.phase).toBe('wrapup');
+    expect(mid.phase_band).toBe('70-90%');
+    expect(mid.percent_elapsed).toBe(80);
+  });
+
+  it('returns finalization phase for 90-99.9%', () => {
+    const start = computePacingPhase(18 * 60_000, 20 * 60_000);
+    expect(start.phase).toBe('finalization');
+    expect(start.phase_band).toBe('90-100%');
+    expect(start.phase_label).toBe('Finalization');
+    expect(start.percent_elapsed).toBe(90);
+    expect(start.is_overtime).toBe(false);
+
+    const late = computePacingPhase(19.5 * 60_000, 20 * 60_000);
+    expect(late.phase).toBe('finalization');
+    expect(late.phase_band).toBe('90-100%');
+    expect(late.phase_label).toBe('Finalization');
+    expect(late.percent_elapsed).toBe(97.5);
   });
 
   it('returns hard_stop phase at 100% and overtime', () => {
     const exact = computePacingPhase(20 * 60_000, 20 * 60_000);
     expect(exact.phase).toBe('hard_stop');
     expect(exact.phase_band).toBe('100%');
+    expect(exact.phase_label).toBe('Hard Stop');
     expect(exact.is_overtime).toBe(true);
     expect(exact.percent_elapsed).toBe(100);
 
@@ -63,12 +94,13 @@ describe('computePacingPhase', () => {
 });
 
 describe('computeUrgencyLevel', () => {
-  it('maps elapsed percentage to calm, warm, urgent, and hard_stop', () => {
+  it('maps elapsed percentage to calm (<70%), warm (70-89.9%), urgent (90-99.9%), and hard_stop (100%)', () => {
     expect(computeUrgencyLevel(0, false)).toBe('calm');
-    expect(computeUrgencyLevel(49.9, false)).toBe('calm');
-    expect(computeUrgencyLevel(50, false)).toBe('warm');
-    expect(computeUrgencyLevel(74.9, false)).toBe('warm');
-    expect(computeUrgencyLevel(75, false)).toBe('urgent');
+    expect(computeUrgencyLevel(15, false)).toBe('calm');
+    expect(computeUrgencyLevel(69.9, false)).toBe('calm');
+    expect(computeUrgencyLevel(70, false)).toBe('warm');
+    expect(computeUrgencyLevel(89.9, false)).toBe('warm');
+    expect(computeUrgencyLevel(90, false)).toBe('urgent');
     expect(computeUrgencyLevel(99.9, false)).toBe('urgent');
     expect(computeUrgencyLevel(100, false)).toBe('hard_stop');
     expect(computeUrgencyLevel(80, true)).toBe('hard_stop');
@@ -76,18 +108,30 @@ describe('computeUrgencyLevel', () => {
 });
 
 describe('evaluateSession', () => {
-  it('calculates remaining, elapsed, and urgency mid-sprint', () => {
+  it('calculates remaining, elapsed, and urgency across Focus, Wrap-Up, and Finalization', () => {
     const session = makeSession();
-    const now = new Date('2026-12-25T10:12:00.000Z'); // 12m elapsed = 60%
-    const snap = evaluateSession(session, now);
 
-    expect(snap.elapsedSeconds).toBe(720);
-    expect(snap.remainingSeconds).toBe(480);
-    expect(snap.overtimeSeconds).toBe(0);
-    expect(snap.percentElapsed).toBe(60);
-    expect(snap.phase).toBe('focus');
-    expect(snap.urgency).toBe('warm');
-    expect(snap.isOvertime).toBe(false);
+    const focusSnap = evaluateSession(session, new Date('2026-12-25T10:12:00.000Z')); // 12m elapsed = 60%
+    expect(focusSnap.elapsedSeconds).toBe(720);
+    expect(focusSnap.remainingSeconds).toBe(480);
+    expect(focusSnap.overtimeSeconds).toBe(0);
+    expect(focusSnap.percentElapsed).toBe(60);
+    expect(focusSnap.phase).toBe('focus');
+    expect(focusSnap.phaseBand).toBe('15-70%');
+    expect(focusSnap.urgency).toBe('calm');
+    expect(focusSnap.isOvertime).toBe(false);
+
+    const wrapupSnap = evaluateSession(session, new Date('2026-12-25T10:15:00.000Z')); // 15m elapsed = 75%
+    expect(wrapupSnap.percentElapsed).toBe(75);
+    expect(wrapupSnap.phase).toBe('wrapup');
+    expect(wrapupSnap.phaseBand).toBe('70-90%');
+    expect(wrapupSnap.urgency).toBe('warm');
+
+    const finalSnap = evaluateSession(session, new Date('2026-12-25T10:19:00.000Z')); // 19m elapsed = 95%
+    expect(finalSnap.percentElapsed).toBe(95);
+    expect(finalSnap.phase).toBe('finalization');
+    expect(finalSnap.phaseBand).toBe('90-100%');
+    expect(finalSnap.urgency).toBe('urgent');
   });
 
   it('calculates overtime once past ends_at', () => {
@@ -98,6 +142,8 @@ describe('evaluateSession', () => {
     expect(snap.remainingSeconds).toBe(0);
     expect(snap.overtimeSeconds).toBe(90);
     expect(snap.isOvertime).toBe(true);
+    expect(snap.phase).toBe('hard_stop');
+    expect(snap.phaseBand).toBe('100%');
     expect(snap.urgency).toBe('hard_stop');
   });
 });
@@ -144,15 +190,15 @@ describe('selectActiveSession', () => {
 });
 
 describe('getCrossedMilestones', () => {
-  it('returns only newly crossed thresholds', () => {
+  it('returns only newly crossed thresholds (70, 90, 100)', () => {
     const notified = new Set<MilestoneThreshold>();
-    expect(getCrossedMilestones(49.9, notified)).toEqual([]);
-    expect(getCrossedMilestones(50, notified)).toEqual([50]);
+    expect(getCrossedMilestones(69.9, notified)).toEqual([]);
+    expect(getCrossedMilestones(70, notified)).toEqual([70]);
 
-    notified.add(50);
-    expect(getCrossedMilestones(76, notified)).toEqual([75]);
+    notified.add(70);
+    expect(getCrossedMilestones(91, notified)).toEqual([90]);
 
-    notified.add(75);
+    notified.add(90);
     expect(getCrossedMilestones(100, notified)).toEqual([100]);
 
     notified.add(100);

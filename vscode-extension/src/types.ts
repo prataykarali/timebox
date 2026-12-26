@@ -1,10 +1,10 @@
-export type PacingPhase = 'roadmap' | 'focus' | 'wrapup' | 'hard_stop';
+export type PacingPhase = 'roadmap' | 'focus' | 'wrapup' | 'finalization' | 'hard_stop';
 
-export type PacingBand = '0-25%' | '25-75%' | '75-95%' | '100%';
+export type PacingBand = '0-15%' | '15-70%' | '70-90%' | '90-100%' | '100%';
 
 export type StatusBarUrgency = 'calm' | 'warm' | 'urgent' | 'hard_stop';
 
-export type MilestoneThreshold = 50 | 75 | 100;
+export type MilestoneThreshold = 70 | 90 | 100;
 
 export type AIClient = 'chatgpt' | 'claude' | 'gemini';
 

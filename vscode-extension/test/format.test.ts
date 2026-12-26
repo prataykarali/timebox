@@ -63,14 +63,14 @@ describe('formatStatusBarText', () => {
   it('renders appropriate icons and countdown across calm, warm, urgent, and hard_stop', () => {
     const session = makeSession({ title: 'Refactor API' });
 
-    const calm = evaluateSession(session, new Date('2026-12-25T10:10:00.000Z')); // 25%
+    const calm = evaluateSession(session, new Date('2026-12-25T10:10:00.000Z')); // 25% (Focus -> calm)
     expect(formatStatusBarText(calm)).toBe('$(clock) 30:00 • Refactor API');
 
-    const warm = evaluateSession(session, new Date('2026-12-25T10:24:00.000Z')); // 60%
-    expect(formatStatusBarText(warm)).toBe('$(watch) 16:00 • Refactor API');
+    const warm = evaluateSession(session, new Date('2026-12-25T10:30:00.000Z')); // 75% (Wrap-Up -> warm)
+    expect(formatStatusBarText(warm)).toBe('$(watch) 10:00 • Refactor API');
 
-    const urgent = evaluateSession(session, new Date('2026-12-25T10:35:00.000Z')); // 87.5%
-    expect(formatStatusBarText(urgent)).toBe('$(warning) 05:00 • Refactor API');
+    const urgent = evaluateSession(session, new Date('2026-12-25T10:38:00.000Z')); // 95% (Finalization -> urgent)
+    expect(formatStatusBarText(urgent)).toBe('$(warning) 02:00 • Refactor API');
 
     const exactStop = evaluateSession(session, new Date('2026-12-25T10:40:00.000Z')); // 100%
     expect(formatStatusBarText(exactStop)).toBe('$(flame) 00:00 Hard Stop • Refactor API');

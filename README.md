@@ -112,7 +112,7 @@ Use Timebox right inside **ChatGPT web/app**, **Gemini web/app**, and **Claude w
 ### 💻 Developers (VS Code, Cursor, Claude Code, Gemini CLI, Codex — 10 Seconds)
 Best for **VS Code, Cursor, Windsurf, Claude Desktop, Claude Code, Gemini CLI, and Codex CLI** — zero cloud account required:
 
-- **Native VS Code / Cursor Status-Bar Extension:** See [`vscode-extension/`](./vscode-extension/) for a live IDE status-bar countdown pill and hard-stop commands.
+- **Native VS Code / Cursor Status-Bar Extension:** Download [`timebox-status-bar.vsix`](https://github.com/prataykarali/timebox/releases/latest/download/timebox-status-bar.vsix) directly from [GitHub Releases](https://github.com/prataykarali/timebox/releases/latest) (or see [`vscode-extension/`](./vscode-extension/)) for a live IDE status-bar countdown pill, Timebox 2.0 pacing alerts, and hard-stop commands.
 - **Zero-Config Local MCP (`npx timebox-mcp`):**
 
 [![Install in Cursor](https://img.shields.io/badge/Install%20in-Cursor-000000?style=for-the-badge&logo=cursor&logoColor=white)](cursor://anysphere.cursor-deeplink/mcp/install?name=timebox&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInRpbWVib3gtbWNwIl19)

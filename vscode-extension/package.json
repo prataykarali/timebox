@@ -68,7 +68,7 @@
         "timebox.showPhaseNotifications": {
           "type": "boolean",
           "default": true,
-          "description": "Show subtle VS Code / Cursor notifications when a sprint crosses 50%, 75%, and 100% Hard Stop."
+          "description": "Show subtle VS Code / Cursor notifications when a sprint crosses 70% Wrap-Up, 90% Finalization, and 100% Hard Stop."
         },
         "timebox.statusBarAlignment": {
           "type": "string",
