@@ -619,3 +619,176 @@ body {
   min-height: 16px;
   text-align: center;
 }
+
+/* Timebox Relay Controls */
+.sp-relay-head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sp-relay-mode-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.sp-relay-mode-pill.is-local {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.16);
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+.sp-relay-mode-pill.is-connected {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.sp-relay-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px;
+  border-radius: 9px;
+  background: rgba(23, 34, 56, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.sp-relay-drawer[hidden],
+.sp-relay-warning[hidden],
+.sp-relay-status-panel[hidden],
+.sp-relay-result[hidden],
+.sp-relay-error[hidden] {
+  display: none;
+}
+
+.sp-relay-warning {
+  padding: 8px 9px;
+  border-radius: 9px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+}
+
+.sp-relay-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.sp-relay-check-row span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sp-relay-check-row strong {
+  font-size: 11.5px;
+  color: #fde68a;
+}
+
+.sp-relay-check-row small {
+  font-size: 10.5px;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+
+.sp-relay-status-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.sp-relay-status-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sp-dispatch-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.sp-dispatch-badge.is-queued {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.sp-dispatch-badge.is-running {
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.sp-dispatch-badge.is-completed {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.16);
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.sp-dispatch-badge.is-failed {
+  color: #fb7185;
+  background: rgba(244, 63, 94, 0.18);
+  border-color: rgba(244, 63, 94, 0.5);
+}
+
+.sp-dispatch-badge.is-cancelled {
+  color: #94a3b8;
+  background: rgba(148, 163, 184, 0.16);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+.sp-relay-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sp-relay-meta {
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+
+.sp-relay-result {
+  font-size: 11px;
+  color: #e2e8f0;
+  background: rgba(30, 41, 59, 0.8);
+  border-left: 3px solid #34d399;
+  padding: 6px 8px;
+  border-radius: 6px;
+  word-break: break-word;
+}
+
+.sp-relay-error {
+  font-size: 11px;
+  color: #fecdd3;
+  background: rgba(244, 63, 94, 0.14);
+  border-left: 3px solid #fb7185;
+  padding: 6px 8px;
+  border-radius: 6px;
+  word-break: break-word;
+}
+
+.sp-btn-danger {
+  flex: 1;
+  background: rgba(244, 63, 94, 0.16);
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.4);
+}

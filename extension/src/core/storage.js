@@ -11,6 +11,8 @@ export const STORAGE_KEYS = Object.freeze({
   CHECKINS: 'timebox_checkins',
   PILL_POSITION: 'timebox_pill_position',
   LAST_PRESET: 'timebox_last_preset',
+  RELAY_CONFIG: 'timebox_relay_config',
+  RELAY_STATE: 'timebox_relay_state',
 });
 
 export const DEFAULT_SETTINGS = Object.freeze({
