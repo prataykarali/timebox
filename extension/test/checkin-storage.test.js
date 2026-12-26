@@ -61,6 +61,18 @@ describe('storage & settings', () => {
 
     const loaded = await loadSettings(storage);
     expect(loaded).toEqual(saved);
+    expect(loaded.autoSendHardStop).toBe(true);
+
+    // Toggle autoSendHardStop off and verify persistence
+    const disabled = await saveSettings(storage, { autoSendHardStop: false });
+    expect(disabled.autoSendHardStop).toBe(false);
+    expect((await loadSettings(storage)).autoSendHardStop).toBe(false);
+
+    // Toggle back on and verify non-boolean values fall back to default true
+    const reEnabled = await saveSettings(storage, { autoSendHardStop: true });
+    expect(reEnabled.autoSendHardStop).toBe(true);
+    const sanitized = await saveSettings(storage, { autoSendHardStop: 'invalid' });
+    expect(sanitized.autoSendHardStop).toBe(true);
 
     const c1 = createLocalCheckin({
       id: 'ext_1',

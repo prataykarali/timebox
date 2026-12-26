@@ -66,6 +66,7 @@ export function createIdleTimerState(defaultDurationMinutes = 25) {
   const durationMinutes = validateDurationMinutes(defaultDurationMinutes);
   return {
     status: 'idle',
+    sessionId: null,
     durationMinutes,
     topic: '',
     startedAtMs: null,
@@ -73,18 +74,24 @@ export function createIdleTimerState(defaultDurationMinutes = 25) {
     pausedAtMs: null,
     remainingMsWhenPaused: durationMinutes * 60 * 1000,
     hardStopNotified: false,
+    hardStopAutoSent: false,
   };
 }
 
 /**
  * Starts a new running timer state.
- * @param {{ durationMinutes: number, topic?: string, nowMs?: number }} options
+ * @param {{ durationMinutes: number, topic?: string, nowMs?: number, sessionId?: string }} options
  */
-export function createTimerState({ durationMinutes, topic = '', nowMs = Date.now() }) {
+export function createTimerState({ durationMinutes, topic = '', nowMs = Date.now(), sessionId } = {}) {
   const validMinutes = validateDurationMinutes(durationMinutes);
   const totalMs = Math.round(validMinutes * 60 * 1000);
+  const resolvedSessionId =
+    typeof sessionId === 'string' && sessionId.trim()
+      ? sessionId.trim()
+      : `tb_${nowMs}_${Math.random().toString(36).slice(2, 8)}`;
   return {
     status: 'running',
+    sessionId: resolvedSessionId,
     durationMinutes: validMinutes,
     topic: String(topic || '').trim().slice(0, 120),
     startedAtMs: nowMs,
@@ -92,7 +99,26 @@ export function createTimerState({ durationMinutes, topic = '', nowMs = Date.now
     pausedAtMs: null,
     remainingMsWhenPaused: null,
     hardStopNotified: false,
+    hardStopAutoSent: false,
   };
+}
+
+/**
+ * Returns a stable identifier for the current timer run, or null when idle.
+ * @param {Record<string, any>|null|undefined} state
+ * @returns {string|null}
+ */
+export function getTimerSessionKey(state) {
+  if (!state || typeof state !== 'object' || state.status === 'idle') {
+    return null;
+  }
+  if (typeof state.sessionId === 'string' && state.sessionId.trim()) {
+    return state.sessionId.trim();
+  }
+  if (typeof state.startedAtMs === 'number' && Number.isFinite(state.startedAtMs)) {
+    return `${state.startedAtMs}_${state.durationMinutes || 25}`;
+  }
+  return null;
 }
 
 /**

@@ -26,6 +26,7 @@ import {
 } from './core/storage.js';
 import {
   createTimerState,
+  getTimerSessionKey,
   pauseTimer,
   resetTimer,
   resumeTimer,
@@ -246,6 +247,27 @@ async function handleMessage(msg) {
         apiKey: msg.apiKey,
       });
       return { result };
+    }
+
+    case 'UPDATE_SETTINGS': {
+      const patch = msg.settings && typeof msg.settings === 'object' ? msg.settings : {};
+      const updated = await saveSettings(getSettingsStorage(), patch);
+      return { settings: updated };
+    }
+
+    case 'CLAIM_HARD_STOP_AUTO_SENT': {
+      const requestedKey = typeof msg.sessionKey === 'string' ? msg.sessionKey.trim() : '';
+      const current = await loadTimerState(chrome.storage.local);
+      const currentKey = getTimerSessionKey(current);
+      if (!currentKey || (requestedKey && currentKey !== requestedKey) || current.hardStopAutoSent) {
+        return { claimed: false, timerState: current };
+      }
+      const nextState = {
+        ...current,
+        hardStopAutoSent: true,
+      };
+      await saveTimerState(chrome.storage.local, nextState);
+      return { claimed: true, timerState: nextState };
     }
 
     case 'OPEN_OPTIONS': {

@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { insertPromptIntoComposer } from '../src/core/composer.js';
+import {
+  findSendButton,
+  insertPromptIntoComposer,
+  isAiStreaming,
+  submitComposerPrompt,
+} from '../src/core/composer.js';
 
 function createMockDoc(selectorMap) {
   return {
@@ -94,5 +99,157 @@ describe('composer prompt insertion', () => {
     expect(res).toEqual({ inserted: true, method: 'contenteditable' });
     expect(hiddenEl.focus).not.toHaveBeenCalled();
     expect(visibleEl.focus).toHaveBeenCalled();
+  });
+});
+
+describe('composer auto-submit & streaming detection', () => {
+  it('injects and clicks Send across ChatGPT, Claude, and Gemini selectors', async () => {
+    const cases = [
+      {
+        client: 'chatgpt',
+        composerSelector: '#prompt-textarea',
+        sendSelector: 'button[data-testid="send-button"]',
+      },
+      {
+        client: 'claude',
+        composerSelector: 'div.ProseMirror[contenteditable="true"]',
+        sendSelector: 'button[aria-label="Send Message"]',
+      },
+      {
+        client: 'gemini',
+        composerSelector: 'rich-textarea .ql-editor[contenteditable="true"]',
+        sendSelector: 'button.send-button',
+      },
+    ];
+
+    for (const tc of cases) {
+      const click = vi.fn();
+      const composer = {
+        tagName: tc.client === 'chatgpt' ? 'TEXTAREA' : 'DIV',
+        value: '',
+        innerHTML: '',
+        focus: vi.fn(),
+        dispatchEvent: vi.fn(),
+        appendChild: vi.fn(),
+      };
+      const sendBtn = { tagName: 'BUTTON', disabled: false, click };
+      const doc = createMockDoc({
+        [tc.composerSelector]: composer,
+        [tc.sendSelector]: sendBtn,
+      });
+
+      const res = await submitComposerPrompt(tc.client, 'Hard stop message', doc, {
+        submitDelayMs: 0,
+      });
+      expect(res.sent).toBe(true);
+      expect(res.inserted).toBe(true);
+      expect(click).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('waits briefly for Send button to enable after input event', async () => {
+    const click = vi.fn();
+    const sendBtn = { tagName: 'BUTTON', disabled: true, click };
+    const composer = {
+      tagName: 'TEXTAREA',
+      value: '',
+      focus: vi.fn(),
+      dispatchEvent: vi.fn(),
+    };
+    const doc = createMockDoc({
+      '#prompt-textarea': composer,
+      'button[data-testid="send-button"]': sendBtn,
+    });
+
+    const wait = vi.fn(async () => {
+      sendBtn.disabled = false;
+    });
+
+    const res = await submitComposerPrompt('chatgpt', 'Hard stop message', doc, {
+      submitDelayMs: 50,
+      wait,
+    });
+    expect(wait).toHaveBeenCalledWith(50);
+    expect(res).toEqual({ sent: true, inserted: true, method: 'textarea' });
+    expect(click).toHaveBeenCalledTimes(1);
+  });
+
+  it('detects active AI streaming and does not touch composer or send', async () => {
+    const focus = vi.fn();
+    const click = vi.fn();
+    const composer = { tagName: 'TEXTAREA', value: 'draft', focus, dispatchEvent: vi.fn() };
+    const stopBtn = { tagName: 'BUTTON', disabled: false, hidden: false };
+    const sendBtn = { tagName: 'BUTTON', disabled: false, click };
+    const doc = createMockDoc({
+      '#prompt-textarea': composer,
+      'button[data-testid="stop-button"]': stopBtn,
+      'button[data-testid="send-button"]': sendBtn,
+    });
+
+    expect(isAiStreaming('chatgpt', doc)).toBe(true);
+    const res = await submitComposerPrompt('chatgpt', 'Hard stop message', doc, {
+      submitDelayMs: 0,
+    });
+    expect(res).toEqual({ sent: false, inserted: false, reason: 'ai_streaming' });
+    expect(composer.value).toBe('draft');
+    expect(focus).not.toHaveBeenCalled();
+    expect(click).not.toHaveBeenCalled();
+  });
+
+  it('gracefully falls back when send button is missing or disabled', async () => {
+    const composer = {
+      tagName: 'TEXTAREA',
+      value: '',
+      focus: vi.fn(),
+      dispatchEvent: vi.fn(),
+    };
+    const disabledSend = { tagName: 'BUTTON', disabled: true, click: vi.fn() };
+    const doc = createMockDoc({
+      '#prompt-textarea': composer,
+      'button[data-testid="send-button"]': disabledSend,
+    });
+
+    expect(findSendButton('chatgpt', doc)).toBeNull();
+    const res = await submitComposerPrompt('chatgpt', 'Hard stop message', doc, {
+      submitDelayMs: 0,
+    });
+    expect(res).toEqual({
+      sent: false,
+      inserted: true,
+      method: 'textarea',
+      reason: 'send_button_unavailable',
+    });
+    expect(composer.value).toBe('Hard stop message');
+    expect(disabledSend.click).not.toHaveBeenCalled();
+  });
+
+  it('gracefully handles send button click errors without throwing', async () => {
+    const composer = {
+      tagName: 'TEXTAREA',
+      value: '',
+      focus: vi.fn(),
+      dispatchEvent: vi.fn(),
+    };
+    const throwingSend = {
+      tagName: 'BUTTON',
+      disabled: false,
+      click() {
+        throw new Error('click blocked');
+      },
+    };
+    const doc = createMockDoc({
+      '#prompt-textarea': composer,
+      'button[data-testid="send-button"]': throwingSend,
+    });
+
+    const res = await submitComposerPrompt('chatgpt', 'Hard stop message', doc, {
+      submitDelayMs: 0,
+    });
+    expect(res).toEqual({
+      sent: false,
+      inserted: true,
+      method: 'textarea',
+      reason: 'click blocked',
+    });
   });
 });

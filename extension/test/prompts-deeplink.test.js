@@ -5,7 +5,11 @@ import {
   getClientDisplayName,
   normalizeClient,
 } from '../src/core/deeplink.js';
-import { buildCheckinPrompt, buildWrapUpPrompt } from '../src/core/prompts.js';
+import {
+  buildAutoSendHardStopPrompt,
+  buildCheckinPrompt,
+  buildWrapUpPrompt,
+} from '../src/core/prompts.js';
 
 describe('deeplink & client detection', () => {
   it('detects ChatGPT, Claude, and Gemini URLs', () => {
@@ -62,6 +66,22 @@ describe('prompt builders', () => {
       remainingMinutes: 6,
     });
     expect(prompt).toContain('[Timebox: 6m left — Early Wrap-Up]');
+  });
+
+  it('builds the 100% Hard Stop auto-send prompt with consistent clock prefix', () => {
+    const prompt25 = buildAutoSendHardStopPrompt({
+      durationMinutes: 25,
+      elapsedMs: 25 * 60 * 1000 + 4000,
+      totalMs: 25 * 60 * 1000,
+    });
+    expect(prompt25).toBe(
+      '[Clock: 25:00/25:00 | 100% — HARD STOP] Time is up! Please stop immediately, give the 3-bullet Done / Open / Next recap, and provide the Continue in New Chat prompt.',
+    );
+
+    const prompt60 = buildAutoSendHardStopPrompt({ durationMinutes: 60 });
+    expect(prompt60).toBe(
+      '[Clock: 1:00:00/1:00:00 | 100% — HARD STOP] Time is up! Please stop immediately, give the 3-bullet Done / Open / Next recap, and provide the Continue in New Chat prompt.',
+    );
   });
 
   it('builds check-in prompts with custom override or topic context', () => {
