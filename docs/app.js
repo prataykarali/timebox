@@ -132,30 +132,30 @@
   const PHASE_META = {
     roadmap: {
       label: 'Roadmap',
-      band: '0–25%',
+      band: '0–15%',
       color: '#38bdf8',
     },
     focus: {
       label: 'Focus',
-      band: '25–75%',
+      band: '15–70%',
       color: '#818cf8',
     },
     wrapup: {
       label: 'Wrap-Up',
-      band: '75–95%',
+      band: '70–90%',
       color: '#f59e0b',
     },
     hard_stop: {
-      label: 'Hard Stop',
-      band: '100%',
+      label: 'Finalization & Hard Stop',
+      band: '90–100%',
       color: '#f43f5e',
     },
   };
 
   function getPhase(percent) {
-    if (percent >= 95) return 'hard_stop';
-    if (percent >= 75) return 'wrapup';
-    if (percent >= 25) return 'focus';
+    if (percent >= 90) return 'hard_stop';
+    if (percent >= 70) return 'wrapup';
+    if (percent >= 15) return 'focus';
     return 'roadmap';
   }
 
@@ -566,10 +566,10 @@
       : `Start a ${mins}-minute Timebox sprint with me. First ask me for my single goal, then follow this strict 4-phase protocol and prefix every reply with [Timebox: Xm left | Y% — Phase]:`;
     return [
       intro,
-      `1. 0–25% Roadmap: Lock scope and 2–3 concrete deliverables for this ${mins}-minute sprint, then jump straight into Step 1.`,
-      '2. 25–75% Focus: Deep execution in concise, scannable turns with brief progress check-ins and zero scope creep (park tangents).',
-      '3. 75–95% Wrap-Up: Flag remaining time, finalize deliverables, polish outputs, and cut low-priority items.',
-      '4. 100% Hard Stop: Stop immediately. Deliver a concise Sprint Recap (Done / Deferred / Next Steps) and output a copy-paste "New Chat Handoff" prompt for the next sprint.',
+      `1. 0–15% Roadmap: Lock one concrete goal and 2–3 deliverables for this ${mins}-minute sprint, then jump straight into Step 1.`,
+      '2. 15–70% Focus: Deep execution in concise, scannable turns (<30s read) with brief progress check-ins and zero scope creep (park tangents).',
+      '3. 70–90% Wrap-Up: Flag remaining time explicitly, stop opening new threads, finalize deliverables, and cut low-priority items.',
+      '4. 90–100% Finalization & Hard Stop: At 00:00 prefix with [Timebox: EXPIRED] and stop immediately. Deliver a 3-bullet Sprint Recap (Done / Open / Next) and a copy-paste "Continue in New Chat" handoff prompt.',
     ].join('\n');
   }
 

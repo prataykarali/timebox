@@ -20,14 +20,16 @@
     <meta name="twitter:title" content="Free Open-Source Dot Alternative — Timebox" />
     <meta name="twitter:description" content="Proactive AI accountability check-ins with Cross-Chat Resume Tokens on Cloudflare's free tier." />
     <meta name="twitter:image" content="https://prataykarali.github.io/timebox/og-image.png" />
+    <meta name="twitter:image:alt" content="Timebox 2.0 Free Open-Source Dot Alternative with Cloudflare Durable Objects Alarms" />
     <link rel="stylesheet" href="./styles.css" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "Timebox — Free Open-Source Proactive AI Check-Ins",
+        "softwareVersion": "2.2.0",
         "applicationCategory": "ProductivityApplication",
-        "operatingSystem": "Cloudflare Workers, Web, iOS, Android, Telegram, Discord, ntfy",
+        "operatingSystem": "Cloudflare Workers, Cloudflare Durable Objects, Web, iOS, Android, Telegram, Discord, ntfy",
         "url": "https://prataykarali.github.io/timebox/free-dot-alternative.html",
         "license": "https://opensource.org/licenses/MIT",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -47,10 +49,11 @@
           <div class="eyebrow">MIT Open Source · Cloudflare Workers Free Tier</div>
           <h1>Free Open-Source <span class="gradient-text">Dot Alternative</span></h1>
           <p class="hero-sub">
-            Skip $12–$30/month proprietary AI companions. Timebox's V2.1 Cloudflare Worker runs on
-            the free tier (KV + 1-minute Cron Triggers) to send deduplicated proactive check-ins via
-            Telegram, Discord, ntfy, or webhooks — each with a 1-tap deep link back into ChatGPT,
-            Claude, or Gemini and full Cross-Chat Resume support.
+            Skip $12–$30/month proprietary AI companions. Timebox v2.2.0&rsquo;s Cloudflare Worker +
+            Durable Objects (<code>TimeboxAlarmDO</code>) Relay runs on the free tier to fire
+            real-time proactive alarms via Telegram, Discord, ntfy, or webhooks — each with a 1-tap
+            <code>resume_link</code> back into ChatGPT, Claude, or Gemini and full Cross-Chat Resume
+            support.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="./#quick-launch">Try Timebox in 1 Click</a>

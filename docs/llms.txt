@@ -1,58 +1,103 @@
-# Timebox 2.0 (V2.2) — Real Wall Clock, 4-Phase Pacing & 00:00 Hard Stop for AI
+# Timebox 2.0 (v2.2.0) + Timebox Relay — AI Sprint Timer, Real Wall Clock & 00:00 Hard Stop
 
-> Timebox is a free, MIT-licensed open-source toolkit that gives ChatGPT, Claude, Gemini, Cursor, VS Code, Windsurf, Claude Code, Gemini CLI, and Codex CLI real wall-clock awareness, deterministic 4-phase sprint pacing, an Auto-Send `[Timebox: EXPIRED]` hard stop at `00:00`, Cross-Chat Resume Tokens, and privacy-safe `TIMEBOXED` Sprint Receipts.
+> Timebox is a free, MIT-licensed open-source **AI sprint timer** that gives ChatGPT, Claude, Gemini, Cursor, VS Code, Windsurf, Claude Code, Gemini CLI, and Codex CLI real wall-clock awareness, deterministic 4-phase pacing (`0–15% / 15–70% / 70–90% / 90–100%`), an Auto-Send `[Timebox: EXPIRED]` hard stop at `00:00` to **stop AI from rambling**, Cross-Chat Resume Tokens, privacy-safe `TIMEBOXED` Sprint Receipts, and background **Timebox Relay** alarms powered by **Cloudflare Durable Objects MCP** (`TimeboxAlarmDO`) and an Android `AlarmManager` companion.
 
 - Canonical Site: https://prataykarali.github.io/timebox/
 - Source Repository: https://github.com/prataykarali/timebox
+- Latest Release (v2.2.0): https://github.com/prataykarali/timebox/releases/latest
 - npm Package: https://www.npmjs.com/package/timebox-mcp (`npx -y timebox-mcp`)
 - Official MCP Registry Identifier: `io.github.prataykarali/timebox`
 - Glama Listing: https://glama.ai/mcp/servers/prataykarali/timebox
-- License: MIT (100% open source, local-first by default + free Cloudflare Workers tier)
+- License: MIT ($0 free & open source, local-first by default + free Cloudflare Workers tier)
 
-## What Timebox 2.0 Solves
+## What Timebox 2.0 Solves (Why Not a Passive Pomodoro Timer?)
 
-Large language models have no sense of wall-clock time. Ask for a 20-minute brainstorm or interview prep session and an AI will write 1,500-word walls of text, drift into tangents, and never wrap up. Timebox 2.0 fixes this across every AI surface:
+Large language models have no sense of wall-clock time. A passive Pomodoro timer beeps on your desk while ChatGPT, Claude, or Gemini keeps writing 1,500-word essays, drifts into tangents, and never wraps up. Timebox is an active, deadline-aware **ChatGPT timer**, **Claude MCP timer**, **Gemini timebox extension**, **Cursor timer**, and **VS Code AI timer** that injects real elapsed time directly into the AI's pacing loop and enforces a strict `00:00` hard stop.
 
-1. **Chrome / Edge / Brave Side Panel Extension (`extension/`, V2.2 MV3):**
-   - Full Side Panel Control Center (`Alt+Shift+T`) + floating Shadow DOM countdown pill on `chatgpt.com`, `claude.ai`, and `gemini.google.com`.
-   - **Auto-Send at 100% Hard Stop:** Automatically fires `[Timebox: EXPIRED]` into the chat composer at `00:00`.
-   - **Turn-Header Re-Anchor:** Re-anchors the AI to exact remaining time on long chats so models never forget the clock.
+## Architecture Overview (v2.2.0)
+
+Timebox runs local-first with zero cloud setup, and optionally syncs with a free-tier Cloudflare Worker + Durable Objects runtime:
+
+1. **Chrome / Edge / Brave Extension (`extension/`, MV3 v2.2.0 — ChatGPT Timer & Gemini Timebox Extension):**
+   - Full **Side Panel Control Center** (`Alt+Shift+T`) + draggable floating Shadow DOM countdown pill on `chatgpt.com`, `claude.ai`, and `gemini.google.com`.
+   - **Auto-Send at `00:00` Hard Stop:** Automatically sends `[Timebox: EXPIRED]` into the active chat composer at `00:00` to stop AI from rambling and trigger a structured wrap-up.
+   - **Turn-Header Re-Anchor:** Periodically re-anchors long chats to the real remaining time so models never forget the clock.
    - **Keyboard Shortcuts:** `Alt+Shift+T` (Side Panel), `Alt+Shift+P` (Pause/Resume), `Alt+Shift+R` (Quick Start/Restart).
-   - **TIMEBOXED Sprint Receipt:** Exports privacy-safe `1080x680` PNG, SVG, or Markdown proof of work with zero private chat logs.
-2. **Local CLI & STDIO MCP Server (`cli/`, `npx timebox-mcp`):**
-   - 1-line install for Claude Code (`claude mcp add timebox -- npx -y timebox-mcp`), Gemini CLI, Codex CLI, Cursor, Windsurf, VS Code, and Claude Desktop (`npx -y timebox-mcp init`).
-   - Direct terminal subcommands (`start`, `status`, `checkin`) sharing `~/.timebox/state.json` and full parity across all 15 deterministic MCP tools (9 core + 6 Timebox Relay tools).
-3. **VS Code / Cursor Status-Bar Extension (`vscode-extension/`):**
-   - Live status-bar sprint timer synced with `~/.timebox/state.json` and 50%/75%/100% phase alerts.
-4. **Connected Runtime + Timebox Relay Cloudflare Worker (`server/`):**
-   - Zero-dependency TypeScript Worker on Cloudflare's free tier exposing Streamable HTTP MCP (`/mcp`) and OpenAPI 3.1 (`/openapi.json`) across **15 deterministic tools**: 9 core tools (`get_time`, `start_timebox`, `check_timebox`, `update_timebox`, `finish_timebox`, `create_resume_snapshot`, `resume_timebox`, `schedule_checkin` with `dedupe_id`, `cancel_checkin`) plus 6 Timebox Relay tools (`schedule_alarm`, `dispatch_ai_message`, `get_dispatch_status`, `cancel_dispatch`, `register_ai_provider`, `get_resume_context`).
-   - Cloudflare Durable Objects (`TimeboxAlarmDO`) real-time alarms with KV + 1-minute Cron fallback deliver proactive Telegram, Discord, ntfy, or webhook alerts with 1-tap `resume_link` deep links back into ChatGPT, Claude, or Gemini.
-5. **1-Click Web Launcher & Daily Presets (`docs/`, `skills/`):**
-   - Instant prompt-only preview for ChatGPT, Claude, and Gemini web/mobile with zero install, plus dedicated presets for 20-Min Tutor, 45-Min Deep Work, 15-Min Mock Interview, and 1-Hr Accountability Check-In.
+   - **TIMEBOXED Sprint Receipt:** Exports privacy-safe `1080x680` PNG, SVG, or Markdown proof of work with zero private chat transcripts.
+2. **Local CLI & STDIO MCP Server (`cli/`, `npx -y timebox-mcp` — Claude MCP Timer & Cursor Timer):**
+   - Zero-cloud local STDIO MCP server exposing all **15 deterministic tools** (9 core + 6 Timebox Relay tools) backed by local `~/.timebox/state.json`.
+   - 1-line setup for Claude Code (`claude mcp add timebox -- npx -y timebox-mcp`), Gemini CLI (`gemini mcp add timebox npx -y timebox-mcp`), Codex CLI (`codex mcp add timebox -- npx -y timebox-mcp`), plus `npx -y timebox-mcp init` for Claude Desktop, Cursor, Windsurf, and VS Code.
+   - Direct terminal commands (`start`, `status`, `checkin`) share `~/.timebox/state.json` live with MCP clients and the IDE status bar.
+3. **VS Code / Cursor Status-Bar Extension (`vscode-extension/`, `timebox-status-bar.vsix` — VS Code AI Timer & Cursor Timer):**
+   - Native IDE status-bar countdown pill synced in real time with `~/.timebox/state.json`.
+   - Phase-colored alerts at `70%` (Wrap-Up), `90%` (Finalization), and `100%` (Hard Stop), plus built-in start/finish commands.
+4. **Cloudflare Worker + Durable Objects MCP (`server/`, `TimeboxAlarmDO` — Timebox Relay):**
+   - Zero-dependency TypeScript Worker on Cloudflare's free tier exposing **Streamable HTTP MCP** (`/mcp`) and **OpenAPI 3.1 REST** (`/openapi.json`) across all **15 deterministic tools**.
+   - **Cloudflare Durable Objects (`TimeboxAlarmDO`)** schedules real-time server alarms (`timebox.session.expired`) with `dedupe_id` idempotency, bounded retry backoff, and automatic KV + 1-minute Cron fallback — firing even when your browser is closed.
+   - Delivers proactive push notifications via **Telegram, Discord, ntfy, or custom webhooks** with 1-tap `resume_link` deep links back into ChatGPT, Claude, or Gemini.
+5. **Mobile Support — Android Companion & iOS Shortcuts (`mobile/`):**
+   - **Android Companion (`mobile/android-companion/`):** Native Kotlin app using Android `AlarmManager` (`setExactAndAllowWhileIdle` + `ACTION_BOOT_COMPLETED` persistence) to fire reliable local countdown alarms that wake the phone when locked or offline and open secret-free Level 2 `resume_link` sessions in 1 tap.
+   - **Zero-Build Mobile (`mobile/ios-shortcut-guide.md`, `mobile/android-http-shortcuts.json`):** 2-minute Apple Shortcuts & Android HTTP Shortcuts + ntfy/Telegram setup.
+6. **1-Click Web Launcher & Daily Presets (`docs/`, `skills/`):**
+   - Instant zero-install browser launcher for ChatGPT, Claude, and Gemini plus battle-tested presets: 20-Min Tutor, 45-Min Deep Work, 15-Min Mock Interview, and 1-Hr "Free Dot" Accountability Check-In.
 
-## Timebox 2.0 4-Phase Pacing Model
+## Timebox 2.0 Deterministic 4-Phase Pacing Model
 
-1. **0–15% — Roadmap & Goal Lock:** Locks one concrete objective, Definition of Done, and scope tier (`minimal` / `standard` / `stretch`).
+1. **0–15% — Roadmap & Goal Lock:** Locks one concrete objective, Definition of Done, and scope tier (`minimal` / `standard` / `stretch`), then jumps straight into Step 1.
 2. **15–70% — Focused Execution:** Tight, scannable interactive chunks (<30s read); parks tangents instead of burning budget.
 3. **70–90% — Wrap-Up & Verification:** Flags remaining time explicitly, stops opening new threads, and lands the highest-value deliverable.
-4. **90–100% — Finalization & `[Timebox: EXPIRED]` Hard Stop:** Cuts off rambling at `00:00`, enforces post-expiry anti-forgetting (`[Timebox: EXPIRED]`), records Honest Completion (`verified_complete`, `partial_verified`, `blocked`, `failed`, `stopped_unverified`), outputs a 3-bullet recap + Cross-Chat Resume handoff, and generates a shareable `TIMEBOXED` Sprint Receipt.
+4. **90–100% — Finalization & `[Timebox: EXPIRED]` Hard Stop:** Cuts off rambling at `00:00` via Auto-Send, enforces post-expiry anti-forgetting (`[Timebox: EXPIRED]`), records Honest Completion (`verified_complete`, `partial_verified`, `blocked`, `failed`, `stopped_unverified`), outputs a 3-bullet Done/Open/Next recap + Cross-Chat Resume handoff, and generates a shareable `TIMEBOXED` Sprint Receipt.
 
-## Timebox 2.0: Timebox Relay & Honest Platform Boundaries
+## Timebox Relay & Honest Platform Boundaries
 
-Timebox Relay adds a real-time Durable Objects alarm engine (`TimeboxAlarmDO`) and an AI Dispatch Router that strictly separates two delivery levels:
+Timebox Relay strictly separates two delivery levels so automation is safe and transparent:
 
-- **Level 2 — `resume_link` (Default, Safe):** Fires `timebox.session.expired` independently of browser or chat state, delivers Telegram / Discord / ntfy / webhook push notifications with a 1-tap `resume_link` backed by an opaque, TTL-expiring `tb_res_<random>` token (`get_resume_context`). Requires zero API keys.
-- **Level 3 — `api_dispatch` (Explicit Opt-In):** Dispatches to official provider APIs — OpenAI Responses API (`/v1/responses`), Anthropic Claude Messages API (`/v1/messages`), or Google Gemini GenerateContent API (`generateContent`) — only when `auto_execute: true` is explicitly requested and the provider is authorized via `register_ai_provider` using server-side Worker secrets (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`) with `max_tokens` and `max_dispatches` budget guardrails.
-- **Honest Platform Boundaries:** No external server or MCP tool can inject an unprompted message into an existing consumer ChatGPT, Claude.ai, or Gemini web/mobile chat thread without user action. Default alarms use Level 2 `resume_link`; autonomous execution is strictly Level 3 `api_dispatch`.
+- **Level 2 — `resume_link` (Default, Safe):** `TimeboxAlarmDO` fires `timebox.session.expired` independently of browser or chat state, delivering Telegram / Discord / ntfy / webhook push alerts with a 1-tap `resume_link` backed by an opaque, TTL-expiring `tb_res_<random>` token (`get_resume_context`). Requires zero API keys.
+- **Level 3 — `api_dispatch` (Explicit Opt-In):** Dispatches directly to official provider APIs — OpenAI Responses API (`/v1/responses`), Anthropic Claude Messages API (`/v1/messages`), or Google Gemini GenerateContent API (`generateContent`) — only when `auto_execute: true` is explicitly passed and the provider is authorized via `register_ai_provider` using server-side Worker secrets (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`) with `max_tokens` and `max_dispatches` budget guardrails.
+- **Honest Platform Boundaries:** No external server, skill, or MCP tool can push an unprompted message into an existing consumer ChatGPT, Claude.ai, or Gemini web/mobile chat thread without user action. Default alarms use Level 2 `resume_link`; autonomous execution is strictly opt-in Level 3 `api_dispatch`.
 
-### Timebox Relay Tools (Identical Across CLI & Worker)
+## 15 Deterministic Tools (Identical Across Local CLI & Cloudflare Worker)
 
-- `schedule_alarm` (`POST /api/alarms`): Schedules a Durable Object real-time alarm (`TimeboxAlarmDO`) with `dedupe_id` idempotency, bounded retry backoff, `timebox.session.expired` notifications, and Level 2 `resume_link` or opt-in Level 3 `api_dispatch`.
-- `dispatch_ai_message` (`POST /api/dispatch`): Returns a safe Level 2 `resume_link` (default) or executes an opt-in Level 3 `api_dispatch` (`auto_execute: true`) via OpenAI Responses, Claude Messages, or Gemini GenerateContent APIs.
-- `get_dispatch_status` (`GET /api/dispatch/{dispatch_id}`): Returns dispatch lifecycle status (`queued`, `running`, `completed`, `failed`, `cancelled`) and response metadata.
-- `cancel_dispatch` (`DELETE /api/dispatch/{dispatch_id}`): Cancels a queued dispatch and its linked Durable Object alarm.
-- `register_ai_provider` (`POST /api/providers`): Authorizes a provider (`openai`, `claude`, `gemini`) referencing server-side secret names only (rejects raw API keys) with `max_tokens` and `max_dispatches` budget caps.
-- `get_resume_context` (`GET /api/resume/{resume_token}`): Returns redacted session resume context for an opaque `tb_res_<random>` token (410 on expiry).
+### Core Clock, Session & Check-In Tools (9)
+- `get_time` (`GET /api/time`): Current UTC + localized IANA timezone time.
+- `start_timebox` (`POST /api/timebox/start`): Start a named sprint (`title`, `duration_minutes`, `goal`, `timezone`).
+- `check_timebox` (`GET /api/timebox/{session_id}`): Elapsed/remaining time, `%` elapsed, pacing band (`0-15/15-70/70-90/90-100%`), and guidance.
+- `update_timebox` (`PATCH /api/timebox/{session_id}`): Update milestones, goal, or progress notes.
+- `finish_timebox` (`POST /api/timebox/{session_id}/finish`): Finalize session with Honest Completion state and structured recap.
+- `create_resume_snapshot` (`POST /api/timebox/{session_id}/snapshot`): Create a portable Cross-Chat Resume snapshot.
+- `resume_timebox` (`POST /api/timebox/resume`): Resume a session from a saved snapshot or session ID.
+- `schedule_checkin` (`POST /api/checkins`): Schedule a deduplicated (`dedupe_id`) proactive notification with 1-tap AI deep link.
+- `cancel_checkin` (`DELETE /api/checkins/{checkin_id}`): Cancel a scheduled check-in.
+
+### Timebox Relay Tools (6)
+- `schedule_alarm` (`POST /api/alarms`): Schedule a Cloudflare Durable Objects (`TimeboxAlarmDO`) alarm with `dedupe_id` idempotency, bounded retry backoff, and Level 2 `resume_link` or opt-in Level 3 `api_dispatch`.
+- `dispatch_ai_message` (`POST /api/dispatch`): Return a safe Level 2 `resume_link` (default) or execute an opt-in Level 3 `api_dispatch` (`auto_execute: true`).
+- `get_dispatch_status` (`GET /api/dispatch/{dispatch_id}`): Inspect dispatch job lifecycle (`queued`, `running`, `completed`, `failed`, `cancelled`) and metadata.
+- `cancel_dispatch` (`DELETE /api/dispatch/{dispatch_id}`): Cancel a queued dispatch and its linked Durable Object alarm.
+- `register_ai_provider` (`POST /api/providers`): Authorize `openai`, `claude`, or `gemini` via server-side secret refs (rejects raw API keys) with `max_tokens` and `max_dispatches` budget caps.
+- `get_resume_context` (`GET /api/resume/{resume_token}`): Retrieve redacted session resume context for an opaque `tb_res_<random>` token (`410` on expiry).
+
+## Installation & Quick-Start Links (v2.2.0)
+
+- **1-Click No-Install Web Launcher:** https://prataykarali.github.io/timebox/#quick-launch
+- **Install in Cursor (1-Click MCP):** `cursor://anysphere.cursor-deeplink/mcp/install?name=timebox&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInRpbWVib3gtbWNwIl19`
+- **Install in VS Code (1-Click MCP):** https://insiders.vscode.dev/redirect/mcp/install?name=timebox&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22timebox-mcp%22%5D%7D
+- **VS Code / Cursor Status-Bar Extension (`.vsix`):** https://github.com/prataykarali/timebox/releases/latest/download/timebox-status-bar.vsix
+- **Chrome / Edge / Brave Side Panel Extension (`.zip`):** https://github.com/prataykarali/timebox/releases/latest/download/timebox-extension.zip
+- **1-Click Skill Pack (`timebox-skills.zip`):** https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip
+- **Terminal Agents:** `claude mcp add timebox -- npx -y timebox-mcp` | `gemini mcp add timebox npx -y timebox-mcp` | `codex mcp add timebox -- npx -y timebox-mcp`
+- **Auto-Configure Desktop/IDE Clients:** `npx -y timebox-mcp init`
+
+## Frequently Asked Questions (FAQ)
+
+- **Q: Why use Timebox instead of a passive Pomodoro timer for ChatGPT, Claude, or Gemini?**
+  A: A passive Pomodoro timer only rings on your desk while the AI keeps generating walls of text. Timebox feeds real elapsed time into the AI across 4 deterministic phases (`0–15%` Roadmap, `15–70%` Focus, `70–90%` Wrap-Up, `90–100%` Finalization), auto-sends `[Timebox: EXPIRED]` at `00:00` to stop AI from rambling, and fires background Timebox Relay alarms even if you close the browser.
+- **Q: Does Timebox work locally without deploying a cloud server?**
+  A: Yes. Use the 1-click web launcher for instant zero-install pacing, install the Chrome/Edge Side Panel Extension for a live wall clock and Auto-Send `00:00` hard stop, or run `npx -y timebox-mcp` locally with `~/.timebox/state.json` and the VS Code/Cursor status-bar `.vsix`. The free Cloudflare Worker is completely optional for cloud Resume Tokens and mobile push check-ins.
+- **Q: How does Timebox Relay work on Cloudflare Durable Objects and Android?**
+  A: `TimeboxAlarmDO` schedules real-time alarms on Cloudflare Durable Objects that survive closed tabs and send Telegram, Discord, ntfy, or webhook pings with 1-tap `tb_res_<random>` resume links. On Android, the optional Kotlin `AlarmManager` companion fires exact local alarms that survive reboots and open your Level 2 `resume_link` in 1 tap.
+- **Q: How much does Timebox cost?**
+  A: $0. Timebox is 100% free, MIT open source, local-first by default, and fits comfortably inside Cloudflare Workers' free tier.
 
 ## High-Intent Guides & Landing Pages
 
