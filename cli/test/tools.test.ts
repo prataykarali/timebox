@@ -30,13 +30,17 @@ afterEach(() => {
 });
 
 describe('Timebox CLI tools', () => {
-  it('exposes the 5 core Timebox tool definitions', () => {
+  it('exposes the 9 Timebox V2.1 tool definitions (preserving all 5 core tools)', () => {
     expect(TOOL_DEFINITIONS.map((t) => t.name)).toEqual([
       'get_time',
       'start_timebox',
       'check_timebox',
       'schedule_checkin',
       'cancel_checkin',
+      'update_timebox',
+      'finish_timebox',
+      'create_resume_snapshot',
+      'resume_timebox',
     ]);
   });
 

@@ -134,6 +134,12 @@ export function handleJsonRpcRequest(
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         const code = err instanceof TimeboxError ? err.code : 'TOOL_ERROR';
+        const runtimeState = err instanceof TimeboxError ? err.runtimeState : undefined;
+        const errorPayload = {
+          error: message,
+          code,
+          ...(runtimeState ? { runtime_state: runtimeState, connection_state: runtimeState } : {}),
+        };
         return {
           jsonrpc: '2.0',
           id,
@@ -141,7 +147,7 @@ export function handleJsonRpcRequest(
             content: [
               {
                 type: 'text',
-                text: JSON.stringify({ error: message, code }, null, 2),
+                text: JSON.stringify(errorPayload, null, 2),
               },
             ],
             isError: true,

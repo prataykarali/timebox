@@ -189,6 +189,10 @@ describe('MCP Streamable HTTP endpoint (/mcp)', () => {
       'check_timebox',
       'schedule_checkin',
       'cancel_checkin',
+      'update_timebox',
+      'finish_timebox',
+      'create_resume_snapshot',
+      'resume_timebox',
     ]);
 
     // tools/call -> get_time
