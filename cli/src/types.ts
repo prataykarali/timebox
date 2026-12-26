@@ -1,6 +1,48 @@
-export type PacingPhase = 'roadmap' | 'focus' | 'wrapup' | 'hard_stop';
+import type { PacingBand, PacingInfo, PacingPhase } from './protocol.js';
 
-export type PacingBand = '0-25%' | '25-75%' | '75-95%' | '100%';
+export type {
+  CanonicalPacingPhase,
+  HonestCompletionDefinition,
+  HonestCompletionState,
+  InterruptionAction,
+  PacingBand,
+  PacingInfo,
+  PacingPhase,
+  ScopeLadderDefinition,
+  ScopeLadderTier,
+  TangentBucket,
+  TaskProfile,
+  TaskProfileDefinition,
+} from './protocol.js';
+
+export {
+  CANONICAL_TO_PHASE,
+  CANONICAL_V2_PHASES,
+  HONEST_COMPLETION_DEFINITIONS,
+  HONEST_COMPLETION_STATES,
+  INTERRUPTION_ACTIONS,
+  PACING_BANDS,
+  PACING_PHASES,
+  PHASE_THRESHOLDS,
+  PHASE_TO_CANONICAL,
+  SCOPE_LADDER_DEFINITIONS,
+  SCOPE_LADDER_TIERS,
+  TANGENT_BUCKETS,
+  TASK_PROFILE_DEFINITIONS,
+  TASK_PROFILES,
+  TIMEBOX_PROTOCOL_VERSION,
+  fromCanonicalPhase,
+  isHonestCompletionState,
+  isInterruptionAction,
+  isPacingPhase,
+  isScopeLadderTier,
+  isTangentBucket,
+  isTaskProfile,
+  normalizeHonestCompletionState,
+  normalizeScopeLadderTier,
+  normalizeTaskProfile,
+  toCanonicalPhase,
+} from './protocol.js';
 
 export type AIClient = 'chatgpt' | 'claude' | 'gemini';
 
@@ -14,16 +56,6 @@ export interface TimeResult {
   local_date: string;
   local_datetime: string;
   utc_offset: string;
-}
-
-export interface PacingInfo {
-  phase: PacingPhase;
-  phase_band: PacingBand;
-  phase_label: string;
-  percent_elapsed: number;
-  is_overtime: boolean;
-  guidance: string;
-  next_action: string;
 }
 
 export interface TimeboxSession {

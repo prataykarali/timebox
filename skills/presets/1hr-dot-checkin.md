@@ -1,5 +1,6 @@
 # 1-Hour "Free Dot" Check-In — Proactive Reminder & Follow-Up Prompt
 
+> **Profile:** `general_sprint` ([`core/profiles/general-sprint.md`](../../core/profiles/general-sprint.md)) | **Protocol:** [`core/PROTOCOL.md`](../../core/PROTOCOL.md)
 > **Best for:** Turning ChatGPT, Claude, or Gemini into a proactive personal companion (like Dot) that pings you in 1 hour — on Telegram, Discord, ntfy, desktop notifications, or webhook — with a 1-tap deep link pre-loaded with your exact context.
 > **Works in:** ChatGPT, Claude, and Gemini (proactive delivery via Timebox MCP CLI or Cloudflare Worker; copyable reminder fallback in standalone mode).
 

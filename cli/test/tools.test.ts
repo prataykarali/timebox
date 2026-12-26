@@ -67,7 +67,7 @@ describe('Timebox CLI tools', () => {
 
     expect(started.session_id).toMatch(/^tb_/);
     expect(started.phase).toBe('roadmap');
-    expect(started.phase_band).toBe('0-25%');
+    expect(started.phase_band).toBe('0-15%');
     expect(started.remaining_seconds).toBe(1200);
 
     // 10 min elapsed -> 50% (Focus)
@@ -77,7 +77,7 @@ describe('Timebox CLI tools', () => {
       new Date(t0.getTime() + 10 * 60 * 1000),
     );
     expect(mid.phase).toBe('focus');
-    expect(mid.phase_band).toBe('25-75%');
+    expect(mid.phase_band).toBe('15-70%');
     expect(mid.percent_elapsed).toBe(50);
 
     // 16 min elapsed -> 80% (Wrap-Up)
@@ -87,7 +87,17 @@ describe('Timebox CLI tools', () => {
       new Date(t0.getTime() + 16 * 60 * 1000),
     );
     expect(wrap.phase).toBe('wrapup');
-    expect(wrap.phase_band).toBe('75-95%');
+    expect(wrap.phase_band).toBe('70-90%');
+
+    // 19 min elapsed -> 95% (Finalization)
+    const finalization = handleCheckTimebox(
+      store,
+      { session_id: started.session_id },
+      new Date(t0.getTime() + 19 * 60 * 1000),
+    );
+    expect(finalization.phase).toBe('finalization');
+    expect(finalization.phase_band).toBe('90-100%');
+    expect(finalization.is_overtime).toBe(false);
 
     // 22 min elapsed -> 100% (Hard Stop + 120s overtime)
     const hardStop = handleCheckTimebox(

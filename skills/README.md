@@ -1,6 +1,9 @@
-# Timebox Skill Pack (ChatGPT, Claude & Gemini Web / App)
+# Timebox 2.0 Skill Pack (ChatGPT, Claude & Gemini Web / App)
 
-Copy-paste instructions that give **ChatGPT**, **Claude**, and **Gemini** (web or mobile app) structured 4-phase pacing and a strict hard stop so AI stops rambling when your time is up — **zero coding or server setup required**.
+> **Deadline-Aware AI Collaboration System — Your AI. Your time. Your deadline.**
+> **Authoritative Protocol:** [`../core/PROTOCOL.md`](../core/PROTOCOL.md)
+
+Copy-paste instructions that give **ChatGPT**, **Claude**, and **Gemini** (web or mobile app) Timebox 2.0 deadline-aware pacing, The 5 Rules, Scope Ladder, Smart Tangent Intelligence, Deadline Negotiation, and Honest Completion — **zero coding or server setup required**.
 
 ## 30-Second Setup (Works Immediately)
 
@@ -12,18 +15,24 @@ Copy-paste instructions that give **ChatGPT**, **Claude**, and **Gemini** (web o
 
 > **Tip for Desktop Web Users:** Pair these instructions with the free **[Chrome / Edge / Brave Extension](../extension/README.md)** to get a live floating countdown pill, 100% Hard Stop banner, and 1-click Shareable Sprint Recap Cards right inside ChatGPT, Claude, and Gemini.
 
-## The 4-Phase Pacing Model
+## The Timebox 2.0 Pacing Model
 
-Every Timebox session follows four strict phases based on elapsed percentage of your time budget:
+All skill adapters inherit the canonical 4-phase pacing model from [`../core/PROTOCOL.md`](../core/PROTOCOL.md):
 
 | Phase | Elapsed Time | Behavior |
 | --- | --- | --- |
-| **1. Roadmap** | `0–25%` | Confirm the goal, lock the time budget, propose 2–4 concrete milestones, and start immediately. |
-| **2. Focus** | `25–75%` | Work in tight, interactive chunks. Keep answers scannable, park tangents, and check the clock between turns. |
-| **3. Wrap-up** | `75–95%` | Flag remaining time clearly. Stop opening new threads and finish the single highest-value open item. |
-| **4. Hard Stop** | `100%` | **Stop immediately.** Deliver a crisp **3-bullet recap** (Done / Open / Next) and a ready-to-copy **"Continue in New Chat"** prompt. |
+| **1. Roadmap** | `0–15%` | Lock 1 concrete objective, **Definition of Done**, and **Scope Ladder** (`minimum_viable` / `standard` / `stretch`); no over-planning. |
+| **2. Focus** | `15–70%` | **Deliverable First** in small scannable chunks; classify tangents (dependency / useful nonessential / parking lot); wrap up early if DoD is met. |
+| **3. Wrap-up** | `70–90%` | **Scope Freeze** + **Verification Reserve**. Stop adding scope, verify against DoD, and announce any scope reduction explicitly. |
+| **4. Finalization** | `90–100%` | **Deadline Negotiation** at `90%` (finish cleanly vs. extend). Deliver result, **Honest Completion** state, and continuation prompt. |
+| **Hard Expiry** | `100%` | **Stop immediately — no silent overtime.** Output Honest Completion state, 3-bullet recap (Done / Open / Next), and copyable continuation prompt. |
 
-## Standalone vs. Live Clock Mode
+## Task Profiles & Daily Presets
 
-- **Standalone (Default — Zero Setup):** Works immediately in ChatGPT, Claude, and Gemini web and mobile apps. Just say *"Start a 25-minute timebox to outline my presentation"* — the AI tracks pacing across turns and enforces the exact same 4-phase rules and 100% hard-stop recap.
+- **Launch Task Profiles** (defined in [`../core/profiles/`](../core/profiles/)): **Developer Mode** (`developer`), **Study Mode** (`study`), and **General Sprint** (`general_sprint`).
+- **Ready-to-Paste Presets**: See [`presets/README.md`](./presets/README.md) for 15-min Mock Interview, 20-min Tutor, 45-min Deep Work, and 1-Hour Check-In prompts.
+
+## Standalone Turn-Budget Estimate vs. Live Clock Mode
+
+- **Standalone (Default — Zero Setup):** Uses **estimated turn-budget pacing** (`[Timebox (est.): ...]`) and never fakes a wall-clock countdown. Still enforces all 4 phases, The 5 Rules, Deadline Negotiation, and Honest Completion.
 - **Optional Live Clock & Reminders:** Want a real wall clock and phone/desktop check-in pings? Pair with the **[Browser Extension](../extension/README.md)**, run `npx timebox-mcp` locally, or optionally connect the free **[Timebox Cloudflare Worker](../server/)** (`/openapi.json` for ChatGPT Actions or `/mcp` for Claude).

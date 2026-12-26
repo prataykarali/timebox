@@ -1,19 +1,21 @@
-# ⚡ Timebox Daily User Presets
+# ⚡ Timebox 2.0 Daily User Presets
 
-Ready-to-paste prompts that turn **ChatGPT**, **Claude**, and **Gemini** into time-bounded, zero-fluff workflows in 5 seconds.
+> **Authoritative Protocol:** [`../../core/PROTOCOL.md`](../../core/PROTOCOL.md)
 
-Every preset follows the **Timebox 4-Phase Pacing Model** (`0–25% Roadmap` → `25–75% Focus` → `75–95% Wrap-Up` → `100% Hard Stop`) and works **both** with a live clock (via `npx timebox-mcp` or the free Cloudflare Worker) **and** standalone with zero setup.
+Ready-to-paste prompts that turn **ChatGPT**, **Claude**, and **Gemini** into deadline-aware, zero-fluff workflows in 5 seconds.
+
+Every preset inherits the **Timebox 2.0 4-Phase Pacing Model** (`0–15% Roadmap` → `15–70% Focus` → `70–90% Wrap-up` → `90–100% Finalization` → `100% Hard Expiry`), The 5 Rules, Scope Ladder, and Honest Completion — working **both** with a live clock (via `npx timebox-mcp` or the free Cloudflare Worker) **and** in standalone estimated turn-budget mode with zero setup.
 
 ---
 
 ## Preset Library
 
-| Preset | Duration | Best For | Key Output at `00:00` | File |
-| --- | --- | --- | --- | --- |
-| **20-Min Tutor** | `20 min` | Learning any concept, API, or paper without AI yapping | 3-question recall quiz + 3-bullet cheatsheet + 24h review option | [`20min-tutor.md`](./20min-tutor.md) |
-| **45-Min Deep Work** | `45 min` | Shipping a PR, spec, draft, or bug fix in one focus block | 3-bullet sprint recap + 10-min break check-in ping | [`45min-deep-work.md`](./45min-deep-work.md) |
-| **15-Min Mock Interview** | `15 min` | System design, coding, behavioral, or product mock rounds | Strict cutoff + 1–5 rubric scorecard + targeted drill prompt | [`15min-mock-interview.md`](./15min-mock-interview.md) |
-| **1-Hour "Free Dot" Check-In** | `60 min` | Proactive accountability ping & 1-tap return to chat | Scheduled notification + pre-loaded deep link back into AI | [`1hr-dot-checkin.md`](./1hr-dot-checkin.md) |
+| Preset | Duration | Task Profile | Best For | Key Output at `100%` | File |
+| --- | --- | --- | --- | --- | --- |
+| **20-Min Tutor** | `20 min` | `study` | Learning any concept, API, or paper without AI yapping | 3-question recall quiz + Honest Completion + 3-bullet recap + 24h review option | [`20min-tutor.md`](./20min-tutor.md) |
+| **45-Min Deep Work** | `45 min` | `developer` / `general_sprint` | Shipping a PR, spec, draft, or bug fix in one focus block | Verified deliverable + Honest Completion + 3-bullet recap + 10-min break check-in | [`45min-deep-work.md`](./45min-deep-work.md) |
+| **15-Min Mock Interview** | `15 min` | `study` | System design, coding, behavioral, or product mock rounds | Strict cutoff + 1–5 rubric scorecard + Honest Completion + targeted drill prompt | [`15min-mock-interview.md`](./15min-mock-interview.md) |
+| **1-Hour "Free Dot" Check-In** | `60 min` | `general_sprint` | Proactive accountability ping & 1-tap return to chat | Scheduled notification + pre-loaded deep link back into AI | [`1hr-dot-checkin.md`](./1hr-dot-checkin.md) |
 
 ---
 
@@ -38,4 +40,4 @@ Every preset follows the **Timebox 4-Phase Pacing Model** (`0–25% Roadmap` →
 
 ## Want to Add a Preset?
 
-Have a daily timeboxed workflow (e.g., *10-Min Standup Prep*, *30-Min Code Review*, *25-Min Writing Sprint*)? Check out [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md) to contribute a preset to `skills/presets/`.
+Have a daily timeboxed workflow (e.g., *10-Min Standup Prep*, *30-Min Code Review*, *25-Min Writing Sprint*)? Check out [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md) and [`../../core/PROTOCOL.md`](../../core/PROTOCOL.md) to contribute a preset to `skills/presets/`.

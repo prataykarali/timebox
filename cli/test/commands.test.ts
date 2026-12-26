@@ -81,7 +81,7 @@ describe('direct CLI subcommands (start, status, checkin)', () => {
     expect(startCap.getStderr()).toBe('');
     expect(startCap.getStdout()).toContain('Timebox started: Refactor auth flow');
     expect(startCap.getStdout()).toContain('25m 00s');
-    expect(startCap.getStdout()).toContain('0-25% — Roadmap & Goal Check');
+    expect(startCap.getStdout()).toContain('0-15% — Roadmap & Goal Lock');
     expect(startCap.getStdout()).toContain('Ship PR with passing tests');
 
     const idMatch = startCap.getStdout().match(/Session ID:\s+(tb_[a-z0-9]+)/);
@@ -95,7 +95,7 @@ describe('direct CLI subcommands (start, status, checkin)', () => {
     expect(statusCode).toBe(0);
     expect(statusCap.getStdout()).toContain(sessionId);
     expect(statusCap.getStdout()).toContain('[##########----------] 50.0%');
-    expect(statusCap.getStdout()).toContain('25-75% — Focused Execution');
+    expect(statusCap.getStdout()).toContain('15-70% — Focused Execution');
     expect(statusCap.getStdout()).toContain('12m 30s remaining');
 
     // Verify STDIO MCP check_timebox reads the exact same session from state.json

@@ -331,7 +331,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   {
     name: 'start_timebox',
     description:
-      'Start a named timebox session with a fixed duration in minutes. Returns session_id, started_at, ends_at, and the initial 0-25% roadmap pacing phase.',
+      'Start a named timebox session with a fixed duration in minutes. Returns session_id, started_at, ends_at, and the initial 0-15% roadmap pacing phase.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -359,7 +359,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   {
     name: 'check_timebox',
     description:
-      'Check elapsed time, remaining time, percentage elapsed, current 4-phase pacing band (0-25%, 25-75%, 75-95%, 100% hard stop), and pacing guidance for an active session.',
+      'Check elapsed time, remaining time, percentage elapsed, current Timebox 2.0 pacing band (0-15% roadmap, 15-70% focus, 70-90% wrap-up, 90-100% finalization, 100% hard stop), and pacing guidance for an active session.',
     inputSchema: {
       type: 'object',
       properties: {
