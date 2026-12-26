@@ -10,7 +10,7 @@ export function generateOpenApiSpec(baseUrl: string): Record<string, unknown> {
       title: 'Timebox API',
       version: '1.0.0',
       description:
-        'Real wall-clock awareness, 4-phase time-budgeted pacing (0-25% roadmap, 25-75% focus, 75-95% wrap-up, 100% hard stop), and proactive scheduled check-ins with 1-tap AI deep links.',
+        'Real wall-clock awareness, Timebox 2.0 4-phase time-budgeted pacing (0-15% roadmap, 15-70% focus, 70-90% wrap-up, 90-100% finalization, 100% hard stop), and proactive scheduled check-ins with 1-tap AI deep links.',
     },
     servers: [
       {
@@ -66,8 +66,8 @@ export function generateOpenApiSpec(baseUrl: string): Record<string, unknown> {
             remaining_seconds: { type: 'integer' },
             overtime_seconds: { type: 'integer' },
             percent_elapsed: { type: 'number' },
-            phase: { type: 'string', enum: ['roadmap', 'focus', 'wrapup', 'hard_stop'] },
-            phase_band: { type: 'string', enum: ['0-25%', '25-75%', '75-95%', '100%'] },
+            phase: { type: 'string', enum: ['roadmap', 'focus', 'wrapup', 'finalization', 'hard_stop'] },
+            phase_band: { type: 'string', enum: ['0-15%', '15-70%', '70-90%', '90-100%', '100%'] },
             phase_label: { type: 'string' },
             is_overtime: { type: 'boolean' },
             guidance: { type: 'string' },

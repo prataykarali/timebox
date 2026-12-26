@@ -20,7 +20,29 @@ function readText(relPath) {
   return fs.readFileSync(full, 'utf8');
 }
 
-// 1. Validate Skill Pack
+// 1. Validate Core Protocol & Skill Pack
+const coreProtocolMd = readText('core/PROTOCOL.md');
+const coreProtocolTs = readText('core/protocol.ts');
+for (const profilePath of [
+  'core/profiles/developer.md',
+  'core/profiles/study.md',
+  'core/profiles/general-sprint.md',
+]) {
+  readText(profilePath);
+}
+
+if (coreProtocolTs) {
+  for (const syncedPath of ['server/src/protocol.ts', 'cli/src/protocol.ts']) {
+    const syncedContent = readText(syncedPath);
+    if (syncedContent) {
+      assert(
+        syncedContent === coreProtocolTs,
+        `${syncedPath} is out of sync with authoritative core/protocol.ts`,
+      );
+    }
+  }
+}
+
 const claudeSkill = readText('skills/claude/SKILL.md');
 if (claudeSkill) {
   const fmMatch = claudeSkill.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -43,16 +65,18 @@ if (chatgptSkill) {
 const geminiSkill = readText('skills/gemini/INSTRUCTIONS.md');
 
 const skillFiles = [
+  ['core/PROTOCOL.md', coreProtocolMd],
   ['skills/chatgpt/INSTRUCTIONS.md', chatgptSkill],
   ['skills/claude/SKILL.md', claudeSkill],
   ['skills/gemini/INSTRUCTIONS.md', geminiSkill],
 ];
 
 const phasePatterns = [
-  { label: '0-25% Roadmap', regex: /0[–-]25%/ },
-  { label: '25-75% Focus', regex: /25[–-]75%/ },
-  { label: '75-95% Wrap-Up', regex: /75[–-]95%/ },
-  { label: '100% Hard Stop', regex: /100%/ },
+  { label: '0-15% Roadmap', regex: /0[–-]15%/ },
+  { label: '15-70% Focus', regex: /15[–-]70%/ },
+  { label: '70-90% Wrap-up', regex: /70[–-]90%/ },
+  { label: '90-100% Finalization', regex: /90[–-]100%/ },
+  { label: '100% Hard Expiry', regex: /100%/ },
 ];
 
 for (const [file, content] of skillFiles) {
@@ -60,6 +84,10 @@ for (const [file, content] of skillFiles) {
   for (const phase of phasePatterns) {
     assert(phase.regex.test(content), `${file} is missing pacing phase "${phase.label}"`);
   }
+  assert(
+    content.includes('[Timebox: EXPIRED]'),
+    `${file} is missing Post-Expiry & Anti-Forgetting "[Timebox: EXPIRED]" header rule`,
+  );
 }
 
 // 2. Validate SEO / GEO / AEO Landing Site

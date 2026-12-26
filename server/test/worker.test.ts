@@ -56,24 +56,32 @@ describe('Cloudflare Worker REST & OpenAPI endpoints', () => {
     const started = (await startRes.json()) as { session_id: string; phase: string; phase_band: string };
     expect(started.session_id).toMatch(/^tb_/);
     expect(started.phase).toBe('roadmap');
-    expect(started.phase_band).toBe('0-25%');
+    expect(started.phase_band).toBe('0-15%');
 
     // 2. Check at 10 min (50% -> focus)
     const t10 = new Date(t0.getTime() + 10 * 60 * 1000);
     const midRes = await handleFetch(new Request(`https://timebox.test/api/timebox/${started.session_id}`), env, t10);
     const mid = (await midRes.json()) as { phase: string; phase_band: string; percent_elapsed: number };
     expect(mid.phase).toBe('focus');
-    expect(mid.phase_band).toBe('25-75%');
+    expect(mid.phase_band).toBe('15-70%');
     expect(mid.percent_elapsed).toBe(50);
 
-    // 3. Check at 17 min (85% -> wrapup)
-    const t17 = new Date(t0.getTime() + 17 * 60 * 1000);
-    const wrapRes = await handleFetch(new Request(`https://timebox.test/api/timebox/${started.session_id}`), env, t17);
+    // 3. Check at 16 min (80% -> wrapup)
+    const t16 = new Date(t0.getTime() + 16 * 60 * 1000);
+    const wrapRes = await handleFetch(new Request(`https://timebox.test/api/timebox/${started.session_id}`), env, t16);
     const wrap = (await wrapRes.json()) as { phase: string; phase_band: string };
     expect(wrap.phase).toBe('wrapup');
-    expect(wrap.phase_band).toBe('75-95%');
+    expect(wrap.phase_band).toBe('70-90%');
 
-    // 4. Check at 20 min (100% -> hard_stop)
+    // 4. Check at 19 min (95% -> finalization)
+    const t19 = new Date(t0.getTime() + 19 * 60 * 1000);
+    const finRes = await handleFetch(new Request(`https://timebox.test/api/timebox/${started.session_id}`), env, t19);
+    const fin = (await finRes.json()) as { phase: string; phase_band: string; is_overtime: boolean };
+    expect(fin.phase).toBe('finalization');
+    expect(fin.phase_band).toBe('90-100%');
+    expect(fin.is_overtime).toBe(false);
+
+    // 5. Check at 20 min (100% -> hard_stop)
     const t20 = new Date(t0.getTime() + 20 * 60 * 1000);
     const stopRes = await handleFetch(new Request(`https://timebox.test/api/timebox/${started.session_id}`), env, t20);
     const stop = (await stopRes.json()) as { phase: string; phase_band: string; is_overtime: boolean };
