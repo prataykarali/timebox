@@ -4,6 +4,10 @@ import {
   normalizeReceiptData,
   renderReceiptToCanvas,
 } from './core/receipt.js';
+import {
+  createRelayController,
+  normalizeDispatchStatus,
+} from './core/relay.js';
 import { DEFAULT_SETTINGS, STORAGE_KEYS } from './core/storage.js';
 import {
   HONEST_COMPLETION_STATES,
@@ -12,6 +16,7 @@ import {
   createTimerState,
   extendTimer,
   finishTimer,
+  getTimerSessionKey,
   pauseTimer,
   replanTimer,
   resetTimer,
@@ -74,7 +79,34 @@ const copyMdBtn = document.getElementById('sp-copy-md-btn');
 const dlPngBtn = document.getElementById('sp-dl-png-btn');
 const statusEl = document.getElementById('sp-status');
 
+// Timebox Relay DOM references
+const relayModeBadge = document.getElementById('sp-relay-mode-badge');
+const relayConfigToggle = document.getElementById('sp-relay-config-toggle');
+const relayConfigDrawer = document.getElementById('sp-relay-config-drawer');
+const relayUrlInput = document.getElementById('sp-relay-url');
+const relayApiKeyInput = document.getElementById('sp-relay-apikey');
+const relaySaveConfigBtn = document.getElementById('sp-relay-save-config-btn');
+const relayClearConfigBtn = document.getElementById('sp-relay-clear-config-btn');
+const relayTargetAiSelect = document.getElementById('sp-relay-target-ai');
+const relayDeliveryModeSelect = document.getElementById('sp-relay-delivery-mode');
+const relayAutoExecBox = document.getElementById('sp-relay-autoexec-box');
+const relayAutoExecCheck = document.getElementById('sp-relay-autoexec-check');
+const relayScheduleBtn = document.getElementById('sp-relay-schedule-btn');
+const relayStatusPanel = document.getElementById('sp-relay-status-panel');
+const relayStatusBadge = document.getElementById('sp-relay-status-badge');
+const relayIdLabel = document.getElementById('sp-relay-id-label');
+const relayMetaLine = document.getElementById('sp-relay-meta-line');
+const relayResultBox = document.getElementById('sp-relay-result-box');
+const relayErrorBox = document.getElementById('sp-relay-error-box');
+const relayOpenLinkBtn = document.getElementById('sp-relay-open-link-btn');
+const relayCopyLinkBtn = document.getElementById('sp-relay-copy-link-btn');
+const relayRefreshBtn = document.getElementById('sp-relay-refresh-btn');
+const relayCancelBtn = document.getElementById('sp-relay-cancel-btn');
+
 const isExtension = typeof chrome !== 'undefined' && Boolean(chrome.runtime?.sendMessage);
+const localStorageArea =
+  typeof chrome !== 'undefined' && chrome.storage?.local ? chrome.storage.local : null;
+const relayController = createRelayController({ localStorageArea });
 
 let timerState = createIdleTimerState(25);
 let settings = { ...DEFAULT_SETTINGS };
@@ -285,9 +317,79 @@ function render() {
   toggleReanchor.checked = settings.turnHeaderReanchor !== false;
   togglePill.checked = settings.showFloatingPill !== false;
 
+  renderRelay();
+
   if (activeView === 'receipt') {
     renderReceipt();
   }
+}
+
+function renderRelay() {
+  const cfg = relayController.getConfig();
+  const state = relayController.getState();
+  const connected = Boolean(cfg.workerUrl);
+
+  relayModeBadge.classList.toggle('is-connected', connected);
+  relayModeBadge.classList.toggle('is-local', !connected);
+  relayModeBadge.textContent = connected ? 'Relay Connected' : 'Local-Only';
+
+  const isApiDispatch = relayDeliveryModeSelect.value === 'api_dispatch';
+  relayAutoExecBox.hidden = !isApiDispatch;
+  if (!isApiDispatch) {
+    relayAutoExecCheck.checked = false;
+  }
+
+  const alarm = state.activeAlarm;
+  const dispatch = state.activeDispatch;
+  if (!alarm && !dispatch) {
+    relayStatusPanel.hidden = true;
+    return;
+  }
+
+  relayStatusPanel.hidden = false;
+  const badgeStatus = normalizeDispatchStatus(dispatch?.status || alarm?.status || 'queued');
+  relayStatusBadge.textContent = badgeStatus;
+  relayStatusBadge.className = `sp-dispatch-badge is-${badgeStatus}`;
+
+  relayIdLabel.textContent = dispatch?.dispatch_id || alarm?.alarm_id || 'alm_—';
+
+  const parts = [];
+  if (dispatch?.provider || alarm?.provider) {
+    const provider = dispatch?.provider || alarm?.provider;
+    const model = dispatch?.model || alarm?.model;
+    parts.push(model ? `${provider} (${model})` : provider);
+  } else if (alarm?.target_ai) {
+    parts.push(`Target: ${alarm.target_ai}`);
+  }
+  const modeLabel = (dispatch?.delivery_mode || alarm?.delivery_mode) === 'api_dispatch'
+    ? 'Level 3 api_dispatch'
+    : 'Level 2 resume_link';
+  parts.push(modeLabel);
+  if (alarm?.deadline_at) {
+    const deadlineDate = new Date(alarm.deadline_at);
+    if (!Number.isNaN(deadlineDate.getTime())) {
+      parts.push(`Due ${deadlineDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
+    }
+  }
+  relayMetaLine.textContent = parts.join(' · ');
+
+  const summaryText = dispatch?.result_summary || '';
+  relayResultBox.hidden = !summaryText;
+  relayResultBox.textContent = summaryText;
+
+  const errorText = dispatch?.error || '';
+  relayErrorBox.hidden = !errorText;
+  relayErrorBox.textContent = errorText;
+
+  const hasResumeLink = Boolean(alarm?.resume_link);
+  relayOpenLinkBtn.disabled = !hasResumeLink;
+  relayCopyLinkBtn.disabled = !hasResumeLink;
+
+  const hasDispatchId = Boolean(dispatch?.dispatch_id || alarm?.dispatch_id);
+  relayRefreshBtn.disabled = !connected || !hasDispatchId;
+
+  const isTerminal = badgeStatus === 'completed' || badgeStatus === 'failed' || badgeStatus === 'cancelled';
+  relayCancelBtn.disabled = isTerminal;
 }
 
 tabControl.addEventListener('click', () => setActiveView('control'));
@@ -509,6 +611,119 @@ dlPngBtn.addEventListener('click', () => {
   setStatus('Downloaded TIMEBOXED Sprint Receipt (PNG)!');
 });
 
+// Timebox Relay event handlers
+relayConfigToggle.addEventListener('click', () => {
+  const nextHidden = !relayConfigDrawer.hidden;
+  relayConfigDrawer.hidden = nextHidden;
+  relayConfigToggle.setAttribute('aria-expanded', String(!nextHidden));
+  if (!nextHidden) {
+    const cfg = relayController.getConfig();
+    relayUrlInput.value = cfg.workerUrl || '';
+    relayApiKeyInput.value = cfg.apiKey || '';
+  }
+});
+
+relaySaveConfigBtn.addEventListener('click', async () => {
+  try {
+    const saved = await relayController.updateConfig({
+      workerUrl: relayUrlInput.value,
+      apiKey: relayApiKeyInput.value,
+    });
+    relayConfigDrawer.hidden = true;
+    relayConfigToggle.setAttribute('aria-expanded', 'false');
+    setStatus(saved.workerUrl ? 'Saved Timebox Relay server config locally.' : 'Switched to Local-Only Relay mode.');
+  } catch (err) {
+    setStatus(err instanceof Error ? err.message : 'Invalid Relay server URL.');
+  }
+  renderRelay();
+});
+
+relayClearConfigBtn.addEventListener('click', async () => {
+  await relayController.updateConfig({ workerUrl: '', apiKey: '' });
+  relayUrlInput.value = '';
+  relayApiKeyInput.value = '';
+  relayConfigDrawer.hidden = true;
+  relayConfigToggle.setAttribute('aria-expanded', 'false');
+  setStatus('Relay switched to Local-Only mode.');
+  renderRelay();
+});
+
+relayDeliveryModeSelect.addEventListener('change', () => {
+  renderRelay();
+});
+
+relayScheduleBtn.addEventListener('click', async () => {
+  const snap = computeTimerSnapshot(timerState, Date.now());
+  const title = objectiveInput.value.trim() || snap.topic || 'Focused Timebox Sprint';
+  const sessionId = getTimerSessionKey(timerState) || `tb_${Date.now().toString(36)}`;
+  const deliveryMode = relayDeliveryModeSelect.value;
+  const autoExecute = deliveryMode === 'api_dispatch' && Boolean(relayAutoExecCheck.checked);
+  const targetAi = relayTargetAiSelect.value;
+
+  const deadlineAt =
+    snap.status === 'running' && typeof timerState.endsAtMs === 'number' && timerState.endsAtMs > Date.now()
+      ? new Date(timerState.endsAtMs).toISOString()
+      : new Date(Date.now() + (selectedPreset || 25) * 60 * 1000).toISOString();
+
+  const dedupeId = `${sessionId}_${Date.parse(deadlineAt)}`;
+
+  try {
+    const { alarm } = await relayController.scheduleAlarm({
+      sessionId,
+      title,
+      deadlineAt,
+      dedupeId,
+      targetAi,
+      deliveryMode,
+      autoExecute,
+      objective: title,
+      nextAction: dodInput.value.trim() || '',
+    });
+    const modeNote = alarm.mode === 'local' ? ' (local-only mode)' : '';
+    setStatus(`Scheduled Relay alarm ${alarm.alarm_id}${modeNote}.`);
+  } catch (err) {
+    setStatus(err instanceof Error ? err.message : 'Could not schedule Relay alarm.');
+  }
+  renderRelay();
+});
+
+relayOpenLinkBtn.addEventListener('click', () => {
+  const link = relayController.getState().activeAlarm?.resume_link;
+  if (!link) return;
+  if (isExtension && chrome.tabs?.create) {
+    chrome.tabs.create({ url: link });
+  } else {
+    window.open(link, '_blank', 'noopener,noreferrer');
+  }
+});
+
+relayCopyLinkBtn.addEventListener('click', async () => {
+  const link = relayController.getState().activeAlarm?.resume_link;
+  if (!link) return;
+  await navigator.clipboard?.writeText?.(link);
+  setStatus('Copied Level 2 Resume Link!');
+});
+
+relayRefreshBtn.addEventListener('click', async () => {
+  try {
+    const { dispatch } = await relayController.refreshDispatchStatus();
+    setStatus(`Dispatch ${dispatch.dispatch_id}: ${dispatch.status}.`);
+  } catch (err) {
+    setStatus(err instanceof Error ? err.message : 'Could not refresh dispatch status.');
+  }
+  renderRelay();
+});
+
+relayCancelBtn.addEventListener('click', async () => {
+  try {
+    await relayController.cancelActive();
+    setStatus('Cancelled active Relay alarm / dispatch.');
+  } catch (err) {
+    setStatus(err instanceof Error ? err.message : 'Cancelled locally; server cancel returned an error.');
+  }
+  renderRelay();
+});
+
 if (isExtension) {
   chrome.windows?.getCurrent?.((win) => {
     if (typeof win?.id === 'number') {
@@ -567,14 +782,42 @@ window.__TIMEBOX_SIDEPANEL_API__ = {
     settings = { ...settings, ...(next || {}) };
     render();
   },
+  async setRelayPreview({ config, alarm, dispatch } = {}) {
+    if (config) {
+      await relayController.updateConfig(config);
+    }
+    if (alarm) {
+      await relayController.scheduleAlarm(alarm);
+    }
+    if (dispatch) {
+      const current = relayController.getState();
+      if (localStorageArea?.set) {
+        await localStorageArea.set({
+          [STORAGE_KEYS.RELAY_STATE]: {
+            activeAlarm: current.activeAlarm,
+            activeDispatch: dispatch,
+            lastUpdatedAt: new Date().toISOString(),
+          },
+        });
+        await relayController.load();
+      }
+    }
+    renderRelay();
+  },
 };
 
 async function bootstrap() {
-  const res = await sendMessage({ type: 'GET_STATE' });
+  const [res] = await Promise.all([
+    sendMessage({ type: 'GET_STATE' }),
+    relayController.load(),
+  ]);
   if (res.ok) {
     if (res.settings) {
       settings = { ...DEFAULT_SETTINGS, ...res.settings };
       selectedPreset = settings.defaultDuration || 25;
+      if (settings.defaultClient) {
+        relayTargetAiSelect.value = settings.defaultClient;
+      }
     }
     if (res.timerState) {
       timerState = res.timerState;

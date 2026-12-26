@@ -68,9 +68,17 @@ Follow the exact step-by-step actions in **[`ios-shortcut-guide.md`](./ios-short
 
 ---
 
-## 🤖 Android Setup (2 Minutes) — ntfy + HTTP Shortcuts
+## 🤖 Android Setup — `AlarmManager` Companion App or ntfy + HTTP Shortcuts
 
-### Step 1: Receive Proactive Check-In Notifications
+### Option 1: Native Android `AlarmManager` Companion (`mobile/android-companion/`)
+
+For reliable local countdown alarms that wake your phone even when locked or offline (and survive device reboots via `ACTION_BOOT_COMPLETED`), build the Kotlin companion app in **[`android-companion/`](./android-companion/README.md)**:
+- Uses Android `AlarmManager` (`setExactAndAllowWhileIdle` with graceful inexact fallback).
+- Fires a high-priority local notification with a 1-tap **Resume Session** `PendingIntent` opening your secret-free Level 2 `resume_link` in **ChatGPT**, **Claude**, or **Gemini**.
+
+### Option 2: Zero-Build Setup (2 Minutes) — ntfy + HTTP Shortcuts
+
+#### Step 1: Receive Proactive Check-In Notifications
 
 1. Install the free open-source **ntfy** app from [Google Play](https://play.google.com/store/apps/details?id=io.heckel.ntfy) or [F-Droid](https://f-droid.org/en/packages/io.heckel.ntfy/).
 2. Tap **+** → subscribe to your secret topic from `NTFY_URL` (e.g., `my-secret-timebox-topic-9x4k`).
@@ -117,6 +125,7 @@ All mobile configs call the exact REST endpoints exposed by [`server/src/index.t
 
 ## Files in This Folder
 
-- [`README.md`](./README.md) — 2-minute iOS & Android setup guide (this file)
+- [`README.md`](./README.md) — iOS & Android setup guide (this file)
+- [`android-companion/`](./android-companion/README.md) — Native Android Kotlin `AlarmManager` companion app scaffold
 - [`ios-shortcut-guide.md`](./ios-shortcut-guide.md) — Exact Apple Shortcuts actions step-by-step
 - [`android-http-shortcuts.json`](./android-http-shortcuts.json) — Ready-to-import Android HTTP Shortcuts config

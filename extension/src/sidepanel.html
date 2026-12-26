@@ -151,6 +151,83 @@
           </div>
         </section>
 
+        <!-- Timebox Relay Controls -->
+        <section class="sp-card sp-relay-card" id="sp-relay-card">
+          <div class="sp-section-head">
+            <h2>Timebox Relay</h2>
+            <div class="sp-relay-head-right">
+              <span class="sp-relay-mode-pill is-local" id="sp-relay-mode-badge">Local-Only</span>
+              <button type="button" class="sp-link-btn" id="sp-relay-config-toggle" aria-expanded="false" aria-controls="sp-relay-config-drawer">⚙ Server</button>
+            </div>
+          </div>
+
+          <!-- Optional Relay Server Configuration (chrome.storage.local only) -->
+          <div class="sp-relay-drawer" id="sp-relay-config-drawer" hidden>
+            <label class="sp-field">
+              <span>Relay Worker URL (optional)</span>
+              <input type="url" id="sp-relay-url" class="sp-input" placeholder="https://timebox.your-subdomain.workers.dev" autocomplete="off" />
+            </label>
+            <label class="sp-field">
+              <span>Relay API Key (optional · stored locally only)</span>
+              <input type="password" id="sp-relay-apikey" class="sp-input" placeholder="Optional Bearer token (never logged or in URLs)" autocomplete="off" />
+            </label>
+            <div class="sp-row">
+              <button type="button" class="sp-btn sp-btn-primary" id="sp-relay-save-config-btn">Save Relay Config</button>
+              <button type="button" class="sp-btn sp-btn-ghost" id="sp-relay-clear-config-btn">Local-Only</button>
+            </div>
+          </div>
+
+          <div class="sp-two-col">
+            <label class="sp-field">
+              <span>Target AI</span>
+              <select id="sp-relay-target-ai" class="sp-select">
+                <option value="chatgpt" selected>ChatGPT</option>
+                <option value="claude">Claude</option>
+                <option value="gemini">Gemini</option>
+              </select>
+            </label>
+            <label class="sp-field">
+              <span>Delivery Mode</span>
+              <select id="sp-relay-delivery-mode" class="sp-select">
+                <option value="resume_link" selected>Level 2: Resume Link (Safe)</option>
+                <option value="api_dispatch">Level 3: API Dispatch (Opt-In)</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- Explicit Opt-In Guardrail for Level 3 api_dispatch -->
+          <div class="sp-relay-warning" id="sp-relay-autoexec-box" hidden>
+            <label class="sp-relay-check-row" for="sp-relay-autoexec-check">
+              <input type="checkbox" class="sp-toggle-input" id="sp-relay-autoexec-check" />
+              <span>
+                <strong>Confirm <code>auto_execute</code> (Level 3)</strong>
+                <small>Runs a server-side provider API call only if the provider is authorized on your Relay Worker.</small>
+              </span>
+            </label>
+          </div>
+
+          <button type="button" class="sp-btn sp-btn-primary" id="sp-relay-schedule-btn">🔔 Schedule Background Alarm</button>
+
+          <!-- Live Alarm / Dispatch Status Panel -->
+          <div class="sp-relay-status-panel" id="sp-relay-status-panel" hidden>
+            <div class="sp-relay-status-top">
+              <span class="sp-dispatch-badge is-queued" id="sp-relay-status-badge">queued</span>
+              <span class="sp-relay-id" id="sp-relay-id-label">alm_—</span>
+            </div>
+            <div class="sp-relay-meta" id="sp-relay-meta-line">Target: ChatGPT · Level 2 resume_link</div>
+            <p class="sp-relay-result" id="sp-relay-result-box" hidden></p>
+            <p class="sp-relay-error" id="sp-relay-error-box" hidden></p>
+            <div class="sp-row">
+              <button type="button" class="sp-btn sp-btn-outline" id="sp-relay-open-link-btn">↗ Open Resume Link</button>
+              <button type="button" class="sp-btn sp-btn-outline" id="sp-relay-copy-link-btn">📋 Copy Link</button>
+            </div>
+            <div class="sp-row">
+              <button type="button" class="sp-btn sp-btn-secondary" id="sp-relay-refresh-btn">↻ Refresh Status</button>
+              <button type="button" class="sp-btn sp-btn-danger" id="sp-relay-cancel-btn">✕ Cancel</button>
+            </div>
+          </div>
+        </section>
+
         <!-- Settings Toggles -->
         <section class="sp-card">
           <div class="sp-section-head">
