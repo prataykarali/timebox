@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Timebox Control Center</title>
+    <link rel="stylesheet" href="./sidepanel.css" />
+  </head>
+  <body>
+    <main class="sp-shell">
+      <header class="sp-header">
+        <div class="sp-brand">
+          <span class="sp-brand-mark" aria-hidden="true">⏱</span>
+          <div>
+            <h1>Timebox</h1>
+            <span class="sp-version">V2.2 Control Center</span>
+          </div>
+        </div>
+        <div class="sp-header-right">
+          <span class="sp-runtime-badge is-connected" id="sp-runtime-badge" title="Extension runtime connection status">
+            <span class="sp-dot" aria-hidden="true"></span>
+            <span id="sp-runtime-label">Connected</span>
+          </span>
+          <button type="button" class="sp-icon-btn" id="sp-open-options" title="Open Extension Settings" aria-label="Open Extension Settings">⚙</button>
+        </div>
+      </header>
+
+      <nav class="sp-tabs" role="tablist" aria-label="Control Center Views">
+        <button type="button" class="sp-tab is-active" id="tab-control" role="tab" aria-selected="true" data-view="control">
+          Control Center
+        </button>
+        <button type="button" class="sp-tab" id="tab-receipt" role="tab" aria-selected="false" data-view="receipt">
+          TIMEBOXED Receipt
+        </button>
+      </nav>
+
+      <!-- CONTROL CENTER VIEW -->
+      <div class="sp-view" id="view-control">
+        <section class="sp-card sp-timer-card" id="sp-timer-card">
+          <div class="sp-timer-top">
+            <span class="sp-phase-pill" id="sp-phase-pill">Ready</span>
+            <span class="sp-pct" id="sp-pct">0% elapsed</span>
+          </div>
+          <div class="sp-clock" id="sp-clock">25:00</div>
+          <div class="sp-clock-sub" id="sp-clock-sub">00:00 elapsed · 25m planned</div>
+
+          <div class="sp-segments" aria-label="Timebox 2.0 4-phase progress bar">
+            <div class="sp-seg roadmap" data-seg="roadmap" title="0–15% Roadmap"></div>
+            <div class="sp-seg focus" data-seg="focus" title="15–70% Focus"></div>
+            <div class="sp-seg wrapup" data-seg="wrapup" title="70–90% Wrap-up"></div>
+            <div class="sp-seg finalization" data-seg="finalization" title="90–100% Finalization"></div>
+          </div>
+          <div class="sp-phase-legend" aria-hidden="true">
+            <span>0–15% Map</span>
+            <span>15–70% Focus</span>
+            <span>70–90% Wrap</span>
+            <span>90–100% Final</span>
+          </div>
+          <p class="sp-guidance" id="sp-guidance">
+            Lock 1 concrete objective, choose a Task Profile, and start your sprint.
+          </p>
+        </section>
+
+        <!-- Interruption Recovery Controls -->
+        <section class="sp-card">
+          <div class="sp-section-head">
+            <h2>Interruption Recovery</h2>
+            <span class="sp-mini-pill" id="sp-scope-badge">Standard</span>
+          </div>
+          <div class="sp-recovery-grid">
+            <button type="button" class="sp-btn sp-btn-primary" id="sp-start-pause-btn">▶ Start 25m</button>
+            <button type="button" class="sp-btn sp-btn-secondary" id="sp-extend-btn" title="Extend active sprint by 5 minutes">+5m Extend</button>
+            <button type="button" class="sp-btn sp-btn-secondary" id="sp-replan-btn" title="Step down Scope Ladder tier or update contract">↘ Replan</button>
+            <button type="button" class="sp-btn sp-btn-finish" id="sp-finish-toggle-btn" title="Finish sprint with Honest Completion state">✓ Finish</button>
+          </div>
+
+          <!-- Finish / Honest Completion Drawer -->
+          <div class="sp-finish-drawer" id="sp-finish-drawer" hidden>
+            <label class="sp-field">
+              <span>Honest Completion State</span>
+              <select id="sp-completion-select" class="sp-select">
+                <option value="verified_complete">Verified Complete</option>
+                <option value="partial_verified">Partial (Verified)</option>
+                <option value="blocked">Blocked</option>
+                <option value="failed">Failed</option>
+                <option value="stopped_unverified">Stopped (Unverified)</option>
+              </select>
+            </label>
+            <label class="sp-field">
+              <span>Done (concise summary)</span>
+              <input type="text" id="sp-done-input" class="sp-input" maxlength="240" placeholder="What was verified or completed?" />
+            </label>
+            <label class="sp-field">
+              <span>Next (highest-value follow-up)</span>
+              <input type="text" id="sp-next-input" class="sp-input" maxlength="240" placeholder="Single clearest next step..." />
+            </label>
+            <div class="sp-row">
+              <button type="button" class="sp-btn sp-btn-primary" id="sp-confirm-finish-btn">Complete &amp; View Receipt</button>
+              <button type="button" class="sp-btn sp-btn-ghost" id="sp-cancel-finish-btn">Cancel</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sprint Contract -->
+        <section class="sp-card">
+          <div class="sp-section-head">
+            <h2>Sprint Contract</h2>
+            <button type="button" class="sp-link-btn" id="sp-reset-btn">↺ Reset</button>
+          </div>
+
+          <div class="sp-presets" id="sp-presets">
+            <button type="button" class="sp-preset-btn" data-min="15">15m</button>
+            <button type="button" class="sp-preset-btn is-selected" data-min="25">25m</button>
+            <button type="button" class="sp-preset-btn" data-min="45">45m</button>
+            <button type="button" class="sp-preset-btn" data-min="60">60m</button>
+            <input type="number" id="sp-custom-min" class="sp-custom-min" min="1" max="1440" placeholder="min" aria-label="Custom minutes" />
+          </div>
+
+          <label class="sp-field">
+            <span>Active Objective</span>
+            <input type="text" id="sp-objective-input" class="sp-input" maxlength="120" placeholder="e.g. Ship OAuth2 PKCE flow + unit tests" />
+          </label>
+
+          <div class="sp-two-col">
+            <label class="sp-field">
+              <span>Task Profile</span>
+              <select id="sp-profile-select" class="sp-select">
+                <option value="developer">Developer Mode</option>
+                <option value="study">Study Mode</option>
+                <option value="general_sprint" selected>General Sprint</option>
+              </select>
+            </label>
+            <label class="sp-field">
+              <span>Scope Ladder</span>
+              <select id="sp-scope-select" class="sp-select">
+                <option value="minimum_viable">Minimum Viable</option>
+                <option value="standard" selected>Standard</option>
+                <option value="stretch">Stretch</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="sp-field">
+            <span>Definition of Done</span>
+            <input type="text" id="sp-dod-input" class="sp-input" maxlength="240" placeholder="e.g. All tests green &amp; PR ready for review" />
+          </label>
+
+          <div class="sp-row">
+            <button type="button" class="sp-btn sp-btn-outline" id="sp-copy-handoff-btn">📋 Copy Continue Handoff</button>
+            <button type="button" class="sp-btn sp-btn-outline" id="sp-insert-handoff-btn">⚡ Paste to Chat</button>
+          </div>
+        </section>
+
+        <!-- Settings Toggles -->
+        <section class="sp-card">
+          <div class="sp-section-head">
+            <h2>Controls &amp; Continuity</h2>
+          </div>
+
+          <label class="sp-toggle-row" for="sp-toggle-autosend">
+            <span class="sp-toggle-copy">
+              <strong>Auto-Send at 100% Hard Stop</strong>
+              <small>Auto-inject &amp; submit recap prompt at 00:00</small>
+            </span>
+            <input type="checkbox" class="sp-toggle-input" id="sp-toggle-autosend" checked />
+          </label>
+
+          <label class="sp-toggle-row" for="sp-toggle-reanchor">
+            <span class="sp-toggle-copy">
+              <strong>Turn-Header / Context Re-Anchor</strong>
+              <small>Prefix outgoing chat turns with live [Timebox: …] status</small>
+            </span>
+            <input type="checkbox" class="sp-toggle-input" id="sp-toggle-reanchor" checked />
+          </label>
+
+          <label class="sp-toggle-row" for="sp-toggle-pill">
+            <span class="sp-toggle-copy">
+              <strong>Show Floating Pill</strong>
+              <small>Display compact draggable pill on ChatGPT, Claude &amp; Gemini</small>
+            </span>
+            <input type="checkbox" class="sp-toggle-input" id="sp-toggle-pill" checked />
+          </label>
+
+          <div class="sp-shortcuts-bar" aria-label="Keyboard shortcuts">
+            <span><kbd>Alt+Shift+T</kbd> Panel</span>
+            <span><kbd>Alt+Shift+P</kbd> Pause</span>
+            <span><kbd>Alt+Shift+R</kbd> Quick Start</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- TIMEBOXED SPRINT RECEIPT VIEW -->
+      <div class="sp-view" id="view-receipt" hidden>
+        <section class="sp-card sp-receipt-card">
+          <div class="sp-receipt-head">
+            <span class="sp-timeboxed-badge">TIMEBOXED</span>
+            <span class="sp-completion-pill" id="sp-receipt-status-pill">Verified Complete</span>
+          </div>
+
+          <div class="sp-receipt-canvas-wrap">
+            <canvas id="sp-receipt-canvas" width="1080" height="680"></canvas>
+          </div>
+
+          <dl class="sp-receipt-meta">
+            <div>
+              <dt>Objective</dt>
+              <dd id="sp-receipt-objective">Focused Timebox Sprint</dd>
+            </div>
+            <div>
+              <dt>Profile</dt>
+              <dd id="sp-receipt-profile">General Sprint</dd>
+            </div>
+            <div>
+              <dt>Time</dt>
+              <dd id="sp-receipt-time">00:00 / 25m</dd>
+            </div>
+            <div>
+              <dt>Scope</dt>
+              <dd id="sp-receipt-scope">Standard</dd>
+            </div>
+          </dl>
+
+          <label class="sp-field">
+            <span>Honest Completion</span>
+            <select id="sp-receipt-completion" class="sp-select">
+              <option value="verified_complete">Verified Complete</option>
+              <option value="partial_verified">Partial (Verified)</option>
+              <option value="blocked">Blocked</option>
+              <option value="failed">Failed</option>
+              <option value="stopped_unverified">Stopped (Unverified)</option>
+            </select>
+          </label>
+
+          <label class="sp-field">
+            <span>Done Summary</span>
+            <input type="text" id="sp-receipt-done" class="sp-input" maxlength="240" placeholder="What was completed and verified?" />
+          </label>
+
+          <label class="sp-field">
+            <span>Next Summary</span>
+            <input type="text" id="sp-receipt-next" class="sp-input" maxlength="240" placeholder="Highest-value next step..." />
+          </label>
+
+          <div class="sp-receipt-actions">
+            <button type="button" class="sp-btn sp-btn-primary" id="sp-copy-md-btn">📋 Copy as Markdown</button>
+            <button type="button" class="sp-btn sp-btn-secondary" id="sp-dl-png-btn">⬇ Download PNG Receipt</button>
+          </div>
+          <p class="sp-privacy-note">
+            Privacy-safe export: includes only structured receipt fields, never private chat logs.
+          </p>
+        </section>
+      </div>
+
+      <p class="sp-status-toast" id="sp-status" role="status" aria-live="polite"></p>
+    </main>
+
+    <script type="module" src="./sidepanel.js"></script>
+  </body>
+</html>

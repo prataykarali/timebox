@@ -246,6 +246,23 @@ export async function submitComposerPrompt(
 }
 
 /**
+ * Reads the current plain-text content from a textarea or contenteditable composer.
+ * @param {HTMLElement|null} el
+ * @returns {string}
+ */
+export function readComposerText(el) {
+  if (!el) return '';
+  const tagName = String(el.tagName || '').toUpperCase();
+  if (tagName === 'TEXTAREA' || tagName === 'INPUT') {
+    return String(el.value || '');
+  }
+  if (typeof el.innerText === 'string') {
+    return el.innerText;
+  }
+  return String(el.textContent || '');
+}
+
+/**
  * Inserts `text` into the detected ChatGPT, Claude, or Gemini composer.
  * Returns `{ inserted: true, method }` on success, or `{ inserted: false, reason }` if
  * no composer was found so callers can fall back to clipboard copy + toast.

@@ -17,6 +17,9 @@ const topicInput = document.getElementById('topic-input');
 const startBtn = document.getElementById('start-btn');
 const resetBtn = document.getElementById('reset-btn');
 const autoSendHardStopInput = document.getElementById('auto-send-hardstop');
+const turnHeaderReanchorInput = document.getElementById('turn-header-reanchor');
+const showFloatingPillInput = document.getElementById('show-floating-pill');
+const openSidePanelBtn = document.getElementById('open-sidepanel');
 const openOptionsBtn = document.getElementById('open-options');
 const workerBadge = document.getElementById('worker-badge');
 const checkinMsgInput = document.getElementById('checkin-msg');
@@ -81,12 +84,18 @@ function renderTimer() {
     startBtn.textContent = `▶ Start ${selectedPreset}m`;
   }
 
-  const order = ['roadmap', 'focus', 'wrapup', 'hard_stop'];
-  const currentIdx = snap.status === 'idle' ? -1 : order.indexOf(snap.phase);
+  const order = ['roadmap', 'focus', 'wrapup', 'finalization'];
+  const currentIdx =
+    snap.status === 'idle'
+      ? -1
+      : snap.phase === 'hard_stop'
+        ? order.length
+        : order.indexOf(snap.phase);
   segmentEls.forEach((el) => {
     const idx = order.indexOf(el.dataset.seg);
-    el.classList.toggle('active', idx === currentIdx);
-    el.classList.toggle('passed', idx >= 0 && idx < currentIdx);
+    el.classList.toggle('expired', snap.isHardStop);
+    el.classList.toggle('active', !snap.isHardStop && idx === currentIdx);
+    el.classList.toggle('passed', !snap.isHardStop && idx >= 0 && idx < currentIdx);
   });
 }
 
@@ -192,6 +201,45 @@ autoSendHardStopInput?.addEventListener('change', async () => {
   } else {
     autoSendHardStopInput.checked = !enabled;
     statusMsg.textContent = res.error || 'Could not update Auto-Send setting.';
+  }
+});
+
+turnHeaderReanchorInput?.addEventListener('change', async () => {
+  const enabled = Boolean(turnHeaderReanchorInput.checked);
+  const res = await sendMessage({
+    type: 'UPDATE_SETTINGS',
+    settings: { turnHeaderReanchor: enabled },
+  });
+  if (res.ok) {
+    statusMsg.textContent = enabled
+      ? 'Turn-Header Re-Anchor enabled.'
+      : 'Turn-Header Re-Anchor disabled.';
+  } else {
+    turnHeaderReanchorInput.checked = !enabled;
+    statusMsg.textContent = res.error || 'Could not update Re-Anchor setting.';
+  }
+});
+
+showFloatingPillInput?.addEventListener('change', async () => {
+  const enabled = Boolean(showFloatingPillInput.checked);
+  const res = await sendMessage({
+    type: 'UPDATE_SETTINGS',
+    settings: { showFloatingPill: enabled },
+  });
+  if (res.ok) {
+    statusMsg.textContent = enabled ? 'Floating Pill shown.' : 'Floating Pill hidden (Side Panel mode).';
+  } else {
+    showFloatingPillInput.checked = !enabled;
+    statusMsg.textContent = res.error || 'Could not update Floating Pill setting.';
+  }
+});
+
+openSidePanelBtn?.addEventListener('click', async () => {
+  const res = await sendMessage({ type: 'OPEN_SIDE_PANEL' });
+  if (res.ok && res.opened) {
+    window.close();
+  } else {
+    statusMsg.textContent = 'Side Panel requires Chrome 114+ (or press Alt+Shift+T).';
   }
 });
 
@@ -326,6 +374,12 @@ async function bootstrap() {
       checkinClientSelect.value = res.settings.defaultClient || 'chatgpt';
       if (autoSendHardStopInput) {
         autoSendHardStopInput.checked = res.settings.autoSendHardStop !== false;
+      }
+      if (turnHeaderReanchorInput) {
+        turnHeaderReanchorInput.checked = res.settings.turnHeaderReanchor !== false;
+      }
+      if (showFloatingPillInput) {
+        showFloatingPillInput.checked = res.settings.showFloatingPill !== false;
       }
       if (res.settings.workerUrl) {
         workerBadge.textContent = 'Worker Connected';

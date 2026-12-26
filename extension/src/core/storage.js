@@ -10,6 +10,7 @@ export const STORAGE_KEYS = Object.freeze({
   SETTINGS: 'timebox_settings',
   CHECKINS: 'timebox_checkins',
   PILL_POSITION: 'timebox_pill_position',
+  LAST_PRESET: 'timebox_last_preset',
 });
 
 export const DEFAULT_SETTINGS = Object.freeze({
@@ -19,6 +20,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   defaultDuration: 25,
   notifyOnHardStop: true,
   autoSendHardStop: true,
+  turnHeaderReanchor: true,
+  showFloatingPill: true,
 });
 
 /**
@@ -85,6 +88,14 @@ export function normalizeSettings(raw = {}) {
       typeof input.autoSendHardStop === 'boolean'
         ? input.autoSendHardStop
         : DEFAULT_SETTINGS.autoSendHardStop,
+    turnHeaderReanchor:
+      typeof input.turnHeaderReanchor === 'boolean'
+        ? input.turnHeaderReanchor
+        : DEFAULT_SETTINGS.turnHeaderReanchor,
+    showFloatingPill:
+      typeof input.showFloatingPill === 'boolean'
+        ? input.showFloatingPill
+        : DEFAULT_SETTINGS.showFloatingPill,
   };
 }
 

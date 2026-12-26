@@ -45,6 +45,12 @@ body {
   font-weight: 700;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
 .link-btn {
   border: none;
   background: transparent;
@@ -169,7 +175,7 @@ body {
 
 .segments {
   display: grid;
-  grid-template-columns: 25fr 50fr 20fr 5fr;
+  grid-template-columns: 15fr 55fr 20fr 10fr;
   gap: 3px;
   height: 6px;
 }
@@ -182,7 +188,8 @@ body {
 .seg.roadmap.active, .seg.roadmap.passed { background: #38bdf8; }
 .seg.focus.active, .seg.focus.passed { background: #818cf8; }
 .seg.wrapup.active, .seg.wrapup.passed { background: #f59e0b; }
-.seg.hard_stop.active, .seg.hard_stop.passed { background: #f43f5e; }
+.seg.finalization.active, .seg.finalization.passed { background: #f97316; }
+.seg.expired { background: #f43f5e; }
 .seg.passed { opacity: 0.55; }
 
 .guidance {

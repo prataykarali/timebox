@@ -5,6 +5,8 @@ const defaultDurationInput = document.getElementById('default-duration');
 const defaultClientSelect = document.getElementById('default-client');
 const notifyHardStopCheckbox = document.getElementById('notify-hardstop');
 const autoSendHardStopCheckbox = document.getElementById('auto-send-hardstop');
+const turnHeaderReanchorCheckbox = document.getElementById('turn-header-reanchor');
+const showFloatingPillCheckbox = document.getElementById('show-floating-pill');
 const workerUrlInput = document.getElementById('worker-url');
 const apiKeyInput = document.getElementById('api-key');
 const testBtn = document.getElementById('test-btn');
@@ -30,6 +32,12 @@ async function load() {
   if (autoSendHardStopCheckbox) {
     autoSendHardStopCheckbox.checked = settings.autoSendHardStop !== false;
   }
+  if (turnHeaderReanchorCheckbox) {
+    turnHeaderReanchorCheckbox.checked = settings.turnHeaderReanchor !== false;
+  }
+  if (showFloatingPillCheckbox) {
+    showFloatingPillCheckbox.checked = settings.showFloatingPill !== false;
+  }
   workerUrlInput.value = settings.workerUrl;
   apiKeyInput.value = settings.apiKey;
 }
@@ -44,6 +52,8 @@ form.addEventListener('submit', async (e) => {
         defaultClient: defaultClientSelect.value,
         notifyOnHardStop: notifyHardStopCheckbox.checked,
         autoSendHardStop: autoSendHardStopCheckbox ? autoSendHardStopCheckbox.checked : true,
+        turnHeaderReanchor: turnHeaderReanchorCheckbox ? turnHeaderReanchorCheckbox.checked : true,
+        showFloatingPill: showFloatingPillCheckbox ? showFloatingPillCheckbox.checked : true,
         workerUrl: cleanUrl,
         apiKey: apiKeyInput.value.trim(),
       });

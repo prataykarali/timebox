@@ -8,40 +8,169 @@ export const PRESET_MINUTES = Object.freeze([15, 25, 45, 60]);
 export const MIN_DURATION_MINUTES = 1;
 export const MAX_DURATION_MINUTES = 1440;
 
+/**
+ * Timebox 2.0 phase boundary percentages:
+ * - 0–15%   Roadmap
+ * - 15–70%  Focus
+ * - 70–90%  Wrap-up
+ * - 90–100% Finalization
+ * - 100%    Hard Stop (EXPIRED)
+ */
+export const PHASE_THRESHOLDS = Object.freeze({
+  ROADMAP_MAX: 15,
+  FOCUS_MAX: 70,
+  WRAPUP_MAX: 90,
+  FINALIZATION_MAX: 100,
+});
+
+export const TASK_PROFILES = Object.freeze({
+  developer: Object.freeze({
+    id: 'developer',
+    label: 'Developer Mode',
+    shortLabel: 'Developer',
+    description: 'Code, debugging, PRs, refactoring, and verification-first sprints.',
+  }),
+  study: Object.freeze({
+    id: 'study',
+    label: 'Study Mode',
+    shortLabel: 'Study',
+    description: 'Active-recall concept mastery, exam prep, paper reading, and mock interviews.',
+  }),
+  general_sprint: Object.freeze({
+    id: 'general_sprint',
+    label: 'General Sprint',
+    shortLabel: 'General',
+    description: 'Writing, specs, planning, research synthesis, and knowledge work.',
+  }),
+});
+
+export const SCOPE_LADDER_TIERS = Object.freeze({
+  minimum_viable: Object.freeze({
+    id: 'minimum_viable',
+    label: 'Minimum Viable',
+    description: 'Smallest verified outcome that still delivers real value when time tightens.',
+  }),
+  standard: Object.freeze({
+    id: 'standard',
+    label: 'Standard',
+    description: 'Target deliverable satisfying the locked Definition of Done.',
+  }),
+  stretch: Object.freeze({
+    id: 'stretch',
+    label: 'Stretch',
+    description: 'Optional polish pursued only if Standard completes with Verification Reserve intact.',
+  }),
+});
+
+export const HONEST_COMPLETION_STATES = Object.freeze({
+  verified_complete: Object.freeze({
+    id: 'verified_complete',
+    label: 'Verified Complete',
+    verified: true,
+    color: '#34d399',
+    bg: 'rgba(52, 211, 153, 0.16)',
+  }),
+  partial_verified: Object.freeze({
+    id: 'partial_verified',
+    label: 'Partial (Verified)',
+    verified: true,
+    color: '#38bdf8',
+    bg: 'rgba(56, 189, 248, 0.16)',
+  }),
+  blocked: Object.freeze({
+    id: 'blocked',
+    label: 'Blocked',
+    verified: false,
+    color: '#f59e0b',
+    bg: 'rgba(245, 158, 11, 0.18)',
+  }),
+  failed: Object.freeze({
+    id: 'failed',
+    label: 'Failed',
+    verified: false,
+    color: '#f43f5e',
+    bg: 'rgba(244, 63, 94, 0.2)',
+  }),
+  stopped_unverified: Object.freeze({
+    id: 'stopped_unverified',
+    label: 'Stopped (Unverified)',
+    verified: false,
+    color: '#94a3b8',
+    bg: 'rgba(148, 163, 184, 0.18)',
+  }),
+});
+
 export const PHASE_META = Object.freeze({
   roadmap: Object.freeze({
     id: 'roadmap',
     label: 'Roadmap',
-    band: '0–25%',
+    band: '0–15%',
     color: '#38bdf8',
     bg: 'rgba(56, 189, 248, 0.16)',
-    guidance: 'Lock 1 goal, propose 2–4 milestones, and start Step 1 immediately.',
+    guidance: 'Lock 1 concrete objective, Definition of Done, and Scope Ladder — then start immediately.',
   }),
   focus: Object.freeze({
     id: 'focus',
     label: 'Focus',
-    band: '25–75%',
+    band: '15–70%',
     color: '#818cf8',
     bg: 'rgba(129, 140, 248, 0.16)',
-    guidance: 'Work in tight interactive chunks and park tangents.',
+    guidance: 'Deliverable first in tight scannable chunks along the Scope Ladder; park tangents.',
   }),
   wrapup: Object.freeze({
     id: 'wrapup',
-    label: 'Wrap-Up',
-    band: '75–95%',
+    label: 'Wrap-up',
+    band: '70–90%',
     color: '#f59e0b',
     bg: 'rgba(245, 158, 11, 0.18)',
-    guidance: 'No new threads. Finish the highest-value open item.',
+    guidance: 'Scope Freeze & Verification Reserve. Verify against Definition of Done; step down scope if tight.',
+  }),
+  finalization: Object.freeze({
+    id: 'finalization',
+    label: 'Finalization',
+    band: '90–100%',
+    color: '#f97316',
+    bg: 'rgba(249, 115, 22, 0.2)',
+    guidance: 'Deadline Negotiation. Deliver verified output, choose Honest Completion, and prepare handoff.',
   }),
   hard_stop: Object.freeze({
     id: 'hard_stop',
-    label: 'Hard Stop',
+    label: 'Hard Stop (EXPIRED)',
     band: '100%',
     color: '#f43f5e',
     bg: 'rgba(244, 63, 94, 0.22)',
-    guidance: 'Stop immediately. Output a 3-bullet recap + Continue in New Chat prompt.',
+    guidance: 'Hard Expiry (no silent overtime). Record Honest Completion, 3-bullet recap, and Continue in New Chat prompt.',
   }),
 });
+
+export function normalizeTaskProfile(value, fallback = 'general_sprint') {
+  if (typeof value !== 'string') return fallback;
+  const normalized = value.trim().toLowerCase().replace(/[\s-]+/g, '_');
+  return Object.prototype.hasOwnProperty.call(TASK_PROFILES, normalized) ? normalized : fallback;
+}
+
+export function normalizeScopeTier(value, fallback = 'standard') {
+  if (typeof value !== 'string') return fallback;
+  const normalized = value.trim().toLowerCase().replace(/[\s-]+/g, '_');
+  return Object.prototype.hasOwnProperty.call(SCOPE_LADDER_TIERS, normalized) ? normalized : fallback;
+}
+
+export function normalizeCompletionState(value, fallback = 'stopped_unverified') {
+  if (typeof value !== 'string') return fallback;
+  const normalized = value.trim().toLowerCase().replace(/[\s-]+/g, '_');
+  return Object.prototype.hasOwnProperty.call(HONEST_COMPLETION_STATES, normalized)
+    ? normalized
+    : fallback;
+}
+
+/**
+ * Steps down the Scope Ladder one rung: stretch -> standard -> minimum_viable.
+ */
+export function stepDownScopeTier(currentTier) {
+  const normalized = normalizeScopeTier(currentTier, 'standard');
+  if (normalized === 'stretch') return 'standard';
+  return 'minimum_viable';
+}
 
 /**
  * Validates and normalizes a duration in minutes (1..1440).
@@ -69,10 +198,18 @@ export function createIdleTimerState(defaultDurationMinutes = 25) {
     sessionId: null,
     durationMinutes,
     topic: '',
+    profile: 'general_sprint',
+    definitionOfDone: '',
+    scopeTier: 'standard',
     startedAtMs: null,
     endsAtMs: null,
     pausedAtMs: null,
     remainingMsWhenPaused: durationMinutes * 60 * 1000,
+    actualElapsedMs: 0,
+    finishedAtMs: null,
+    completionState: null,
+    doneSummary: '',
+    nextSummary: '',
     hardStopNotified: false,
     hardStopAutoSent: false,
   };
@@ -80,9 +217,25 @@ export function createIdleTimerState(defaultDurationMinutes = 25) {
 
 /**
  * Starts a new running timer state.
- * @param {{ durationMinutes: number, topic?: string, nowMs?: number, sessionId?: string }} options
+ * @param {{
+ *   durationMinutes: number,
+ *   topic?: string,
+ *   profile?: string,
+ *   definitionOfDone?: string,
+ *   scopeTier?: string,
+ *   nowMs?: number,
+ *   sessionId?: string
+ * }} options
  */
-export function createTimerState({ durationMinutes, topic = '', nowMs = Date.now(), sessionId } = {}) {
+export function createTimerState({
+  durationMinutes,
+  topic = '',
+  profile = 'general_sprint',
+  definitionOfDone = '',
+  scopeTier = 'standard',
+  nowMs = Date.now(),
+  sessionId,
+} = {}) {
   const validMinutes = validateDurationMinutes(durationMinutes);
   const totalMs = Math.round(validMinutes * 60 * 1000);
   const resolvedSessionId =
@@ -94,10 +247,18 @@ export function createTimerState({ durationMinutes, topic = '', nowMs = Date.now
     sessionId: resolvedSessionId,
     durationMinutes: validMinutes,
     topic: String(topic || '').trim().slice(0, 120),
+    profile: normalizeTaskProfile(profile),
+    definitionOfDone: String(definitionOfDone || '').trim().slice(0, 240),
+    scopeTier: normalizeScopeTier(scopeTier),
     startedAtMs: nowMs,
     endsAtMs: nowMs + totalMs,
     pausedAtMs: null,
     remainingMsWhenPaused: null,
+    actualElapsedMs: 0,
+    finishedAtMs: null,
+    completionState: null,
+    doneSummary: '',
+    nextSummary: '',
     hardStopNotified: false,
     hardStopAutoSent: false,
   };
@@ -158,32 +319,157 @@ export function resumeTimer(state, nowMs = Date.now()) {
 }
 
 /**
- * Resets a timer back to idle while preserving its configured duration and topic.
+ * Extends an active, paused, or expired timer by `extraMinutes` (default +5m).
+ * Re-arms Hard Stop notifications & auto-send when extending past expiry.
+ */
+export function extendTimer(state, extraMinutes = 5, nowMs = Date.now()) {
+  const validExtra = validateDurationMinutes(extraMinutes);
+  const extraMs = Math.round(validExtra * 60 * 1000);
+
+  if (!state || state.status === 'idle') {
+    return createTimerState({
+      durationMinutes: validExtra,
+      topic: state?.topic || '',
+      profile: state?.profile || 'general_sprint',
+      definitionOfDone: state?.definitionOfDone || '',
+      scopeTier: state?.scopeTier || 'standard',
+      nowMs,
+    });
+  }
+
+  const nextDuration = Math.min(
+    MAX_DURATION_MINUTES,
+    Math.round(((Number(state.durationMinutes) || 25) + validExtra) * 100) / 100,
+  );
+
+  if (state.status === 'paused') {
+    return {
+      ...state,
+      durationMinutes: nextDuration,
+      remainingMsWhenPaused: Math.max(0, state.remainingMsWhenPaused ?? 0) + extraMs,
+      hardStopNotified: false,
+      hardStopAutoSent: false,
+    };
+  }
+
+  const currentRemaining =
+    state.status === 'running' && typeof state.endsAtMs === 'number'
+      ? Math.max(0, state.endsAtMs - nowMs)
+      : 0;
+  const nextRemaining = currentRemaining + extraMs;
+  const nextTotalMs = Math.round(nextDuration * 60 * 1000);
+  const nextElapsedMs = Math.max(0, nextTotalMs - nextRemaining);
+  const wasExpiredOrFinished = currentRemaining <= 0 || state.status === 'finished';
+
+  return {
+    ...state,
+    status: 'running',
+    sessionId: wasExpiredOrFinished
+      ? `tb_${nowMs}_${Math.random().toString(36).slice(2, 8)}`
+      : state.sessionId,
+    durationMinutes: nextDuration,
+    startedAtMs: nowMs - nextElapsedMs,
+    endsAtMs: nowMs + nextRemaining,
+    pausedAtMs: null,
+    remainingMsWhenPaused: null,
+    finishedAtMs: null,
+    completionState: null,
+    hardStopNotified: false,
+    hardStopAutoSent: false,
+  };
+}
+
+/**
+ * Updates Scope Ladder tier (or steps down automatically if omitted) and optional
+ * objective / Definition of Done / profile mid-sprint without resetting the clock.
+ */
+export function replanTimer(state, patch = {}) {
+  if (!state || typeof state !== 'object') {
+    return state;
+  }
+  const nextScopeTier =
+    patch.scopeTier !== undefined
+      ? normalizeScopeTier(patch.scopeTier, state.scopeTier || 'standard')
+      : stepDownScopeTier(state.scopeTier || 'standard');
+
+  return {
+    ...state,
+    scopeTier: nextScopeTier,
+    topic:
+      patch.topic !== undefined
+        ? String(patch.topic || '').trim().slice(0, 120)
+        : state.topic || '',
+    definitionOfDone:
+      patch.definitionOfDone !== undefined
+        ? String(patch.definitionOfDone || '').trim().slice(0, 240)
+        : state.definitionOfDone || '',
+    profile:
+      patch.profile !== undefined
+        ? normalizeTaskProfile(patch.profile, state.profile || 'general_sprint')
+        : normalizeTaskProfile(state.profile),
+  };
+}
+
+/**
+ * Explicitly finishes a sprint with an Honest Completion state and concise Done / Next summary.
+ */
+export function finishTimer(
+  state,
+  {
+    completionState = 'verified_complete',
+    doneSummary = '',
+    nextSummary = '',
+    nowMs = Date.now(),
+  } = {},
+) {
+  const baseState = state && typeof state === 'object' ? state : createIdleTimerState(25);
+  const snap = computeTimerSnapshot(baseState, nowMs);
+  return {
+    ...baseState,
+    status: 'finished',
+    pausedAtMs: null,
+    remainingMsWhenPaused: snap.remainingMs,
+    actualElapsedMs: snap.elapsedMs,
+    finishedAtMs: nowMs,
+    completionState: normalizeCompletionState(completionState),
+    doneSummary: String(doneSummary || '').trim().slice(0, 320),
+    nextSummary: String(nextSummary || '').trim().slice(0, 320),
+  };
+}
+
+/**
+ * Resets a timer back to idle while preserving its configured duration, topic, profile, DoD, and scope.
  */
 export function resetTimer(state) {
   const durationMinutes = state?.durationMinutes ? validateDurationMinutes(state.durationMinutes) : 25;
   return {
     ...createIdleTimerState(durationMinutes),
     topic: state?.topic ? String(state.topic).trim().slice(0, 120) : '',
+    profile: normalizeTaskProfile(state?.profile),
+    definitionOfDone: state?.definitionOfDone ? String(state.definitionOfDone).trim().slice(0, 240) : '',
+    scopeTier: normalizeScopeTier(state?.scopeTier),
   };
 }
 
 /**
- * Maps elapsed percentage (0..100+) to one of the 4 Timebox phases.
- * Matches server/src/time.ts and docs/app.js boundaries:
- * - 0–25%: roadmap
- * - 25–75%: focus
- * - 75–95%: wrapup
- * - >=95% (or remaining === 0): hard_stop
+ * Maps elapsed percentage (0..100+) to one of the Timebox 2.0 pacing phases:
+ * - 0–15%:   roadmap
+ * - 15–70%:  focus
+ * - 70–90%:  wrapup
+ * - 90–100%: finalization
+ * - >=100% (or remaining <= 0): hard_stop
  */
 export function computePhaseFromPercent(percentElapsed, remainingMs = 1) {
-  if (remainingMs <= 0 || percentElapsed >= 95) {
+  if (remainingMs <= 0 || percentElapsed >= PHASE_THRESHOLDS.FINALIZATION_MAX) {
     return PHASE_META.hard_stop;
   }
-  if (percentElapsed >= 75) {
+  if (percentElapsed >= PHASE_THRESHOLDS.WRAPUP_MAX) {
+    return PHASE_META.finalization;
+  }
+  if (percentElapsed >= PHASE_THRESHOLDS.FOCUS_MAX) {
     return PHASE_META.wrapup;
   }
-  if (percentElapsed >= 25) {
+  if (percentElapsed >= PHASE_THRESHOLDS.ROADMAP_MAX) {
     return PHASE_META.focus;
   }
   return PHASE_META.roadmap;
@@ -226,6 +512,10 @@ export function computeTimerSnapshot(state, nowMs = Date.now()) {
   } else if (safeState.status === 'paused') {
     remainingMs = Math.max(0, safeState.remainingMsWhenPaused ?? totalMs);
     elapsedMs = Math.max(0, totalMs - remainingMs);
+  } else if (safeState.status === 'finished') {
+    elapsedMs = Math.max(0, Number(safeState.actualElapsedMs) || 0);
+    remainingMs = Math.max(0, totalMs - elapsedMs);
+    overtimeMs = Math.max(0, elapsedMs - totalMs);
   }
 
   const rawPercent = (elapsedMs / totalMs) * 100;
@@ -233,12 +523,21 @@ export function computeTimerSnapshot(state, nowMs = Date.now()) {
   const phaseMeta =
     safeState.status === 'idle'
       ? PHASE_META.roadmap
-      : computePhaseFromPercent(rawPercent, remainingMs);
-  const isHardStop = safeState.status !== 'idle' && remainingMs <= 0;
+      : computePhaseFromPercent(rawPercent, safeState.status === 'finished' ? Math.max(1, remainingMs) : remainingMs);
+  const isHardStop = safeState.status === 'running' && remainingMs <= 0;
+  const isFinished = safeState.status === 'finished';
 
   return {
     status: safeState.status,
     topic: safeState.topic || '',
+    profile: normalizeTaskProfile(safeState.profile),
+    profileLabel: TASK_PROFILES[normalizeTaskProfile(safeState.profile)].label,
+    definitionOfDone: safeState.definitionOfDone || '',
+    scopeTier: normalizeScopeTier(safeState.scopeTier),
+    scopeLabel: SCOPE_LADDER_TIERS[normalizeScopeTier(safeState.scopeTier)].label,
+    completionState: safeState.completionState || null,
+    doneSummary: safeState.doneSummary || '',
+    nextSummary: safeState.nextSummary || '',
     durationMinutes,
     totalMs,
     elapsedMs,
@@ -252,6 +551,8 @@ export function computeTimerSnapshot(state, nowMs = Date.now()) {
     phaseBg: phaseMeta.bg,
     guidance: phaseMeta.guidance,
     formattedRemaining: formatDurationMs(remainingMs),
+    formattedElapsed: formatDurationMs(elapsedMs),
     isHardStop,
+    isFinished,
   };
 }
