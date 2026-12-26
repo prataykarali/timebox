@@ -1,8 +1,163 @@
 import { getClientDisplayName } from './deeplink.js';
+import { collectKnownSecrets, redactSecrets } from './security.js';
 import { CHECKIN_KEY_PREFIX, PENDING_CHECKIN_PREFIX } from './tools.js';
-import { CheckinDeliverySummary, Env, ScheduledCheckin } from './types.js';
+import {
+  CheckinDeliverySummary,
+  Env,
+  NotificationChannel,
+  ScheduledAlarm,
+  ScheduledCheckin,
+} from './types.js';
 
 export type FetchLike = typeof fetch;
+
+/**
+ * Delivers a timebox.session.expired alarm notification with a Level 2 resume_link
+ * to Telegram, Discord, ntfy, or a generic webhook.
+ */
+export async function deliverAlarmNotification(
+  env: Env,
+  alarm: ScheduledAlarm,
+  channel: NotificationChannel,
+  fetchImpl: FetchLike = fetch,
+): Promise<void> {
+  const clientName = getClientDisplayName(alarm.target_ai);
+  const knownSecrets = collectKnownSecrets(env);
+  const targetOverride = alarm.channel_targets?.[channel]?.trim();
+  const headline = `Timebox Expired: ${alarm.title}`;
+  const bodyText = `Your Timebox session "${alarm.title}" reached its deadline (${alarm.deadline_at}). Tap to resume in ${clientName}.`;
+
+  try {
+    switch (channel) {
+      case 'telegram': {
+        const token = env.TELEGRAM_BOT_TOKEN?.trim();
+        const chatId = targetOverride || env.TELEGRAM_CHAT_ID?.trim();
+        if (!token || !chatId) {
+          throw new Error('Telegram channel requires TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID (or target).');
+        }
+
+        const response = await fetchImpl(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: `⏱️ ${headline}\n\n${bodyText}\nResume token: ${alarm.resume_token}`,
+            reply_markup: {
+              inline_keyboard: [
+                [
+                  {
+                    text: `Resume in ${clientName}`,
+                    url: alarm.resume_link,
+                  },
+                ],
+              ],
+            },
+          }),
+        });
+
+        if (!response.ok) {
+          const body = redactSecrets(await response.text(), knownSecrets);
+          throw new Error(`Telegram API error (${response.status}): ${body}`);
+        }
+        return;
+      }
+
+      case 'discord': {
+        const webhookUrl = targetOverride || env.DISCORD_WEBHOOK_URL?.trim();
+        if (!webhookUrl) {
+          throw new Error('Discord channel requires DISCORD_WEBHOOK_URL (or target).');
+        }
+
+        const response = await fetchImpl(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            content: `⏱️ **${headline}**`,
+            embeds: [
+              {
+                title: alarm.title,
+                description: `${bodyText}\n\n[Resume in ${clientName} →](${alarm.resume_link})`,
+                color: 0xef4444,
+                timestamp: alarm.deadline_at,
+                footer: { text: `Event: timebox.session.expired · Alarm: ${alarm.alarm_id}` },
+              },
+            ],
+          }),
+        });
+
+        if (!response.ok) {
+          const body = redactSecrets(await response.text(), knownSecrets);
+          throw new Error(`Discord webhook error (${response.status}): ${body}`);
+        }
+        return;
+      }
+
+      case 'ntfy': {
+        const ntfyUrl = targetOverride || env.NTFY_URL?.trim();
+        if (!ntfyUrl) {
+          throw new Error('ntfy channel requires NTFY_URL (or target).');
+        }
+
+        const response = await fetchImpl(ntfyUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            Title: headline,
+            Click: alarm.resume_link,
+            Actions: `view, Resume in ${clientName}, ${alarm.resume_link}`,
+            Tags: 'alarm_clock,stopwatch',
+          },
+          body: `${bodyText} (token: ${alarm.resume_token})`,
+        });
+
+        if (!response.ok) {
+          const body = redactSecrets(await response.text(), knownSecrets);
+          throw new Error(`ntfy delivery error (${response.status}): ${body}`);
+        }
+        return;
+      }
+
+      case 'webhook': {
+        const webhookUrl = targetOverride || env.WEBHOOK_URL?.trim();
+        if (!webhookUrl) {
+          throw new Error('Webhook channel requires WEBHOOK_URL (or target).');
+        }
+
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+        };
+        if (env.WEBHOOK_AUTH_HEADER?.trim()) {
+          headers.Authorization = env.WEBHOOK_AUTH_HEADER.trim();
+        }
+
+        const response = await fetchImpl(webhookUrl, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            event: 'timebox.session.expired',
+            alarm_id: alarm.alarm_id,
+            session_id: alarm.session_id,
+            title: alarm.title,
+            deadline_at: alarm.deadline_at,
+            delivery_mode: alarm.delivery_mode,
+            target_ai: alarm.target_ai,
+            resume_token: alarm.resume_token,
+            resume_link: alarm.resume_link,
+          }),
+        });
+
+        if (!response.ok) {
+          const body = redactSecrets(await response.text(), knownSecrets);
+          throw new Error(`Webhook delivery error (${response.status}): ${body}`);
+        }
+        return;
+      }
+    }
+  } catch (err) {
+    const rawMsg = err instanceof Error ? err.message : String(err);
+    throw new Error(redactSecrets(rawMsg, knownSecrets));
+  }
+}
 
 /**
  * Delivers a single check-in notification to Telegram, Discord, ntfy, or a generic webhook.

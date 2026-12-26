@@ -42,15 +42,22 @@ const expectedOperations = [
   { path: '/api/timebox/{session_id}/update', method: 'post', operationId: 'updateTimebox' },
   { path: '/api/timebox/{session_id}/finish', method: 'post', operationId: 'finishTimebox' },
   { path: '/api/resume', method: 'post', operationId: 'createResumeSnapshot' },
+  { path: '/api/resume/{resume_token}', method: 'get', operationId: 'getResumeContext' },
   { path: '/api/timebox/resume', method: 'post', operationId: 'resumeTimebox' },
   { path: '/api/checkins', method: 'post', operationId: 'scheduleCheckin' },
   { path: '/api/checkins/{checkin_id}', method: 'delete', operationId: 'cancelCheckin' },
+  { path: '/api/alarms', method: 'post', operationId: 'scheduleAlarm' },
+  { path: '/api/providers', method: 'post', operationId: 'registerAiProvider' },
+  { path: '/api/dispatch', method: 'post', operationId: 'dispatchAiMessage' },
+  { path: '/api/dispatch/{dispatch_id}', method: 'get', operationId: 'getDispatchStatus' },
+  { path: '/api/dispatch/{dispatch_id}', method: 'delete', operationId: 'cancelDispatch' },
 ];
 
 const paths = spec.paths || {};
+const expectedPathCount = new Set(expectedOperations.map((op) => op.path)).size;
 assert(
-  Object.keys(paths).length === expectedOperations.length,
-  `Expected ${expectedOperations.length} OpenAPI paths, found ${Object.keys(paths).length}`,
+  Object.keys(paths).length === expectedPathCount,
+  `Expected ${expectedPathCount} OpenAPI paths, found ${Object.keys(paths).length}`,
 );
 
 const schemas = spec.components?.schemas || {};

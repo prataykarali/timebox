@@ -12,7 +12,16 @@ binding = "TIMEBOX_KV"
 id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
 preview_id = "REPLACE_WITH_YOUR_PREVIEW_KV_NAMESPACE_ID"
 
-# Free-tier Cron Trigger: checks for due proactive check-ins every minute.
+# Durable Objects real alarm engine for Timebox Relay (fires independently of browser/chat state).
+[[durable_objects.bindings]]
+name = "TIMEBOX_ALARMS"
+class_name = "TimeboxAlarmDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TimeboxAlarmDO"]
+
+# Free-tier Cron Trigger: checks for due proactive check-ins and KV-fallback alarms every minute.
 [triggers]
 crons = ["* * * * *"]
 
@@ -23,8 +32,11 @@ DEFAULT_AI_CLIENT = "chatgpt"
 # Optional secrets — configure via `npx wrangler secret put <NAME>`:
 #   TIMEBOX_API_KEY      - Optional bearer token / X-API-Key to protect endpoints
 #   TELEGRAM_BOT_TOKEN   - Telegram Bot API token from @BotFather
-#   TELEGRAM_CHAT_ID     - Default Telegram chat ID for proactive check-ins
+#   TELEGRAM_CHAT_ID     - Default Telegram chat ID for proactive check-ins & alarms
 #   DISCORD_WEBHOOK_URL  - Default Discord incoming webhook URL
 #   NTFY_URL             - Default ntfy topic URL (e.g. https://ntfy.sh/your-secret-topic)
 #   WEBHOOK_URL          - Default generic JSON webhook URL
 #   WEBHOOK_AUTH_HEADER  - Optional Authorization header value for generic webhooks
+#   OPENAI_API_KEY       - Optional server-side OpenAI key for opt-in Level 3 api_dispatch
+#   ANTHROPIC_API_KEY    - Optional server-side Anthropic key for opt-in Level 3 api_dispatch
+#   GEMINI_API_KEY       - Optional server-side Google Gemini key for opt-in Level 3 api_dispatch

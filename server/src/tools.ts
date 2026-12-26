@@ -1,4 +1,18 @@
 import { buildCheckinPrompt, buildDeepLink, normalizeAIClient } from './deeplink.js';
+import {
+  CancelDispatchInput,
+  DispatchAiMessageInput,
+  GetDispatchStatusInput,
+  GetResumeContextInput,
+  RegisterAiProviderInput,
+  ScheduleAlarmInput,
+  handleCancelDispatch,
+  handleDispatchAiMessage,
+  handleGetDispatchStatus,
+  handleGetResumeContext,
+  handleRegisterAiProvider,
+  handleScheduleAlarm,
+} from './relay.js';
 import { computePacingPhase, getTime } from './time.js';
 import {
   AIClient,
@@ -1332,6 +1346,252 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'schedule_alarm',
+    description:
+      'Schedule an independent Timebox Relay deadline alarm (timebox.session.expired) via Cloudflare Durable Objects (with KV fallback). Fires even when the browser or AI chat is closed, delivering notifications with a Level 2 resume_link (default) or opt-in Level 3 api_dispatch.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        session_id: {
+          type: 'string',
+          description: 'Optional associated timebox session_id.',
+        },
+        title: {
+          type: 'string',
+          description: 'Short label for the alarm / session.',
+        },
+        deadline_at: {
+          type: 'string',
+          description: 'ISO-8601 future UTC timestamp when the alarm should fire.',
+        },
+        duration_minutes: {
+          type: 'number',
+          description: 'Minutes from now until the alarm fires (alternative to deadline_at).',
+        },
+        dedupe_id: {
+          type: 'string',
+          description: 'Optional idempotency key so duplicate schedule_alarm calls return the existing alarm.',
+        },
+        notify_channels: {
+          type: 'array',
+          items: {
+            type: 'string',
+            enum: ['telegram', 'discord', 'ntfy', 'webhook'],
+          },
+          description: 'Notification channels to deliver when the alarm expires.',
+        },
+        delivery_mode: {
+          type: 'string',
+          enum: ['resume_link', 'api_dispatch'],
+          description: 'Delivery level: resume_link (Level 2, default, safe) or api_dispatch (Level 3, requires explicit auto_execute opt-in and registered provider).',
+        },
+        target_ai: {
+          type: 'string',
+          enum: ['chatgpt', 'claude', 'gemini'],
+          description: 'Target AI client for the Level 2 resume_link (default: chatgpt).',
+        },
+        auto_execute: {
+          type: 'boolean',
+          description: 'Explicit opt-in flag required for Level 3 api_dispatch (default: false).',
+        },
+        prompt: {
+          type: 'string',
+          description: 'Optional continuation prompt (secrets are automatically redacted).',
+        },
+        objective: {
+          type: 'string',
+          description: 'Optional objective stored in the opaque resume snapshot.',
+        },
+        next_action: {
+          type: 'string',
+          description: 'Optional next action stored in the opaque resume snapshot.',
+        },
+        completed: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Optional completed items for the resume snapshot.',
+        },
+        unfinished: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Optional unfinished items for the resume snapshot.',
+        },
+        decisions: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Optional key decisions for the resume snapshot.',
+        },
+        resume_token: {
+          type: 'string',
+          description: 'Optional existing opaque tb_res_<random> resume token to attach.',
+        },
+        provider: {
+          type: 'string',
+          enum: ['openai', 'claude', 'gemini'],
+          description: 'Optional authorized AI provider for Level 3 api_dispatch.',
+        },
+        model: {
+          type: 'string',
+          description: 'Optional model override for Level 3 api_dispatch.',
+        },
+        max_tokens: {
+          type: 'number',
+          description: 'Optional max output token cap for Level 3 api_dispatch.',
+        },
+        max_retries: {
+          type: 'number',
+          description: 'Optional bounded retry count on transient delivery failures (0-5, default 3).',
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'dispatch_ai_message',
+    description:
+      'Level 3 opt-in server-side AI API dispatch (OpenAI Responses API, Anthropic Claude Messages API, or Google Gemini GenerateContent API). Requires explicit auto_execute: true and a previously authorized provider via register_ai_provider.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        provider: {
+          type: 'string',
+          enum: ['openai', 'claude', 'gemini'],
+          description: 'Authorized AI provider to invoke server-side.',
+        },
+        prompt: {
+          type: 'string',
+          description: 'Prompt to send to the provider API (or provide resume_token).',
+        },
+        resume_token: {
+          type: 'string',
+          description: 'Optional opaque tb_res_<random> token whose snapshot provides continuation context.',
+        },
+        system_prompt: {
+          type: 'string',
+          description: 'Optional system instruction for the dispatched call.',
+        },
+        model: {
+          type: 'string',
+          description: 'Optional model override.',
+        },
+        max_tokens: {
+          type: 'number',
+          description: 'Optional max output tokens (capped by provider guardrail and hard cap).',
+        },
+        auto_execute: {
+          type: 'boolean',
+          description: 'Must be explicitly true to execute a server-side AI API call.',
+        },
+        dedupe_id: {
+          type: 'string',
+          description: 'Optional idempotency key to prevent duplicate dispatches.',
+        },
+        session_id: {
+          type: 'string',
+          description: 'Optional associated timebox session_id.',
+        },
+        alarm_id: {
+          type: 'string',
+          description: 'Optional associated alarm_id.',
+        },
+      },
+      required: ['provider', 'auto_execute'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'get_dispatch_status',
+    description:
+      'Check the lifecycle status (queued, running, completed, failed, cancelled), provider metadata, result summary, or failure reason of a Timebox Relay AI dispatch job.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dispatch_id: {
+          type: 'string',
+          description: 'The dispatch_id returned by dispatch_ai_message or schedule_alarm.',
+        },
+      },
+      required: ['dispatch_id'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'cancel_dispatch',
+    description:
+      'Cancel a queued/scheduled autonomous AI dispatch or scheduled alarm so it will not execute.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dispatch_id: {
+          type: 'string',
+          description: 'The dispatch_id to cancel.',
+        },
+        alarm_id: {
+          type: 'string',
+          description: 'Optional alarm_id to cancel (also cancels any linked queued dispatch).',
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'register_ai_provider',
+    description:
+      'Register and authorize an AI provider (openai, claude, gemini) for Level 3 api_dispatch with explicit auto_execute opt-in, model, max_tokens, max_dispatches budget cap, and server-side key_ref (never accepts or echoes raw API keys).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        provider: {
+          type: 'string',
+          enum: ['openai', 'claude', 'gemini'],
+          description: 'AI provider identifier.',
+        },
+        enabled: {
+          type: 'boolean',
+          description: 'Whether the provider is enabled (default: true).',
+        },
+        auto_execute: {
+          type: 'boolean',
+          description: 'Explicit opt-in allowing autonomous Level 3 api_dispatch calls (default: false).',
+        },
+        model: {
+          type: 'string',
+          description: 'Default model ID for this provider.',
+        },
+        max_tokens: {
+          type: 'number',
+          description: 'Per-dispatch max output token guardrail (1-4096, default: 1024).',
+        },
+        max_dispatches: {
+          type: 'number',
+          description: 'Maximum number of dispatches allowed under this budget cap (1-100, default: 10).',
+        },
+        key_ref: {
+          type: 'string',
+          description: 'Server-side Worker secret name (OPENAI_API_KEY, ANTHROPIC_API_KEY, or GEMINI_API_KEY). Never pass raw API keys.',
+        },
+      },
+      required: ['provider'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'get_resume_context',
+    description:
+      'Retrieve the approved, secret-redacted continuation context and Level 2 resume_links for an opaque tb_res_<random> resume token with expiry validation.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        resume_token: {
+          type: 'string',
+          description: 'The opaque short-lived tb_res_<random> resume token.',
+        },
+      },
+      required: ['resume_token'],
+      additionalProperties: false,
+    },
+  },
 ];
 
 export async function dispatchTool(
@@ -1359,6 +1619,18 @@ export async function dispatchTool(
       return handleCreateResumeSnapshot(env, args as unknown as CreateResumeSnapshotInput, now);
     case 'resume_timebox':
       return handleResumeTimebox(env, args as unknown as ResumeTimeboxInput, now);
+    case 'schedule_alarm':
+      return handleScheduleAlarm(env, args as unknown as ScheduleAlarmInput, now);
+    case 'dispatch_ai_message':
+      return handleDispatchAiMessage(env, args as unknown as DispatchAiMessageInput, now);
+    case 'get_dispatch_status':
+      return handleGetDispatchStatus(env, args as unknown as GetDispatchStatusInput);
+    case 'cancel_dispatch':
+      return handleCancelDispatch(env, args as unknown as CancelDispatchInput, now);
+    case 'register_ai_provider':
+      return handleRegisterAiProvider(env, args as unknown as RegisterAiProviderInput, now);
+    case 'get_resume_context':
+      return handleGetResumeContext(env, args as unknown as GetResumeContextInput, now);
     default:
       throw new TimeboxError(`Unknown tool "${toolName}".`, 404, 'UNKNOWN_TOOL');
   }

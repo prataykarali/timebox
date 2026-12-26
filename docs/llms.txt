@@ -21,12 +21,12 @@ Large language models have no sense of wall-clock time. Ask for a 20-minute brai
    - **TIMEBOXED Sprint Receipt:** Exports privacy-safe `1080x680` PNG, SVG, or Markdown proof of work with zero private chat logs.
 2. **Local CLI & STDIO MCP Server (`cli/`, `npx timebox-mcp`):**
    - 1-line install for Claude Code (`claude mcp add timebox -- npx -y timebox-mcp`), Gemini CLI, Codex CLI, Cursor, Windsurf, VS Code, and Claude Desktop (`npx -y timebox-mcp init`).
-   - Direct terminal subcommands (`start`, `status`, `checkin`) sharing `~/.timebox/state.json`.
+   - Direct terminal subcommands (`start`, `status`, `checkin`) sharing `~/.timebox/state.json` and full parity across all 15 deterministic MCP tools (9 core + 6 Timebox Relay tools).
 3. **VS Code / Cursor Status-Bar Extension (`vscode-extension/`):**
    - Live status-bar sprint timer synced with `~/.timebox/state.json` and 50%/75%/100% phase alerts.
-4. **Connected Runtime V2.1 Cloudflare Worker (`server/`):**
-   - Zero-dependency TypeScript Worker on Cloudflare's free tier exposing Streamable HTTP MCP (`/mcp`) and OpenAPI 3.1 (`/openapi.json`) across **9 deterministic tools**: `get_time`, `start_timebox`, `check_timebox`, `update_timebox`, `finish_timebox`, `create_resume_snapshot`, `resume_timebox`, `schedule_checkin` (with `dedupe_id`), and `cancel_checkin`.
-   - KV + 1-minute Cron Triggers deliver proactive Telegram, Discord, ntfy, or webhook check-ins with 1-tap deep links back into ChatGPT, Claude, or Gemini.
+4. **Connected Runtime + Timebox Relay Cloudflare Worker (`server/`):**
+   - Zero-dependency TypeScript Worker on Cloudflare's free tier exposing Streamable HTTP MCP (`/mcp`) and OpenAPI 3.1 (`/openapi.json`) across **15 deterministic tools**: 9 core tools (`get_time`, `start_timebox`, `check_timebox`, `update_timebox`, `finish_timebox`, `create_resume_snapshot`, `resume_timebox`, `schedule_checkin` with `dedupe_id`, `cancel_checkin`) plus 6 Timebox Relay tools (`schedule_alarm`, `dispatch_ai_message`, `get_dispatch_status`, `cancel_dispatch`, `register_ai_provider`, `get_resume_context`).
+   - Cloudflare Durable Objects (`TimeboxAlarmDO`) real-time alarms with KV + 1-minute Cron fallback deliver proactive Telegram, Discord, ntfy, or webhook alerts with 1-tap `resume_link` deep links back into ChatGPT, Claude, or Gemini.
 5. **1-Click Web Launcher & Daily Presets (`docs/`, `skills/`):**
    - Instant prompt-only preview for ChatGPT, Claude, and Gemini web/mobile with zero install, plus dedicated presets for 20-Min Tutor, 45-Min Deep Work, 15-Min Mock Interview, and 1-Hr Accountability Check-In.
 
@@ -36,6 +36,23 @@ Large language models have no sense of wall-clock time. Ask for a 20-minute brai
 2. **15–70% — Focused Execution:** Tight, scannable interactive chunks (<30s read); parks tangents instead of burning budget.
 3. **70–90% — Wrap-Up & Verification:** Flags remaining time explicitly, stops opening new threads, and lands the highest-value deliverable.
 4. **90–100% — Finalization & `[Timebox: EXPIRED]` Hard Stop:** Cuts off rambling at `00:00`, enforces post-expiry anti-forgetting (`[Timebox: EXPIRED]`), records Honest Completion (`verified_complete`, `partial_verified`, `blocked`, `failed`, `stopped_unverified`), outputs a 3-bullet recap + Cross-Chat Resume handoff, and generates a shareable `TIMEBOXED` Sprint Receipt.
+
+## Timebox 2.0: Timebox Relay & Honest Platform Boundaries
+
+Timebox Relay adds a real-time Durable Objects alarm engine (`TimeboxAlarmDO`) and an AI Dispatch Router that strictly separates two delivery levels:
+
+- **Level 2 — `resume_link` (Default, Safe):** Fires `timebox.session.expired` independently of browser or chat state, delivers Telegram / Discord / ntfy / webhook push notifications with a 1-tap `resume_link` backed by an opaque, TTL-expiring `tb_res_<random>` token (`get_resume_context`). Requires zero API keys.
+- **Level 3 — `api_dispatch` (Explicit Opt-In):** Dispatches to official provider APIs — OpenAI Responses API (`/v1/responses`), Anthropic Claude Messages API (`/v1/messages`), or Google Gemini GenerateContent API (`generateContent`) — only when `auto_execute: true` is explicitly requested and the provider is authorized via `register_ai_provider` using server-side Worker secrets (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`) with `max_tokens` and `max_dispatches` budget guardrails.
+- **Honest Platform Boundaries:** No external server or MCP tool can inject an unprompted message into an existing consumer ChatGPT, Claude.ai, or Gemini web/mobile chat thread without user action. Default alarms use Level 2 `resume_link`; autonomous execution is strictly Level 3 `api_dispatch`.
+
+### Timebox Relay Tools (Identical Across CLI & Worker)
+
+- `schedule_alarm` (`POST /api/alarms`): Schedules a Durable Object real-time alarm (`TimeboxAlarmDO`) with `dedupe_id` idempotency, bounded retry backoff, `timebox.session.expired` notifications, and Level 2 `resume_link` or opt-in Level 3 `api_dispatch`.
+- `dispatch_ai_message` (`POST /api/dispatch`): Returns a safe Level 2 `resume_link` (default) or executes an opt-in Level 3 `api_dispatch` (`auto_execute: true`) via OpenAI Responses, Claude Messages, or Gemini GenerateContent APIs.
+- `get_dispatch_status` (`GET /api/dispatch/{dispatch_id}`): Returns dispatch lifecycle status (`queued`, `running`, `completed`, `failed`, `cancelled`) and response metadata.
+- `cancel_dispatch` (`DELETE /api/dispatch/{dispatch_id}`): Cancels a queued dispatch and its linked Durable Object alarm.
+- `register_ai_provider` (`POST /api/providers`): Authorizes a provider (`openai`, `claude`, `gemini`) referencing server-side secret names only (rejects raw API keys) with `max_tokens` and `max_dispatches` budget caps.
+- `get_resume_context` (`GET /api/resume/{resume_token}`): Returns redacted session resume context for an opaque `tb_res_<random>` token (410 on expiry).
 
 ## High-Intent Guides & Landing Pages
 

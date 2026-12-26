@@ -1,7 +1,20 @@
+import { TimeboxAlarmDO } from './alarm-do.js';
 import { isAuthorized } from './auth.js';
 import { handleMcpRequest } from './mcp.js';
 import { processDueCheckins } from './notifications.js';
 import { generateOpenApiSpec } from './openapi.js';
+import {
+  DispatchAiMessageInput,
+  RegisterAiProviderInput,
+  ScheduleAlarmInput,
+  handleCancelDispatch,
+  handleDispatchAiMessage,
+  handleGetDispatchStatus,
+  handleGetResumeContext,
+  handleRegisterAiProvider,
+  handleScheduleAlarm,
+  processDueAlarms,
+} from './relay.js';
 import {
   CreateResumeSnapshotInput,
   FinishTimeboxInput,
@@ -20,6 +33,8 @@ import {
   handleUpdateTimebox,
 } from './tools.js';
 import { Env, TimeboxError } from './types.js';
+
+export { TimeboxAlarmDO };
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -57,8 +72,9 @@ export async function handleFetch(request: Request, env: Env, now: Date = new Da
   if (request.method === 'GET' && path === '/') {
     return jsonResponse({
       name: 'timebox-server',
-      version: '2.1.0',
-      description: 'Real clock awareness, 4-phase pacing, Interruption Recovery, Cross-Chat Resume, and proactive check-ins for ChatGPT, Claude, and Gemini.',
+      version: '2.2.0',
+      description:
+        'Timebox 2.0 + Timebox Relay: real clock awareness, 4-phase pacing, Durable Objects alarm engine, Level 2 resume_link continuation, and opt-in Level 3 AI API dispatch.',
       endpoints: {
         mcp: `${url.origin}/mcp`,
         openapi: `${url.origin}/openapi.json`,
@@ -70,9 +86,15 @@ export async function handleFetch(request: Request, env: Env, now: Date = new Da
           update_timebox: 'POST /api/timebox/:session_id/update',
           finish_timebox: 'POST /api/timebox/:session_id/finish',
           create_resume_snapshot: 'POST /api/resume',
+          get_resume_context: 'GET /api/resume/:resume_token',
           resume_timebox: 'POST /api/timebox/resume',
           schedule_checkin: 'POST /api/checkins',
           cancel_checkin: 'DELETE /api/checkins/:checkin_id',
+          schedule_alarm: 'POST /api/alarms',
+          register_ai_provider: 'POST /api/providers',
+          dispatch_ai_message: 'POST /api/dispatch',
+          get_dispatch_status: 'GET /api/dispatch/:dispatch_id',
+          cancel_dispatch: 'DELETE /api/dispatch/:dispatch_id',
         },
       },
     });
@@ -85,6 +107,7 @@ export async function handleFetch(request: Request, env: Env, now: Date = new Da
       service: 'timebox-server',
       runtime_state: runtimeState,
       connection_state: runtimeState,
+      alarm_engine: env.TIMEBOX_ALARMS ? 'durable_object' : 'kv_fallback',
       timestamp: now.toISOString(),
     });
   }
@@ -131,6 +154,12 @@ export async function handleFetch(request: Request, env: Env, now: Date = new Da
       return jsonResponse(await handleCreateResumeSnapshot(env, body, now));
     }
 
+    const resumeContextMatch = path.match(/^\/api\/resume\/([^/]+)$/);
+    if (request.method === 'GET' && resumeContextMatch?.[1]) {
+      const resumeToken = decodeURIComponent(resumeContextMatch[1]);
+      return jsonResponse(await handleGetResumeContext(env, { resume_token: resumeToken }, now));
+    }
+
     const timeboxUpdateMatch = path.match(/^\/api\/timebox\/([^/]+)\/update$/);
     if (request.method === 'POST' && timeboxUpdateMatch?.[1]) {
       const sessionId = decodeURIComponent(timeboxUpdateMatch[1]);
@@ -163,6 +192,33 @@ export async function handleFetch(request: Request, env: Env, now: Date = new Da
       return jsonResponse(await handleCancelCheckin(env, { checkin_id: checkinId }, now));
     }
 
+    // Timebox Relay REST endpoints
+    if (request.method === 'POST' && path === '/api/alarms') {
+      const body = await parseJsonBody<ScheduleAlarmInput>(request);
+      return jsonResponse(await handleScheduleAlarm(env, body, now));
+    }
+
+    if (request.method === 'POST' && path === '/api/providers') {
+      const body = await parseJsonBody<RegisterAiProviderInput>(request);
+      return jsonResponse(await handleRegisterAiProvider(env, body, now));
+    }
+
+    if (request.method === 'POST' && path === '/api/dispatch') {
+      const body = await parseJsonBody<DispatchAiMessageInput>(request);
+      return jsonResponse(await handleDispatchAiMessage(env, body, now));
+    }
+
+    const dispatchMatch = path.match(/^\/api\/dispatch\/([^/]+)$/);
+    if (dispatchMatch?.[1]) {
+      const dispatchId = decodeURIComponent(dispatchMatch[1]);
+      if (request.method === 'GET') {
+        return jsonResponse(await handleGetDispatchStatus(env, { dispatch_id: dispatchId }));
+      }
+      if (request.method === 'DELETE') {
+        return jsonResponse(await handleCancelDispatch(env, { dispatch_id: dispatchId }, now));
+      }
+    }
+
     return jsonResponse({ error: `Route not found: ${request.method} ${path}`, code: 'NOT_FOUND' }, 404);
   } catch (err) {
     if (err instanceof TimeboxError) {
@@ -186,6 +242,6 @@ export default {
   },
 
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(processDueCheckins(env));
+    ctx.waitUntil(Promise.all([processDueCheckins(env), processDueAlarms(env)]));
   },
 };

@@ -176,3 +176,29 @@ When running in prompt-only / standalone mode without a real wall-clock tool (MC
 3. **Use transparent turn-budget mapping** (e.g., ~2–3 minutes per interactive turn, so a 25-minute sprint ≈ 10 turns: Turns 1–2 `0–15%` Roadmap, Turns 3–7 `15–70%` Focus, Turns 8–9 `70–90%` Wrap-up, Turn 10 `90–100%` Finalization / Hard Expiry).
 4. **Enforce the exact same 5 Rules, Scope Ladder, Smart Tangent Intelligence, Deadline Negotiation, and Honest Completion** at the end of the turn budget.
 5. If the user requests a proactive reminder without connected tools, explain briefly that live pings require `npx timebox-mcp` or the Timebox server and output a copyable reminder note instead.
+
+---
+
+## 9. Timebox Relay — Independent Alarms & AI Dispatch
+
+> *"Even when your AI stops listening, Timebox keeps the clock running. And when the time comes, it knows who to notify and which AI to call."*
+
+Timebox Relay extends Timebox 2.0 with an authoritative background alarm engine (Cloudflare Durable Objects `TimeboxAlarmDO`, with KV/local fallback) and a strictly separated 2-level delivery router:
+
+### Honest Platform Boundaries
+- **Skills alone cannot wake up ChatGPT, Claude, or Gemini web/mobile apps in the background.** Prompt-only instructions only run while an active chat turn is in progress.
+- **Level 2 (`resume_link` — Default, Safe):** When an independent alarm fires (`timebox.session.expired`), Timebox Relay delivers a real background alert (`Telegram`, `ntfy`, `Discord`, or `webhook`) containing a **1-tap continuation link** (`resume_link`) for `chatgpt`, `claude`, or `gemini` backed by an opaque short-lived `tb_res_<random>` token. No secrets or raw API keys are ever placed in URLs or tokens.
+- **Level 3 (`api_dispatch` — Explicit Opt-In Only):** Executes a **new server-side API-backed model call** (`OpenAI Responses API`, `Anthropic Claude Messages API`, or `Google Gemini GenerateContent API`) using server-side credentials. It does **not** inject messages into an existing ChatGPT/Claude/Gemini browser tab or mobile app session.
+
+### Strict Opt-In & Security Guardrails
+- Alarm notifications **never** silently trigger an `api_dispatch` call. Level 3 requires **both** `auto_execute: true` and an explicitly authorized provider via `register_ai_provider`.
+- Provider API keys live **exclusively** in server-side Worker secrets / environment variables (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`) — **never** in `SKILL.md`, prompts, URLs, resume tokens, or API responses.
+- Every dispatch enforces `max_tokens`, `max_dispatches` budget caps, idempotency (`dedupe_id`), and cancellable job states (`queued`, `running`, `completed`, `failed`, `cancelled`).
+
+### Timebox Relay Tools
+1. **`schedule_alarm`** — Schedule an independent `timebox.session.expired` alarm with `dedupe_id` idempotency, `notify_channels`, `delivery_mode` (`resume_link` | `api_dispatch`), `target_ai`, and continuation context.
+2. **`get_resume_context`** — Retrieve the approved, secret-redacted continuation context and Level 2 `resume_links` for an opaque `tb_res_<random>` token.
+3. **`register_ai_provider`** — Register/authorize `openai`, `claude`, or `gemini` with explicit `auto_execute`, model, `max_tokens`, `max_dispatches`, and server-side `key_ref`.
+4. **`dispatch_ai_message`** — Invoke an authorized provider API server-side (Level 3) with strict opt-in and budget guardrails.
+5. **`get_dispatch_status`** — Inspect lifecycle status (`queued`, `running`, `completed`, `failed`, `cancelled`) and output summary or error.
+6. **`cancel_dispatch`** — Cancel a queued autonomous dispatch or scheduled alarm before it executes.

@@ -13,18 +13,26 @@ You are operating in **Timebox 2.0 mode**. Respect the user's deadline ruthlessl
 
 ---
 
-## Core Tools (When Timebox MCP Is Connected)
+## Core & Timebox Relay Tools (When Timebox MCP Is Connected)
 
-1. **`get_time`** — Check current UTC and local IANA timezone time.
-2. **`start_timebox`** — Start a timed session (`title`, `duration_minutes`, optional `goal`, `timezone`). Save `session_id`.
-3. **`check_timebox`** — Check elapsed/remaining time, percent elapsed, and pacing phase for `session_id`.
-4. **`schedule_checkin`** — Schedule a proactive ping (`message`, `prompt`, `delay_minutes` or `trigger_at`, `ai_client: "claude"`, optional `channel`, `target`).
-5. **`cancel_checkin`** — Cancel a scheduled check-in by `checkin_id`.
+This skill is a **thin adapter** to the Timebox Relay runtime (`core/PROTOCOL.md`).
+1. **Session & Clock:** `get_time`, `start_timebox`, `check_timebox`, `update_timebox` (`pause`/`resume`/`extend`/`replan`), `finish_timebox`, `create_resume_snapshot`, `resume_timebox`.
+2. **Check-Ins:** `schedule_checkin`, `cancel_checkin`.
+3. **Timebox Relay (Independent Alarms & Dispatch):**
+   - **`schedule_alarm`** — Schedule an independent `timebox.session.expired` alarm (`deadline_at` or `duration_minutes`, `dedupe_id`, `notify_channels`, `delivery_mode`: `resume_link` default or opt-in `api_dispatch`, `target_ai: "claude"`).
+   - **`get_resume_context`** — Restore approved continuation context from an opaque `tb_res_<random>` token.
+   - **`register_ai_provider`** — Explicitly authorize `openai`, `claude`, or `gemini` with `auto_execute`, `max_tokens`/`max_dispatches` caps, and server-side `key_ref` (never pass raw API keys).
+   - **`dispatch_ai_message`** / **`get_dispatch_status`** / **`cancel_dispatch`** — Opt-in Level 3 server-side API dispatch, status polling, and cancellation.
+
+### Honest Platform Boundaries (Relay)
+- **Skills alone cannot wake up Claude, ChatGPT, or Gemini web/mobile apps in the background.**
+- **Level 2 (`resume_link`, default):** Delivers a real background alert (`Telegram`, `ntfy`, `Discord`) with a 1-tap continuation link backed by an opaque `tb_res_<random>` token.
+- **Level 3 (`api_dispatch`, opt-in only):** Executes a **new server-side API-backed model call** using server-side Worker/env credentials — it does **not** inject into an existing browser tab. Never place API keys in prompts, URLs, or this skill.
 
 ### Tool Call Cadence
-- **On start:** Call `start_timebox` immediately when the user gives a duration (if omitted, suggest 15, 25, or 45 minutes and start once confirmed).
+- **On start:** Call `start_timebox` immediately when the user gives a duration (if omitted, suggest 15, 25, or 45 minutes and start once confirmed). Optionally call `schedule_alarm` for a real background expiry alert.
 - **Every substantive turn:** Call `check_timebox(session_id)` before replying to anchor to the real clock and phase.
-- **Reminders:** Call `get_time` if relative time is needed, then `schedule_checkin` (`ai_client: "claude"`).
+- **Resuming:** When given a `tb_res_<random>` token, call `get_resume_context` or `resume_timebox` immediately.
 
 ---
 

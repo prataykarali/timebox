@@ -8,9 +8,9 @@ export function generateOpenApiSpec(baseUrl: string): Record<string, unknown> {
     openapi: '3.1.0',
     info: {
       title: 'Timebox API',
-      version: '2.1.0',
+      version: '2.2.0',
       description:
-        'Real wall-clock awareness, Timebox 2.0 4-phase time-budgeted pacing (0-15% roadmap, 15-70% focus, 70-90% wrap-up, 90-100% finalization, 100% hard stop), Interruption Recovery (pause/resume/extend/replan), Honest Completion, Cross-Chat Resume tokens, and proactive scheduled check-ins with deduplication and 1-tap AI deep links.',
+        'Timebox 2.0 + Timebox Relay: real wall-clock awareness, 4-phase time-budgeted pacing (0-15% roadmap, 15-70% focus, 70-90% wrap-up, 90-100% finalization, 100% hard stop), Interruption Recovery, Honest Completion, Cross-Chat Resume tokens, Cloudflare Durable Objects real alarm engine, Level 2 resume_link delivery, and opt-in Level 3 server-side AI API dispatch.',
     },
     servers: [
       {
@@ -387,6 +387,209 @@ export function generateOpenApiSpec(baseUrl: string): Record<string, unknown> {
           },
           required: ['error'],
         },
+        ScheduleAlarmRequest: {
+          type: 'object',
+          properties: {
+            session_id: { type: 'string' },
+            title: { type: 'string' },
+            deadline_at: { type: 'string', format: 'date-time' },
+            duration_minutes: { type: 'number' },
+            dedupe_id: { type: 'string' },
+            notify_channels: {
+              type: 'array',
+              items: { type: 'string', enum: ['telegram', 'discord', 'ntfy', 'webhook'] },
+            },
+            delivery_mode: { type: 'string', enum: ['resume_link', 'api_dispatch'] },
+            target_ai: { type: 'string', enum: ['chatgpt', 'claude', 'gemini'] },
+            auto_execute: { type: 'boolean' },
+            prompt: { type: 'string' },
+            objective: { type: 'string' },
+            next_action: { type: 'string' },
+            completed: { type: 'array', items: { type: 'string' } },
+            unfinished: { type: 'array', items: { type: 'string' } },
+            decisions: { type: 'array', items: { type: 'string' } },
+            resume_token: { type: 'string' },
+            provider: { type: 'string', enum: ['openai', 'claude', 'gemini'] },
+            model: { type: 'string' },
+            max_tokens: { type: 'integer' },
+            max_retries: { type: 'integer' },
+          },
+        },
+        ScheduledAlarm: {
+          type: 'object',
+          properties: {
+            alarm_id: { type: 'string' },
+            event: { type: 'string', enum: ['timebox.session.expired'] },
+            session_id: { type: 'string' },
+            title: { type: 'string' },
+            deadline_at: { type: 'string', format: 'date-time' },
+            created_at: { type: 'string', format: 'date-time' },
+            status: { type: 'string', enum: ['scheduled', 'firing', 'fired', 'failed', 'cancelled'] },
+            delivery_mode: { type: 'string', enum: ['resume_link', 'api_dispatch'] },
+            target_ai: { type: 'string', enum: ['chatgpt', 'claude', 'gemini'] },
+            auto_execute: { type: 'boolean' },
+            notify_channels: {
+              type: 'array',
+              items: { type: 'string', enum: ['telegram', 'discord', 'ntfy', 'webhook'] },
+            },
+            resume_token: { type: 'string' },
+            resume_link: { type: 'string', format: 'uri' },
+            prompt: { type: 'string' },
+            provider: { type: 'string', enum: ['openai', 'claude', 'gemini'] },
+            model: { type: 'string' },
+            max_tokens: { type: 'integer' },
+            dispatch_id: { type: 'string' },
+            dedupe_id: { type: 'string' },
+            deduplicated: { type: 'boolean' },
+            engine: { type: 'string', enum: ['durable_object', 'kv_fallback'] },
+            attempts: { type: 'integer' },
+            max_retries: { type: 'integer' },
+            fired_at: { type: 'string', format: 'date-time' },
+            cancelled_at: { type: 'string', format: 'date-time' },
+            last_error: { type: 'string' },
+          },
+          required: [
+            'alarm_id',
+            'event',
+            'title',
+            'deadline_at',
+            'created_at',
+            'status',
+            'delivery_mode',
+            'target_ai',
+            'auto_execute',
+            'notify_channels',
+            'resume_token',
+            'resume_link',
+            'engine',
+            'attempts',
+            'max_retries',
+          ],
+        },
+        RegisterAiProviderRequest: {
+          type: 'object',
+          properties: {
+            provider: { type: 'string', enum: ['openai', 'claude', 'gemini'] },
+            enabled: { type: 'boolean' },
+            auto_execute: { type: 'boolean' },
+            model: { type: 'string' },
+            max_tokens: { type: 'integer' },
+            max_dispatches: { type: 'integer' },
+            key_ref: { type: 'string', description: 'Server-side secret name (never raw API key).' },
+          },
+          required: ['provider'],
+        },
+        RegisteredAIProvider: {
+          type: 'object',
+          properties: {
+            provider: { type: 'string', enum: ['openai', 'claude', 'gemini'] },
+            enabled: { type: 'boolean' },
+            auto_execute: { type: 'boolean' },
+            model: { type: 'string' },
+            max_tokens: { type: 'integer' },
+            max_dispatches: { type: 'integer' },
+            dispatches_used: { type: 'integer' },
+            key_ref: { type: 'string' },
+            has_server_key: { type: 'boolean' },
+            registered_at: { type: 'string', format: 'date-time' },
+            updated_at: { type: 'string', format: 'date-time' },
+          },
+          required: [
+            'provider',
+            'enabled',
+            'auto_execute',
+            'model',
+            'max_tokens',
+            'max_dispatches',
+            'dispatches_used',
+            'key_ref',
+            'has_server_key',
+            'registered_at',
+            'updated_at',
+          ],
+        },
+        DispatchAiMessageRequest: {
+          type: 'object',
+          properties: {
+            provider: { type: 'string', enum: ['openai', 'claude', 'gemini'] },
+            prompt: { type: 'string' },
+            resume_token: { type: 'string' },
+            system_prompt: { type: 'string' },
+            model: { type: 'string' },
+            max_tokens: { type: 'integer' },
+            auto_execute: { type: 'boolean' },
+            dedupe_id: { type: 'string' },
+            session_id: { type: 'string' },
+            alarm_id: { type: 'string' },
+          },
+          required: ['provider', 'auto_execute'],
+        },
+        DispatchJob: {
+          type: 'object',
+          properties: {
+            dispatch_id: { type: 'string' },
+            provider: { type: 'string', enum: ['openai', 'claude', 'gemini'] },
+            model: { type: 'string' },
+            delivery_mode: { type: 'string', enum: ['api_dispatch'] },
+            status: { type: 'string', enum: ['queued', 'running', 'completed', 'failed', 'cancelled'] },
+            auto_execute: { type: 'boolean' },
+            max_tokens: { type: 'integer' },
+            prompt_preview: { type: 'string' },
+            session_id: { type: 'string' },
+            alarm_id: { type: 'string' },
+            resume_token: { type: 'string' },
+            dedupe_id: { type: 'string' },
+            deduplicated: { type: 'boolean' },
+            created_at: { type: 'string', format: 'date-time' },
+            started_at: { type: 'string', format: 'date-time' },
+            completed_at: { type: 'string', format: 'date-time' },
+            cancelled_at: { type: 'string', format: 'date-time' },
+            result_summary: { type: 'string' },
+            provider_response_id: { type: 'string' },
+            error: { type: 'string' },
+          },
+          required: [
+            'dispatch_id',
+            'provider',
+            'model',
+            'delivery_mode',
+            'status',
+            'auto_execute',
+            'max_tokens',
+            'prompt_preview',
+            'created_at',
+          ],
+        },
+        CancelDispatchResult: {
+          type: 'object',
+          properties: {
+            cancelled: { type: 'boolean' },
+            status: { type: 'string', enum: ['cancelled', 'completed', 'failed'] },
+            dispatch: { $ref: '#/components/schemas/DispatchJob' },
+            alarm: { $ref: '#/components/schemas/ScheduledAlarm' },
+          },
+          required: ['cancelled', 'status'],
+        },
+        ResumeContextResult: {
+          type: 'object',
+          properties: {
+            resume_token: { type: 'string' },
+            valid: { type: 'boolean' },
+            expires_at: { type: 'string', format: 'date-time' },
+            runtime_state: { type: 'string', enum: ['connected', 'degraded', 'expired'] },
+            connection_state: { type: 'string', enum: ['connected', 'degraded', 'expired'] },
+            snapshot: { $ref: '#/components/schemas/ResumeSnapshot' },
+            resume_links: {
+              type: 'object',
+              properties: {
+                chatgpt: { type: 'string', format: 'uri' },
+                claude: { type: 'string', format: 'uri' },
+                gemini: { type: 'string', format: 'uri' },
+              },
+            },
+          },
+          required: ['resume_token', 'valid', 'expires_at', 'runtime_state', 'connection_state', 'snapshot', 'resume_links'],
+        },
       },
     },
     paths: {
@@ -737,6 +940,223 @@ export function generateOpenApiSpec(baseUrl: string): Record<string, unknown> {
             },
             '404': {
               description: 'Check-in not found',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ErrorResponse' },
+                },
+              },
+            },
+          },
+        },
+      },
+      '/api/resume/{resume_token}': {
+        get: {
+          operationId: 'getResumeContext',
+          summary: 'Retrieve approved continuation context and Level 2 resume_links for an opaque tb_res_<random> token',
+          parameters: [
+            {
+              name: 'resume_token',
+              in: 'path',
+              required: true,
+              description: 'Opaque tb_res_<random> resume token.',
+              schema: { type: 'string' },
+            },
+          ],
+          responses: {
+            '200': {
+              description: 'Approved resume context and Level 2 continuation links',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ResumeContextResult' },
+                },
+              },
+            },
+            '404': {
+              description: 'Resume token not found',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ErrorResponse' },
+                },
+              },
+            },
+            '410': {
+              description: 'Resume token expired',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ErrorResponse' },
+                },
+              },
+            },
+          },
+        },
+      },
+      '/api/alarms': {
+        post: {
+          operationId: 'scheduleAlarm',
+          summary: 'Schedule an independent Timebox Relay deadline alarm (timebox.session.expired)',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ScheduleAlarmRequest' },
+              },
+            },
+          },
+          responses: {
+            '200': {
+              description: 'Scheduled alarm with Level 2 resume_link and optional queued dispatch_id',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ScheduledAlarm' },
+                },
+              },
+            },
+            '400': {
+              description: 'Validation error',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ErrorResponse' },
+                },
+              },
+            },
+            '403': {
+              description: 'Opt-in or provider authorization required for api_dispatch',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ErrorResponse' },
+                },
+              },
+            },
+          },
+        },
+      },
+      '/api/providers': {
+        post: {
+          operationId: 'registerAiProvider',
+          summary: 'Register and authorize an AI provider for opt-in Level 3 api_dispatch',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/RegisterAiProviderRequest' },
+              },
+            },
+          },
+          responses: {
+            '200': {
+              description: 'Registered provider configuration (never echoes secrets)',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/RegisteredAIProvider' },
+                },
+              },
+            },
+            '400': {
+              description: 'Validation error or raw secret rejected',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ErrorResponse' },
+                },
+              },
+            },
+          },
+        },
+      },
+      '/api/dispatch': {
+        post: {
+          operationId: 'dispatchAiMessage',
+          summary: 'Invoke an explicitly opted-in, authorized AI provider API server-side (Level 3)',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/DispatchAiMessageRequest' },
+              },
+            },
+          },
+          responses: {
+            '200': {
+              description: 'Dispatch job status and result summary',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/DispatchJob' },
+                },
+              },
+            },
+            '403': {
+              description: 'Opt-in or provider authorization required',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ErrorResponse' },
+                },
+              },
+            },
+            '429': {
+              description: 'Dispatch budget cap exceeded',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ErrorResponse' },
+                },
+              },
+            },
+          },
+        },
+      },
+      '/api/dispatch/{dispatch_id}': {
+        get: {
+          operationId: 'getDispatchStatus',
+          summary: 'Get lifecycle status and result summary of an AI dispatch job',
+          parameters: [
+            {
+              name: 'dispatch_id',
+              in: 'path',
+              required: true,
+              description: 'The dispatch_id returned by dispatchAiMessage or scheduleAlarm.',
+              schema: { type: 'string' },
+            },
+          ],
+          responses: {
+            '200': {
+              description: 'Current dispatch job record',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/DispatchJob' },
+                },
+              },
+            },
+            '404': {
+              description: 'Dispatch job not found',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ErrorResponse' },
+                },
+              },
+            },
+          },
+        },
+        delete: {
+          operationId: 'cancelDispatch',
+          summary: 'Cancel a queued/scheduled autonomous AI dispatch or alarm',
+          parameters: [
+            {
+              name: 'dispatch_id',
+              in: 'path',
+              required: true,
+              description: 'The dispatch_id (or alarm_id) to cancel.',
+              schema: { type: 'string' },
+            },
+          ],
+          responses: {
+            '200': {
+              description: 'Cancelled dispatch and/or linked alarm',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/CancelDispatchResult' },
+                },
+              },
+            },
+            '404': {
+              description: 'Dispatch job or alarm not found',
               content: {
                 'application/json': {
                   schema: { $ref: '#/components/schemas/ErrorResponse' },

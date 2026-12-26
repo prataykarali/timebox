@@ -193,6 +193,12 @@ describe('MCP Streamable HTTP endpoint (/mcp)', () => {
       'finish_timebox',
       'create_resume_snapshot',
       'resume_timebox',
+      'schedule_alarm',
+      'dispatch_ai_message',
+      'get_dispatch_status',
+      'cancel_dispatch',
+      'register_ai_provider',
+      'get_resume_context',
     ]);
 
     // tools/call -> get_time

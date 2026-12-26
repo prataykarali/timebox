@@ -1,3 +1,4 @@
+import { redactSecrets } from './security.js';
 import { AIClient, TimeboxError } from './types.js';
 
 const CLIENT_BASE_URLS: Record<AIClient, string> = {
@@ -28,9 +29,36 @@ export function normalizeAIClient(client?: string, fallback: AIClient = 'chatgpt
 export function buildCheckinPrompt(message: string, prompt?: string): string {
   const trimmedPrompt = prompt?.trim();
   if (trimmedPrompt) {
-    return trimmedPrompt;
+    return redactSecrets(trimmedPrompt);
   }
-  return `Timebox check-in: ${message.trim()}. Help me pick this up right now with a focused timebox.`;
+  return redactSecrets(
+    `Timebox check-in: ${message.trim()}. Help me pick this up right now with a focused timebox.`,
+  );
+}
+
+export function buildResumePrompt(options: {
+  resumeToken: string;
+  objective?: string;
+  nextAction?: string;
+  customPrompt?: string;
+}): string {
+  const safeToken = options.resumeToken.trim();
+  const custom = options.customPrompt?.trim();
+  if (custom) {
+    const safeCustom = redactSecrets(custom);
+    return safeCustom.includes(safeToken)
+      ? safeCustom
+      : `${safeCustom}\n\nResume token: ${safeToken} (call get_resume_context or resume_timebox with this token).`;
+  }
+
+  const objectivePart = options.objective?.trim()
+    ? ` on "${redactSecrets(options.objective.trim())}"`
+    : '';
+  const nextActionPart = options.nextAction?.trim()
+    ? ` Next action: ${redactSecrets(options.nextAction.trim())}.`
+    : '';
+
+  return `Continue my Timebox session${objectivePart} using resume token ${safeToken}. Call get_resume_context(resume_token="${safeToken}") to restore the approved snapshot.${nextActionPart}`;
 }
 
 /**
@@ -38,7 +66,19 @@ export function buildCheckinPrompt(message: string, prompt?: string): string {
  */
 export function buildDeepLink(client: AIClient, prompt: string): string {
   const baseUrl = CLIENT_BASE_URLS[client];
-  return `${baseUrl}${encodeURIComponent(prompt)}`;
+  return `${baseUrl}${encodeURIComponent(redactSecrets(prompt))}`;
+}
+
+export function buildResumeLink(
+  client: AIClient,
+  options: {
+    resumeToken: string;
+    objective?: string;
+    nextAction?: string;
+    customPrompt?: string;
+  },
+): string {
+  return buildDeepLink(client, buildResumePrompt(options));
 }
 
 export function getClientDisplayName(client: AIClient): string {

@@ -1,5 +1,20 @@
 import crypto from 'node:crypto';
 import { buildCheckinPrompt, buildDeepLink, normalizeAIClient } from './deeplink.js';
+import {
+  CancelDispatchInput,
+  DispatchAiMessageInput,
+  GetDispatchStatusInput,
+  GetResumeContextInput,
+  LocalRelayRuntimeOptions,
+  RegisterAiProviderInput,
+  ScheduleAlarmInput,
+  handleCancelDispatch,
+  handleDispatchAiMessage,
+  handleGetDispatchStatus,
+  handleGetResumeContext,
+  handleRegisterAiProvider,
+  handleScheduleAlarm,
+} from './relay.js';
 import { StateStore } from './store.js';
 import { computePacingPhase, getTime } from './time.js';
 import {
@@ -222,6 +237,8 @@ export function resolveLocalChannel(requested?: string): LocalNotificationChanne
 export interface ToolEnvConfig {
   defaultTimezone?: string;
   defaultAIClient?: string;
+  envMap?: Record<string, string | undefined>;
+  fetchImpl?: typeof fetch;
 }
 
 function getDefaultTimezone(config?: ToolEnvConfig): string {
@@ -1256,7 +1273,141 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'schedule_alarm',
+    description:
+      'Schedule an independent Timebox Relay deadline alarm (timebox.session.expired) with dedupe_id idempotency, Level 2 resume_link (default), or opt-in Level 3 api_dispatch.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        session_id: { type: 'string', description: 'Optional associated timebox session_id.' },
+        title: { type: 'string', description: 'Short label for the alarm / session.' },
+        deadline_at: { type: 'string', description: 'ISO-8601 future UTC timestamp.' },
+        duration_minutes: { type: 'number', description: 'Minutes from now until expiry.' },
+        dedupe_id: { type: 'string', description: 'Optional idempotency key.' },
+        notify_channels: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Notification channels to trigger on expiry.',
+        },
+        delivery_mode: {
+          type: 'string',
+          enum: ['resume_link', 'api_dispatch'],
+          description: 'Delivery level: resume_link (Level 2, default) or api_dispatch (Level 3, opt-in).',
+        },
+        target_ai: {
+          type: 'string',
+          enum: ['chatgpt', 'claude', 'gemini'],
+          description: 'Target AI client for Level 2 resume_link.',
+        },
+        auto_execute: {
+          type: 'boolean',
+          description: 'Explicit opt-in flag required for Level 3 api_dispatch (default: false).',
+        },
+        prompt: { type: 'string', description: 'Optional continuation prompt.' },
+        objective: { type: 'string', description: 'Optional objective for resume snapshot.' },
+        next_action: { type: 'string', description: 'Optional next action for resume snapshot.' },
+        completed: { type: 'array', items: { type: 'string' } },
+        unfinished: { type: 'array', items: { type: 'string' } },
+        decisions: { type: 'array', items: { type: 'string' } },
+        resume_token: { type: 'string', description: 'Optional existing tb_res_<random> token.' },
+        provider: { type: 'string', enum: ['openai', 'claude', 'gemini'] },
+        model: { type: 'string' },
+        max_tokens: { type: 'number' },
+        max_retries: { type: 'number' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'dispatch_ai_message',
+    description:
+      'Level 3 opt-in server-side AI API dispatch (OpenAI Responses API, Claude Messages API, or Gemini GenerateContent API). Requires explicit auto_execute: true and prior provider authorization via register_ai_provider.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        provider: { type: 'string', enum: ['openai', 'claude', 'gemini'] },
+        prompt: { type: 'string' },
+        resume_token: { type: 'string' },
+        system_prompt: { type: 'string' },
+        model: { type: 'string' },
+        max_tokens: { type: 'number' },
+        auto_execute: { type: 'boolean' },
+        dedupe_id: { type: 'string' },
+        session_id: { type: 'string' },
+        alarm_id: { type: 'string' },
+      },
+      required: ['provider', 'auto_execute'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'get_dispatch_status',
+    description:
+      'Check the lifecycle status (queued, running, completed, failed, cancelled) and output summary of an AI dispatch job.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dispatch_id: { type: 'string', description: 'The dispatch_id to inspect.' },
+      },
+      required: ['dispatch_id'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'cancel_dispatch',
+    description:
+      'Cancel a queued/scheduled autonomous AI dispatch or scheduled alarm so it will not execute.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dispatch_id: { type: 'string' },
+        alarm_id: { type: 'string' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'register_ai_provider',
+    description:
+      'Register and authorize an AI provider (openai, claude, gemini) with explicit auto_execute opt-in, model, max_tokens / max_dispatches guardrails, and server-side key_ref (never accepts raw API keys).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        provider: { type: 'string', enum: ['openai', 'claude', 'gemini'] },
+        enabled: { type: 'boolean' },
+        auto_execute: { type: 'boolean' },
+        model: { type: 'string' },
+        max_tokens: { type: 'number' },
+        max_dispatches: { type: 'number' },
+        key_ref: { type: 'string' },
+      },
+      required: ['provider'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'get_resume_context',
+    description:
+      'Retrieve the approved, secret-redacted continuation context and Level 2 resume_links for an opaque tb_res_<random> resume token.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        resume_token: { type: 'string', description: 'Opaque tb_res_<random> token.' },
+      },
+      required: ['resume_token'],
+      additionalProperties: false,
+    },
+  },
 ];
+
+function toRelayOptions(config?: ToolEnvConfig): LocalRelayRuntimeOptions {
+  return {
+    envMap: config?.envMap,
+    fetchImpl: config?.fetchImpl,
+    defaultAIClient: config?.defaultAIClient,
+  };
+}
 
 export function dispatchTool(
   store: StateStore,
@@ -1265,6 +1416,7 @@ export function dispatchTool(
   now: Date = new Date(),
   config?: ToolEnvConfig,
 ): unknown {
+  const relayOptions = toRelayOptions(config);
   switch (toolName) {
     case 'get_time':
       return handleGetTime(args as unknown as GetTimeInput, now, config);
@@ -1284,7 +1436,41 @@ export function dispatchTool(
       return handleCreateResumeSnapshot(store, args as unknown as CreateResumeSnapshotInput, now);
     case 'resume_timebox':
       return handleResumeTimebox(store, args as unknown as ResumeTimeboxInput, now, config);
+    case 'schedule_alarm':
+      return handleScheduleAlarm(store, args as unknown as ScheduleAlarmInput, now, relayOptions);
+    case 'get_dispatch_status':
+      return handleGetDispatchStatus(store, args as unknown as GetDispatchStatusInput);
+    case 'cancel_dispatch':
+      return handleCancelDispatch(store, args as unknown as CancelDispatchInput, now);
+    case 'register_ai_provider':
+      return handleRegisterAiProvider(store, args as unknown as RegisterAiProviderInput, now, relayOptions);
+    case 'get_resume_context':
+      return handleGetResumeContext(store, args as unknown as GetResumeContextInput, now, relayOptions);
+    case 'dispatch_ai_message':
+      throw new TimeboxError(
+        'Tool "dispatch_ai_message" performs an async network call; invoke via dispatchToolAsync or STDIO MCP.',
+        400,
+        'ASYNC_TOOL_REQUIRED',
+      );
     default:
       throw new TimeboxError(`Unknown tool "${toolName}".`, 404, 'UNKNOWN_TOOL');
   }
+}
+
+export async function dispatchToolAsync(
+  store: StateStore,
+  toolName: string,
+  args: Record<string, unknown> = {},
+  now: Date = new Date(),
+  config?: ToolEnvConfig,
+): Promise<unknown> {
+  if (toolName === 'dispatch_ai_message') {
+    return handleDispatchAiMessage(
+      store,
+      args as unknown as DispatchAiMessageInput,
+      now,
+      toRelayOptions(config),
+    );
+  }
+  return dispatchTool(store, toolName, args, now, config);
 }
