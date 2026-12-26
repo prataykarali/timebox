@@ -25,6 +25,18 @@
 
 ---
 
+## ⚡ 1-Click Launch (No Install)
+
+Experience **Timebox** in **5 seconds** right inside your browser or mobile app — zero installs, zero API keys, zero setup. Pick a duration & custom goal in the **[Live 1-Click Launcher (`prataykarali.github.io/timebox`)](https://prataykarali.github.io/timebox/#quick-launch)**, or jump straight into a **25-minute 4-phase sprint** right now:
+
+[![Open in ChatGPT (25m Sprint)](https://img.shields.io/badge/Open%20in-ChatGPT%20%2825m%20Sprint%29-10B981?style=for-the-badge&logo=openai&logoColor=white)](https://chatgpt.com/?q=Start%20a%2025-minute%20Timebox%20sprint%20with%20me.%20First%20ask%20me%20for%20my%20single%20goal%2C%20then%20follow%20this%20strict%204-phase%20protocol%20and%20prefix%20every%20reply%20with%20%5BTimebox%3A%20Xm%20left%20%7C%20Y%25%20%E2%80%94%20Phase%5D%3A%0A1.%200%E2%80%9325%25%20Roadmap%3A%20Lock%20scope%20and%202%E2%80%933%20concrete%20deliverables%20for%20this%2025-minute%20sprint%2C%20then%20jump%20straight%20into%20Step%201.%0A2.%2025%E2%80%9375%25%20Focus%3A%20Deep%20execution%20in%20concise%2C%20scannable%20turns%20with%20brief%20progress%20check-ins%20and%20zero%20scope%20creep%20%28park%20tangents%29.%0A3.%2075%E2%80%9395%25%20Wrap-Up%3A%20Flag%20remaining%20time%2C%20finalize%20deliverables%2C%20polish%20outputs%2C%20and%20cut%20low-priority%20items.%0A4.%20100%25%20Hard%20Stop%3A%20Stop%20immediately.%20Deliver%20a%20concise%20Sprint%20Recap%20%28Done%20%2F%20Deferred%20%2F%20Next%20Steps%29%20and%20output%20a%20copy-paste%20%22New%20Chat%20Handoff%22%20prompt%20for%20the%20next%20sprint.)
+[![Open in Claude (25m Sprint)](https://img.shields.io/badge/Open%20in-Claude%20%2825m%20Sprint%29-D97706?style=for-the-badge&logo=anthropic&logoColor=white)](https://claude.ai/new?q=Start%20a%2025-minute%20Timebox%20sprint%20with%20me.%20First%20ask%20me%20for%20my%20single%20goal%2C%20then%20follow%20this%20strict%204-phase%20protocol%20and%20prefix%20every%20reply%20with%20%5BTimebox%3A%20Xm%20left%20%7C%20Y%25%20%E2%80%94%20Phase%5D%3A%0A1.%200%E2%80%9325%25%20Roadmap%3A%20Lock%20scope%20and%202%E2%80%933%20concrete%20deliverables%20for%20this%2025-minute%20sprint%2C%20then%20jump%20straight%20into%20Step%201.%0A2.%2025%E2%80%9375%25%20Focus%3A%20Deep%20execution%20in%20concise%2C%20scannable%20turns%20with%20brief%20progress%20check-ins%20and%20zero%20scope%20creep%20%28park%20tangents%29.%0A3.%2075%E2%80%9395%25%20Wrap-Up%3A%20Flag%20remaining%20time%2C%20finalize%20deliverables%2C%20polish%20outputs%2C%20and%20cut%20low-priority%20items.%0A4.%20100%25%20Hard%20Stop%3A%20Stop%20immediately.%20Deliver%20a%20concise%20Sprint%20Recap%20%28Done%20%2F%20Deferred%20%2F%20Next%20Steps%29%20and%20output%20a%20copy-paste%20%22New%20Chat%20Handoff%22%20prompt%20for%20the%20next%20sprint.)
+[![Open in Gemini (25m Sprint)](https://img.shields.io/badge/Open%20in-Gemini%20%2825m%20Sprint%29-0284C7?style=for-the-badge&logo=google&logoColor=white)](https://gemini.google.com/app?q=Start%20a%2025-minute%20Timebox%20sprint%20with%20me.%20First%20ask%20me%20for%20my%20single%20goal%2C%20then%20follow%20this%20strict%204-phase%20protocol%20and%20prefix%20every%20reply%20with%20%5BTimebox%3A%20Xm%20left%20%7C%20Y%25%20%E2%80%94%20Phase%5D%3A%0A1.%200%E2%80%9325%25%20Roadmap%3A%20Lock%20scope%20and%202%E2%80%933%20concrete%20deliverables%20for%20this%2025-minute%20sprint%2C%20then%20jump%20straight%20into%20Step%201.%0A2.%2025%E2%80%9375%25%20Focus%3A%20Deep%20execution%20in%20concise%2C%20scannable%20turns%20with%20brief%20progress%20check-ins%20and%20zero%20scope%20creep%20%28park%20tangents%29.%0A3.%2075%E2%80%9395%25%20Wrap-Up%3A%20Flag%20remaining%20time%2C%20finalize%20deliverables%2C%20polish%20outputs%2C%20and%20cut%20low-priority%20items.%0A4.%20100%25%20Hard%20Stop%3A%20Stop%20immediately.%20Deliver%20a%20concise%20Sprint%20Recap%20%28Done%20%2F%20Deferred%20%2F%20Next%20Steps%29%20and%20output%20a%20copy-paste%20%22New%20Chat%20Handoff%22%20prompt%20for%20the%20next%20sprint.)
+
+> Want **15m** or **45m**, or want to pre-fill your sprint goal? Use the interactive widget at **[https://prataykarali.github.io/timebox/](https://prataykarali.github.io/timebox/)** — and if it saves you time, **★ Star this repo**!
+
+---
+
 ## Why Timebox?
 
 LLMs have **no sense of time**. Ask for a 20-minute brainstorm and they will happily write 2,000-word essays for an hour, drift into tangents, and never wrap up.
@@ -414,6 +426,9 @@ timebox/
 │   └── wrangler.toml
 ├── docs/                          # SEO/GEO/AEO GitHub Pages landing site & interactive playground
 ├── marketing/
+│   ├── ARTICLES.md                # Ready-to-publish Dev.to / Hashnode / Medium technical article
+│   ├── CREATOR_OUTREACH.md        # 3-sentence creator/newsletter/community pitches + outreach tracker
+│   ├── DISTRIBUTION.md            # Awesome-list PR templates & distribution checklist
 │   └── LAUNCH_KIT.md              # Ready-to-paste Show HN, Reddit, X, Product Hunt & Shorts copy
 ├── scripts/
 │   └── validate-repo.mjs          # Skill pack & SEO/OG asset validator
