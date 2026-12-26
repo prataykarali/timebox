@@ -1,87 +1,46 @@
-# Timebox
+# Timebox 2.0 (V2.2) — Real Wall Clock, 4-Phase Pacing & 00:00 Hard Stop for AI
 
-> Give ChatGPT, Claude, Gemini, Cursor, Windsurf, and VS Code a real wall clock, 4-phase time-budgeted pacing, a hard stop so they stop yapping when time is up, and proactive check-ins with 1-tap AI deep links.
+> Timebox is a free, MIT-licensed open-source toolkit that gives ChatGPT, Claude, Gemini, Cursor, VS Code, Windsurf, Claude Code, Gemini CLI, and Codex CLI real wall-clock awareness, deterministic 4-phase sprint pacing, an Auto-Send `[Timebox: EXPIRED]` hard stop at `00:00`, Cross-Chat Resume Tokens, and privacy-safe `TIMEBOXED` Sprint Receipts.
 
 - Canonical Site: https://prataykarali.github.io/timebox/
 - Source Repository: https://github.com/prataykarali/timebox
-- License: MIT (100% open source, $0 local-first CLI & browser extension + free Cloudflare Workers tier)
+- npm Package: https://www.npmjs.com/package/timebox-mcp (`npx -y timebox-mcp`)
+- Official MCP Registry Identifier: `io.github.prataykarali/timebox`
+- Glama Listing: https://glama.ai/mcp/servers/prataykarali/timebox
+- License: MIT (100% open source, local-first by default + free Cloudflare Workers tier)
 
-## What Timebox Solves
+## What Timebox 2.0 Solves
 
-Large language models have no real sense of wall-clock time. Ask for a 20-minute brainstorm and an AI will ramble for an hour, drift into tangents, and never wrap up. Timebox solves this across every surface you use:
+Large language models have no sense of wall-clock time. Ask for a 20-minute brainstorm or interview prep session and an AI will write 1,500-word walls of text, drift into tangents, and never wrap up. Timebox 2.0 fixes this across every AI surface:
 
-1. **Zero-Config Local CLI & STDIO MCP Server (`npx timebox-mcp`)**: Run `npx -y timebox-mcp` or `npx -y timebox-mcp init` to auto-configure Claude Desktop, Cursor, Windsurf, or VS Code with zero cloud deployment, local `~/.timebox/state.json` persistence, and desktop/terminal alerts.
-2. **Chrome / Edge / Brave Browser Extension (`extension/`)**: Manifest V3 extension injecting a draggable Shadow DOM 4-phase countdown pill onto ChatGPT (`chatgpt.com`), Claude (`claude.ai`), and Gemini (`gemini.google.com`) with 1-click "Wrap Up & New Chat" and local `chrome.alarms` proactive check-ins.
-3. **Ready-to-Use Daily Presets (`skills/presets/`) & Skill Pack (`skills/`)**: Copy-paste prompts and platform instructions for ChatGPT Custom GPTs, Claude Skills/Projects, and Gemini Gems (works standalone or connected to MCP / OpenAPI).
-4. **Free Cloudflare Worker (`server/`)**: Zero-dependency TypeScript Worker exposing Streamable HTTP MCP (`/mcp`), OpenAPI 3.1 REST (`/openapi.json`), and KV + 1-minute Cron proactive check-ins via Telegram, Discord, ntfy, or custom webhooks with 1-tap deep links back into chat.
+1. **Chrome / Edge / Brave Side Panel Extension (`extension/`, V2.2 MV3):**
+   - Full Side Panel Control Center (`Alt+Shift+T`) + floating Shadow DOM countdown pill on `chatgpt.com`, `claude.ai`, and `gemini.google.com`.
+   - **Auto-Send at 100% Hard Stop:** Automatically fires `[Timebox: EXPIRED]` into the chat composer at `00:00`.
+   - **Turn-Header Re-Anchor:** Re-anchors the AI to exact remaining time on long chats so models never forget the clock.
+   - **Keyboard Shortcuts:** `Alt+Shift+T` (Side Panel), `Alt+Shift+P` (Pause/Resume), `Alt+Shift+R` (Quick Start/Restart).
+   - **TIMEBOXED Sprint Receipt:** Exports privacy-safe `1080x680` PNG, SVG, or Markdown proof of work with zero private chat logs.
+2. **Local CLI & STDIO MCP Server (`cli/`, `npx timebox-mcp`):**
+   - 1-line install for Claude Code (`claude mcp add timebox -- npx -y timebox-mcp`), Gemini CLI, Codex CLI, Cursor, Windsurf, VS Code, and Claude Desktop (`npx -y timebox-mcp init`).
+   - Direct terminal subcommands (`start`, `status`, `checkin`) sharing `~/.timebox/state.json`.
+3. **VS Code / Cursor Status-Bar Extension (`vscode-extension/`):**
+   - Live status-bar sprint timer synced with `~/.timebox/state.json` and 50%/75%/100% phase alerts.
+4. **Connected Runtime V2.1 Cloudflare Worker (`server/`):**
+   - Zero-dependency TypeScript Worker on Cloudflare's free tier exposing Streamable HTTP MCP (`/mcp`) and OpenAPI 3.1 (`/openapi.json`) across **9 deterministic tools**: `get_time`, `start_timebox`, `check_timebox`, `update_timebox`, `finish_timebox`, `create_resume_snapshot`, `resume_timebox`, `schedule_checkin` (with `dedupe_id`), and `cancel_checkin`.
+   - KV + 1-minute Cron Triggers deliver proactive Telegram, Discord, ntfy, or webhook check-ins with 1-tap deep links back into ChatGPT, Claude, or Gemini.
+5. **1-Click Web Launcher & Daily Presets (`docs/`, `skills/`):**
+   - Instant prompt-only preview for ChatGPT, Claude, and Gemini web/mobile with zero install, plus dedicated presets for 20-Min Tutor, 45-Min Deep Work, 15-Min Mock Interview, and 1-Hr Accountability Check-In.
 
-## Timebox vs. Vanilla AI & Paid AI Companions
+## Timebox 2.0 4-Phase Pacing Model
 
-- **vs. Vanilla ChatGPT / Claude / Gemini**: Vanilla LLMs have no wall clock, no 4-phase pacing, no `00:00` hard stop, and no proactive check-ins. Timebox adds all four for free while keeping your existing AI accounts.
-- **vs. Paid AI Companions (Dot, Rewind/Limitless, etc.)**: Paid companions cost $12–$30+/month, rely on proprietary vendor-hosted clouds, and lack MCP interoperability or strict sprint cutoffs. Timebox is $0 MIT open source, local-first (`~/.timebox/state.json` / `chrome.storage` or self-hosted Cloudflare KV), and natively MCP-compatible.
+1. **0–15% — Roadmap & Goal Lock:** Locks one concrete objective, Definition of Done, and scope tier (`minimal` / `standard` / `stretch`).
+2. **15–70% — Focused Execution:** Tight, scannable interactive chunks (<30s read); parks tangents instead of burning budget.
+3. **70–90% — Wrap-Up & Verification:** Flags remaining time explicitly, stops opening new threads, and lands the highest-value deliverable.
+4. **90–100% — Finalization & `[Timebox: EXPIRED]` Hard Stop:** Cuts off rambling at `00:00`, enforces post-expiry anti-forgetting (`[Timebox: EXPIRED]`), records Honest Completion (`verified_complete`, `partial_verified`, `blocked`, `failed`, `stopped_unverified`), outputs a 3-bullet recap + Cross-Chat Resume handoff, and generates a shareable `TIMEBOXED` Sprint Receipt.
 
-## Ready-to-Use Daily Presets (`skills/presets/`)
+## High-Intent Guides & Landing Pages
 
-Every preset enforces the 4-phase pacing model and works both with a live clock (`npx timebox-mcp` or Cloudflare Worker) and standalone with zero setup:
-
-- **20-Min Tutor (`20 min`)**: Learn any concept, API, or paper without AI yapping; ends at `00:00` with a 3-question recall quiz, 3-bullet cheatsheet, and optional 24-hour review ping. — https://github.com/prataykarali/timebox/blob/main/skills/presets/20min-tutor.md
-- **45-Min Deep Work (`45 min`)**: Ship a PR, spec, draft, or bug fix in one focus block; ends at `00:00` with a 3-bullet sprint recap and 10-minute break check-in ping. — https://github.com/prataykarali/timebox/blob/main/skills/presets/45min-deep-work.md
-- **15-Min Mock Interview (`15 min`)**: System design, coding, behavioral, or product mock rounds; ends at `00:00` with a strict cutoff, 1–5 rubric scorecard, and targeted drill prompt. — https://github.com/prataykarali/timebox/blob/main/skills/presets/15min-mock-interview.md
-- **1-Hour "Free Dot" Check-In (`60 min`)**: Proactive accountability ping & 1-tap return to chat; schedules a notification with a pre-loaded deep link back into ChatGPT, Claude, or Gemini. — https://github.com/prataykarali/timebox/blob/main/skills/presets/1hr-dot-checkin.md
-- **Presets Library & Platform Guide**: https://github.com/prataykarali/timebox/blob/main/skills/presets/README.md
-
-## The 4-Phase Pacing Model
-
-1. **Phase 1 — Roadmap (`0–25%`)**: Locks the single concrete goal, proposes 2–4 milestones sized to the time budget, and jumps immediately into Step 1.
-2. **Phase 2 — Focus (`25–75%`)**: Works in short, scannable interactive chunks (<30s read), parks tangents, and checks the real clock between turns.
-3. **Phase 3 — Wrap-Up (`75–95%`)**: Flags remaining time explicitly, stops opening new threads, and drives the highest-value open item to a clean checkpoint.
-4. **Phase 4 — Hard Stop (`100%`)**: Stops yapping immediately and outputs a crisp **3-bullet recap** (Done / Open / Next) plus a copyable **"Continue in New Chat"** handoff prompt.
-
-## Local CLI, Browser Extension & Cloud Worker Interfaces
-
-### Local CLI (`npx timebox-mcp`)
-- Install / configure in 10 seconds: `npx -y timebox-mcp init` (supports `--client claude-desktop|cursor|windsurf|vscode --write`).
-- Runs a JSON-RPC 2.0 **STDIO MCP** server locally with all 5 Timebox tools, `~/.timebox/state.json` persistence, and native desktop/terminal notifications.
-- Documentation: https://github.com/prataykarali/timebox/blob/main/cli/README.md
-
-### Chrome / Edge / Brave Browser Extension (`extension/`)
-- Manifest V3 extension for `chatgpt.com`, `claude.ai`, and `gemini.google.com`.
-- Floating draggable Shadow DOM 4-phase countdown pill, 1-click "Wrap Up & New Chat" handoff, local `chrome.alarms` check-ins, and optional Cloudflare Worker sync.
-- Documentation: https://github.com/prataykarali/timebox/blob/main/extension/README.md
-- Release ZIP: https://github.com/prataykarali/timebox/releases/latest
-
-### Cloudflare Worker (`server/` — MCP + OpenAPI 3.1)
-The single Cloudflare Worker exposes both protocols on the free tier (100,000 requests/day + KV + 1-minute Cron Triggers):
-
-- **MCP Streamable HTTP**: `POST /mcp` (JSON-RPC 2.0 `initialize`, `tools/list`, `tools/call`, optional SSE).
-- **OpenAPI 3.1 Specification**: `GET /openapi.json` (ready to import into ChatGPT Custom GPT Actions).
-- **Health Check**: `GET /health`
-
-### Core Tools & REST Endpoints (Identical Across CLI & Worker)
-
-- `get_time` (`GET /api/time?timezone=UTC`): Returns current UTC and localized IANA timezone time.
-- `start_timebox` (`POST /api/timebox/start`): Starts a named timebox session (`title`, `duration_minutes`, optional `goal`, `timezone`).
-- `check_timebox` (`GET /api/timebox/{session_id}`): Returns elapsed/remaining seconds, percent elapsed, pacing phase, and next-action guidance.
-- `schedule_checkin` (`POST /api/checkins`): Schedules a proactive future ping via desktop/Chrome alerts or Telegram, Discord, ntfy, or generic webhook with a 1-tap deep link (`https://chatgpt.com/?q=...`, `https://claude.ai/new?q=...`, `https://gemini.google.com/app?q=...`).
-- `cancel_checkin` (`DELETE /api/checkins/{checkin_id}`): Cancels a scheduled check-in by ID.
-
-## MCP Directory & Registry Manifests
-
-- **Smithery (`smithery.yaml`)**: https://github.com/prataykarali/timebox/blob/main/smithery.yaml
-- **Glama (`glama.json`)**: https://github.com/prataykarali/timebox/blob/main/glama.json
-- **Official MCP Registry (`server.json` — `io.github.prataykarali/timebox`)**: https://github.com/prataykarali/timebox/blob/main/server.json
-
-## Quick Setup & Community Links
-
-- [Daily Presets Library (`skills/presets/README.md`)](https://github.com/prataykarali/timebox/blob/main/skills/presets/README.md)
-- [Local CLI (`npx timebox-mcp`) Guide](https://github.com/prataykarali/timebox/blob/main/cli/README.md)
-- [Chrome / Edge / Brave Extension Guide](https://github.com/prataykarali/timebox/blob/main/extension/README.md)
-- [1-Click AI Client Configs (`clients/`)](https://github.com/prataykarali/timebox/blob/main/clients/README.md)
-- [ChatGPT Custom GPT Instructions](https://github.com/prataykarali/timebox/blob/main/skills/chatgpt/INSTRUCTIONS.md)
-- [Claude Skill (SKILL.md)](https://github.com/prataykarali/timebox/blob/main/skills/claude/SKILL.md)
-- [Gemini Gem Instructions](https://github.com/prataykarali/timebox/blob/main/skills/gemini/INSTRUCTIONS.md)
-- [1-Click Skill Pack Download (ZIP)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip)
-- [Cloudflare Worker Deployment Guide](https://github.com/prataykarali/timebox#deploy-to-cloudflare-free-tier)
-- [Contributing Guide (`CONTRIBUTING.md`)](https://github.com/prataykarali/timebox/blob/main/CONTRIBUTING.md)
-- [Changelog (`CHANGELOG.md`)](https://github.com/prataykarali/timebox/blob/main/CHANGELOG.md)
-
+- Main Interactive Playground & 1-Click Launcher: https://prataykarali.github.io/timebox/
+- 15-Minute AI Mock Interview Timer: https://prataykarali.github.io/timebox/mock-interview.html
+- AI Pomodoro & 45-Min Deep Work Timer: https://prataykarali.github.io/timebox/ai-pomodoro.html
+- Free Local MCP Clock Server (`npx timebox-mcp`): https://prataykarali.github.io/timebox/mcp-clock.html
+- Free Open-Source Dot Alternative (Proactive AI Check-Ins): https://prataykarali.github.io/timebox/free-dot-alternative.html

@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Timebox — Give ChatGPT, Claude &amp; Gemini a Real Clock &amp; Hard Stop</title>
+    <title>Timebox 2.0 — Real Wall Clock, 4-Phase Pacing &amp; 00:00 Hard Stop for AI</title>
     <meta
       name="description"
-      content="Open-source AI timeboxing: zero-config npx timebox-mcp CLI, Chrome Extension, 4 ready-to-use daily presets, and free Cloudflare Worker (MCP + OpenAPI 3.1) giving ChatGPT, Claude, and Gemini a real clock, 4-phase pacing, a 100% hard stop, and proactive check-ins."
+      content="Free MIT open-source Timebox 2.0 gives ChatGPT, Claude, Gemini, Cursor, VS Code &amp; Claude Code a real wall clock, 4-phase pacing (0-15 / 15-70 / 70-90 / 90-100%), Auto-Send [Timebox: EXPIRED] hard stop, Cross-Chat Resume Tokens, and TIMEBOXED Sprint Receipts."
     />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://prataykarali.github.io/timebox/" />
@@ -17,11 +17,11 @@
     <meta property="og:url" content="https://prataykarali.github.io/timebox/" />
     <meta
       property="og:title"
-      content="Timebox — Give AI a Real Clock, 4-Phase Pacing &amp; Hard Stop"
+      content="Timebox 2.0 — Real Wall-Clock Pacing &amp; 00:00 Hard Stop for AI"
     />
     <meta
       property="og:description"
-      content="Stop ChatGPT, Claude, and Gemini from rambling past your time budget. Free open-source Skill Pack + Cloudflare Worker (MCP &amp; OpenAPI 3.1) with 1-tap proactive check-ins."
+      content="Stop ChatGPT, Claude &amp; Gemini from rambling past your time limit. Free Chrome Side Panel extension, VS Code timer, npx timebox-mcp CLI &amp; Cloudflare Worker with Auto-Send Hard Stop, Cross-Chat Resume &amp; TIMEBOXED Sprint Receipts."
     />
     <meta
       property="og:image"
@@ -31,18 +31,18 @@
     <meta property="og:image:height" content="640" />
     <meta
       property="og:image:alt"
-      content="Timebox: Give AI a Real Clock and Hard Stop with 4-phase pacing (0-25% Roadmap, 25-75% Focus, 75-95% Wrap-Up, 100% Hard Stop)"
+      content="Timebox 2.0: Live Side Panel Control Center, 4-phase pacing (0-15% Roadmap, 15-70% Focus, 70-90% Wrap-Up, 90-100% Finalization), Auto-Send at 00:00 Hard Stop, and TIMEBOXED Sprint Receipt"
     />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Timebox — Give AI a Real Clock &amp; Hard Stop"
+      content="Timebox 2.0 — Real Wall-Clock Pacing &amp; 00:00 Hard Stop for AI"
     />
     <meta
       name="twitter:description"
-      content="Open-source Skill Pack + free Cloudflare Worker (MCP + OpenAPI 3.1) that gives ChatGPT, Claude, and Gemini real wall-clock pacing and a 100% hard stop."
+      content="Free MIT Chrome Side Panel extension, VS Code timer &amp; npx timebox-mcp CLI giving ChatGPT, Claude, Gemini, Cursor &amp; Claude Code a real clock, Auto-Send [Timebox: EXPIRED] hard stop, and Cross-Chat Resume."
     />
     <meta
       name="twitter:image"
@@ -51,7 +51,7 @@
 
     <link rel="stylesheet" href="./styles.css" />
 
-    <!-- Structured Data: SoftwareApplication + FAQPage -->
+    <!-- Structured Data: SoftwareApplication + SoftwareSourceCode + FAQPage -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -60,12 +60,20 @@
             "@type": "SoftwareApplication",
             "name": "Timebox",
             "applicationCategory": "ProductivityApplication",
-            "operatingSystem": "Web, macOS, Linux, Windows, Chrome, ChatGPT, Claude, Gemini, Cursor, Windsurf, VS Code, Claude Code, Gemini CLI, Codex CLI, Cloudflare Workers",
+            "operatingSystem": "Web, macOS, Linux, Windows, Chrome, Edge, Brave, ChatGPT, Claude, Gemini, Cursor, Windsurf, VS Code, Claude Code, Gemini CLI, Codex CLI, Cloudflare Workers",
             "url": "https://prataykarali.github.io/timebox/",
             "codeRepository": "https://github.com/prataykarali/timebox",
             "license": "https://opensource.org/licenses/MIT",
-            "softwareVersion": "1.0.0",
-            "description": "Open-source zero-config npx timebox-mcp STDIO CLI, Chrome/Edge/Brave Extension, 4 ready-to-use daily presets, downloadable Skill Pack, and free-tier Cloudflare Worker (MCP Streamable HTTP + OpenAPI 3.1) giving ChatGPT, Claude, and Gemini real wall-clock awareness, 4-phase time-budgeted pacing, a 100% hard stop, and proactive check-ins with 1-tap AI deep links.",
+            "softwareVersion": "2.2.0",
+            "featureList": [
+              "Side Panel Control Center with 4-phase progress bar (0-15% Roadmap, 15-70% Focus, 70-90% Wrap-Up, 90-100% Finalization)",
+              "Auto-Send at 00:00 Hard Stop with [Timebox: EXPIRED] post-expiry anti-forgetting lock",
+              "Cross-Chat Resume Tokens and 1-tap Continue in New Chat handoffs",
+              "Privacy-safe TIMEBOXED Sprint Receipt PNG, SVG, and Markdown export",
+              "Zero-config local STDIO MCP server (npx timebox-mcp) with 9 deterministic tools",
+              "Free-tier Cloudflare Workers V2.1 runtime with Streamable HTTP MCP, OpenAPI 3.1, and deduplicated Cron check-ins"
+            ],
+            "description": "Free MIT open-source Timebox 2.0 adds real wall-clock tracking, 4-phase sprint pacing, Auto-Send at 00:00 Hard Stop, Cross-Chat Resume Tokens, and TIMEBOXED Sprint Receipts to ChatGPT, Claude, Gemini, Cursor, VS Code, Claude Code, Gemini CLI, and Codex CLI.",
             "offers": {
               "@type": "Offer",
               "price": "0",
@@ -73,38 +81,47 @@
             }
           },
           {
+            "@type": "SoftwareSourceCode",
+            "name": "prataykarali/timebox",
+            "codeRepository": "https://github.com/prataykarali/timebox",
+            "programmingLanguage": ["TypeScript", "JavaScript"],
+            "runtimePlatform": "Cloudflare Workers, Node.js, Chrome MV3, VS Code",
+            "license": "https://opensource.org/licenses/MIT",
+            "version": "2.2.0"
+          },
+          {
             "@type": "FAQPage",
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "Does Timebox work without deploying a server?",
+                "name": "Does Timebox work without deploying a cloud server?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. Every skill in the downloadable Skill Pack (ChatGPT Custom GPT, Claude Skill, and Gemini Gem) includes a built-in standalone fallback mode that enforces the 4-phase pacing model and 100% hard stop immediately. Deploying the free Cloudflare Worker upgrades Timebox with a real wall clock and proactive check-in notifications."
+                  "text": "Yes. You can preview the 4-phase protocol in 1 click with zero install (turn-based pacing), install the Chrome/Edge Side Panel Extension for a live on-screen wall clock and Auto-Send at 00:00, or run npx timebox-mcp locally for Claude Code, Cursor, VS Code, Gemini CLI, and Codex CLI. The free Cloudflare Worker is completely optional for cloud Resume Tokens and phone check-ins."
                 }
               },
               {
                 "@type": "Question",
-                "name": "How does the 4-phase pacing model prevent AI from rambling?",
+                "name": "How does Timebox 2.0's 4-phase pacing model prevent AI from rambling?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Timebox divides every session into four bands: 0-25% Roadmap (locks one goal and 2-4 milestones), 25-75% Focus (tight scannable interactive chunks), 75-95% Wrap-Up (flags remaining time and stops new threads), and 100% Hard Stop (stops immediately with a 3-bullet Done/Open/Next recap and a copyable Continue in New Chat prompt)."
+                  "text": "Timebox 2.0 divides every sprint into four deterministic bands: 0-15% Roadmap (locks one concrete objective and deliverables), 15-70% Focus (short scannable turns with tangents parked), 70-90% Wrap-Up (flags remaining time and stops new threads), and 90-100% Finalization & Hard Stop (Auto-Sends [Timebox: EXPIRED] at 00:00 with a 3-bullet Done/Open/Next recap, Cross-Chat Resume handoff, and TIMEBOXED Sprint Receipt)."
                 }
               },
               {
                 "@type": "Question",
-                "name": "How much does hosting the Timebox Cloudflare Worker cost?",
+                "name": "How much does hosting the optional Timebox Cloudflare Worker cost?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "It is free to self-host on Cloudflare Workers' free tier, which includes 100,000 requests per day, KV storage for sessions and check-ins, and 1-minute Cron Triggers for proactive Telegram, Discord, ntfy, or webhook pings."
+                  "text": "It is free to self-host on Cloudflare Workers' free tier, which includes 100,000 requests per day, KV storage for sessions and Resume Tokens, and 1-minute Cron Triggers for deduplicated Telegram, Discord, ntfy, or webhook check-ins."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Which AI clients are supported by Timebox?",
+                "name": "Which AI clients and coding agents are supported by Timebox?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Timebox supports ChatGPT (Custom GPTs + OpenAPI 3.1 Actions), Claude (Claude Skills/Projects + Streamable HTTP MCP), and Gemini (Gemini Gems + MCP bridges), plus 1-tap Continue in New Chat deep links for all three."
+                  "text": "Timebox works in ChatGPT, Claude, and Gemini (web & mobile via Skills, 1-click launcher, and Chrome/Edge Side Panel Extension) plus Claude Code, Cursor, VS Code, Windsurf, Claude Desktop, Gemini CLI, and Codex CLI via npx timebox-mcp and the VS Code status-bar extension."
                 }
               }
             ]
@@ -144,39 +161,34 @@
       <!-- Hero -->
       <section class="hero">
         <div class="container">
-          <div class="eyebrow">Open Source · MIT · MCP + OpenAPI 3.1 · Free Cloudflare Tier</div>
+          <div class="eyebrow">Free &amp; Open Source (MIT) · ChatGPT, Claude, Gemini &amp; AI IDEs · Timebox 2.0</div>
           <h1>
             Give AI a <span class="gradient-text">Real Clock &amp; Hard Stop</span>
           </h1>
           <p class="hero-sub">
-            LLMs have no sense of time. <strong>Timebox</strong> gives ChatGPT, Claude, and Gemini
-            real wall-clock awareness, 4-phase time-budgeted pacing, a ruthless 100% hard stop so
-            they stop yapping, and proactive check-ins with 1-tap deep links.
+            LLMs have no sense of wall-clock time. <strong>Timebox 2.0</strong> adds a live Side
+            Panel countdown clock, 4-phase pacing (<code>0–15 / 15–70 / 70–90 / 90–100%</code>),
+            Auto-Send <code>[Timebox: EXPIRED]</code> at <code>00:00</code>, Cross-Chat Resume, and
+            <code>TIMEBOXED</code> Sprint Receipts — locally via Chrome Extension or
+            <code>npx timebox-mcp</code>.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#playground">Try Interactive Demo</a>
-            <a
-              class="btn btn-secondary"
-              href="https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip"
-            >
-              ⬇ Download Skill Pack (.zip)
-            </a>
+            <a class="btn btn-primary" href="#quick-launch">Try in 1 Click (No Install)</a>
+            <a class="btn btn-secondary" href="#setup">Install Extension / npx CLI</a>
             <a
               class="btn btn-secondary"
               href="https://github.com/prataykarali/timebox"
               target="_blank"
               rel="noopener noreferrer"
             >
-              View on GitHub
+              ★ Star on GitHub
             </a>
           </div>
           <div class="trust-pills" aria-label="Key capabilities">
-            <span class="pill">ChatGPT · Claude · Gemini Web &amp; App</span>
-            <span class="pill">Chrome / Edge / Brave Extension</span>
-            <span class="pill">Shareable Sprint Recap Cards (PNG &amp; SVG)</span>
-            <span class="pill">VS Code · Cursor · npx timebox-mcp</span>
-            <span class="pill">Mobile (iOS &amp; Android) 1-Tap Deep Links</span>
-            <span class="pill">Cloudflare Worker (MCP + OpenAPI 3.1)</span>
+            <span class="pill">Chrome / Edge Side Panel + Auto-Send at 00:00</span>
+            <span class="pill">npx timebox-mcp (Cursor · VS Code · Claude Code · Codex)</span>
+            <span class="pill">TIMEBOXED Sprint Receipt PNG &amp; Cross-Chat Resume</span>
+            <span class="pill">100% Free &amp; Local-First (Optional Cloudflare Check-Ins)</span>
           </div>
 
           <!-- 1-Click No-Install Launcher Widget -->
@@ -186,11 +198,12 @@
             aria-labelledby="quick-launch-heading"
           >
             <div class="quick-launch-header">
-              <span class="quick-launch-badge">⚡ Zero Setup · Works on Web &amp; Mobile</span>
+              <span class="quick-launch-badge">⚡ Zero Install · Prompt-Only Preview (Add Extension or npx timebox-mcp for Live Wall Clock)</span>
               <h2 id="quick-launch-heading">Start a Timebox in 1 Click (No Install)</h2>
               <p class="quick-launch-sub">
-                Pick a sprint duration, optionally add your goal, and launch a 4-phase Timebox
-                sprint directly in ChatGPT, Claude, or Gemini.
+                Preview the 4-phase Timebox protocol in ChatGPT, Claude, or Gemini immediately using
+                turn-based pacing — then add our Chrome Side Panel Extension or
+                <code>npx timebox-mcp</code> for real wall-clock Auto-Send enforcement.
               </p>
             </div>
 
@@ -1244,6 +1257,10 @@ npx -y timebox-mcp checkin 60 "Review PR #42" --client claude</pre>
           >
             Changelog
           </a>
+          <a href="./mock-interview.html">AI Mock Interview</a>
+          <a href="./ai-pomodoro.html">AI Pomodoro</a>
+          <a href="./mcp-clock.html">MCP Clock Server</a>
+          <a href="./free-dot-alternative.html">Dot Alternative</a>
           <a href="./llms.txt">llms.txt</a>
           <a href="./sitemap.xml">Sitemap</a>
         </div>
