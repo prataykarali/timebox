@@ -7,8 +7,32 @@
   "permissions": [
     "storage",
     "alarms",
-    "notifications"
+    "notifications",
+    "sidePanel"
   ],
+  "side_panel": {
+    "default_path": "src/sidepanel.html"
+  },
+  "commands": {
+    "toggle-side-panel": {
+      "suggested_key": {
+        "default": "Alt+Shift+T"
+      },
+      "description": "Toggle Timebox Side Panel Control Center"
+    },
+    "toggle-pause-timebox": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "Pause or Resume active Timebox"
+    },
+    "quick-start-timebox": {
+      "suggested_key": {
+        "default": "Alt+Shift+R"
+      },
+      "description": "Quick Start, Restart, or Resume last Timebox preset"
+    }
+  },
   "host_permissions": [
     "https://chatgpt.com/*",
     "https://chat.openai.com/*",

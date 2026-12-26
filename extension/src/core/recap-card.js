@@ -16,10 +16,10 @@ const CLIENT_DISPLAY = Object.freeze({
 });
 
 const PHASE_SEGMENTS = Object.freeze([
-  { id: 'roadmap', label: '25%', name: 'Roadmap', color: '#38bdf8', weight: 25 },
-  { id: 'focus', label: '50%', name: 'Focus', color: '#818cf8', weight: 50 },
-  { id: 'wrapup', label: '75%', name: 'Wrap-Up', color: '#f59e0b', weight: 20 },
-  { id: 'hard_stop', label: '100% Hard Stop', name: 'Hard Stop', color: '#f43f5e', weight: 5 },
+  { id: 'roadmap', label: '15%', name: 'Roadmap', color: '#38bdf8', weight: 15 },
+  { id: 'focus', label: '70%', name: 'Focus', color: '#818cf8', weight: 55 },
+  { id: 'wrapup', label: '90%', name: 'Wrap-up', color: '#f59e0b', weight: 20 },
+  { id: 'finalization', label: '100% Hard Stop', name: 'Finalization', color: '#f43f5e', weight: 10 },
 ]);
 
 /**
@@ -195,9 +195,9 @@ export function buildRecapSvg(input = {}) {
   <!-- 4-Phase Completion Bar -->
   <g>
     ${segRects}
-    <text x="64" y="302" fill="#7dd3fc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700">25% Roadmap</text>
-    <text x="336" y="302" fill="#a5b4fc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700">• 50% Focus</text>
-    <text x="760" y="302" fill="#fcd34d" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700">• 75% Wrap-Up</text>
+    <text x="64" y="302" fill="#7dd3fc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700">15% Roadmap</text>
+    <text x="274" y="302" fill="#a5b4fc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700">• 70% Focus</text>
+    <text x="760" y="302" fill="#fcd34d" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700">• 90% Wrap-up</text>
     <text x="1136" y="302" text-anchor="end" fill="#fda4af" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700">• 100% Hard Stop</text>
   </g>
 
@@ -372,11 +372,11 @@ export function renderRecapToCanvas(canvas, input = {}) {
 
   ctx.font = `700 14px ${fontMono}`;
   ctx.fillStyle = '#7dd3fc';
-  ctx.fillText('25% Roadmap', 64, 302);
+  ctx.fillText('15% Roadmap', 64, 302);
   ctx.fillStyle = '#a5b4fc';
-  ctx.fillText('• 50% Focus', 336, 302);
+  ctx.fillText('• 70% Focus', 274, 302);
   ctx.fillStyle = '#fcd34d';
-  ctx.fillText('• 75% Wrap-Up', 760, 302);
+  ctx.fillText('• 90% Wrap-up', 760, 302);
   ctx.fillStyle = '#fda4af';
   ctx.textAlign = 'right';
   ctx.fillText('• 100% Hard Stop', 1136, 302);
@@ -463,7 +463,7 @@ export function buildLinkedInPostText(input = {}) {
     'Key takeaways before the 100% Hard Stop:',
     bullets,
     '',
-    '4-phase AI pacing (25% Roadmap • 50% Focus • 75% Wrap-Up • 100% Hard Stop) keeps sessions sharp and prevents endless rambling.',
+    '4-phase AI pacing (15% Roadmap • 70% Focus • 90% Wrap-up • 100% Hard Stop) keeps sessions sharp and prevents endless rambling.',
     '',
     'Try Timebox (free & open source): https://prataykarali.github.io/timebox/',
   ].join('\n');

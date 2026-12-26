@@ -41,8 +41,12 @@
     detectClientFromUrl,
     getClientDisplayName,
     buildWrapUpPrompt,
+    findComposerElement,
+    findSendButton,
+    readComposerText,
     insertPromptIntoComposer,
     createHardStopAutoSender,
+    applyTurnHeaderReanchor,
     buildRecapSvg,
     renderRecapToCanvas,
     buildShareOnXUrl,
@@ -58,6 +62,8 @@
     defaultClient: detectedClient,
     defaultDuration: 25,
     autoSendHardStop: true,
+    turnHeaderReanchor: true,
+    showFloatingPill: true,
   };
   let selectedPreset = 25;
   let isExpanded = false;
@@ -313,7 +319,7 @@
 
     .tb-segments {
       display: grid;
-      grid-template-columns: 25fr 50fr 20fr 5fr;
+      grid-template-columns: 15fr 55fr 20fr 10fr;
       gap: 3px;
       height: 6px;
     }
@@ -327,7 +333,8 @@
     .tb-seg.roadmap.active, .tb-seg.roadmap.passed { background: #38bdf8; }
     .tb-seg.focus.active, .tb-seg.focus.passed { background: #818cf8; }
     .tb-seg.wrapup.active, .tb-seg.wrapup.passed { background: #f59e0b; }
-    .tb-seg.hard_stop.active, .tb-seg.hard_stop.passed { background: #f43f5e; }
+    .tb-seg.finalization.active, .tb-seg.finalization.passed { background: #f97316; }
+    .tb-seg.expired { background: #f43f5e; }
     .tb-seg.passed { opacity: 0.55; }
 
     .tb-guidance {
@@ -796,6 +803,7 @@
           <span>Timebox</span>
         </div>
         <div class="tb-header-actions">
+          <button type="button" class="tb-link-btn" id="tb-sidepanel-btn" title="Open Side Panel Control Center">Side Panel</button>
           <button type="button" class="tb-link-btn" id="tb-options-btn" title="Extension settings">Settings</button>
           <button type="button" class="tb-icon-btn" id="tb-close-btn" aria-label="Collapse panel">✕</button>
         </div>
@@ -803,14 +811,14 @@
 
       <div class="tb-progress-wrap">
         <div class="tb-progress-meta">
-          <strong id="tb-panel-phase">Roadmap (0–25%)</strong>
+          <strong id="tb-panel-phase">Roadmap (0–15%)</strong>
           <span id="tb-panel-pct">0% elapsed</span>
         </div>
         <div class="tb-segments" aria-hidden="true">
           <div class="tb-seg roadmap" data-seg="roadmap"></div>
           <div class="tb-seg focus" data-seg="focus"></div>
           <div class="tb-seg wrapup" data-seg="wrapup"></div>
-          <div class="tb-seg hard_stop" data-seg="hard_stop"></div>
+          <div class="tb-seg finalization" data-seg="finalization"></div>
         </div>
       </div>
 
@@ -856,6 +864,17 @@
         </span>
         <span class="tb-switch">
           <input type="checkbox" id="tb-autosend-toggle" checked aria-label="Auto-Send at 100% Hard Stop" />
+          <span class="tb-switch-track" aria-hidden="true"></span>
+        </span>
+      </label>
+
+      <label class="tb-toggle-row" for="tb-reanchor-toggle">
+        <span class="tb-toggle-copy">
+          <span class="tb-toggle-title">Turn-Header Re-Anchor</span>
+          <span class="tb-toggle-sub">Prefix outgoing turns with [Timebox: …]</span>
+        </span>
+        <span class="tb-switch">
+          <input type="checkbox" id="tb-reanchor-toggle" checked aria-label="Turn-Header / Context Re-Anchor" />
           <span class="tb-switch-track" aria-hidden="true"></span>
         </span>
       </label>
@@ -949,6 +968,7 @@
   const pillExpandBtn = shadow.getElementById('tb-pill-expand');
   const panelEl = shadow.getElementById('tb-panel');
   const closeBtn = shadow.getElementById('tb-close-btn');
+  const sidePanelBtn = shadow.getElementById('tb-sidepanel-btn');
   const optionsBtn = shadow.getElementById('tb-options-btn');
   const panelPhaseEl = shadow.getElementById('tb-panel-phase');
   const panelPctEl = shadow.getElementById('tb-panel-pct');
@@ -958,6 +978,7 @@
   const startBtn = shadow.getElementById('tb-start-btn');
   const resetBtn = shadow.getElementById('tb-reset-btn');
   const autoSendToggle = shadow.getElementById('tb-autosend-toggle');
+  const reanchorToggle = shadow.getElementById('tb-reanchor-toggle');
   const wrapUpBtn = shadow.getElementById('tb-wrapup-btn');
   const checkinToggleBtn = shadow.getElementById('tb-checkin-toggle');
   const checkinBodyEl = shadow.getElementById('tb-checkin-body');
@@ -1066,6 +1087,10 @@
     if (autoSendToggle) {
       autoSendToggle.checked = settings.autoSendHardStop !== false;
     }
+    if (reanchorToggle) {
+      reanchorToggle.checked = settings.turnHeaderReanchor !== false;
+    }
+    host.style.display = settings.showFloatingPill === false ? 'none' : '';
 
     const hardStopKey =
       getTimerSessionKey(timerState) || `${timerState.startedAtMs || 'idle'}_${timerState.durationMinutes}`;
@@ -1135,15 +1160,24 @@
         ? 'Pick a duration, add an optional topic, and click Start.'
         : snap.guidance;
 
-    const order = ['roadmap', 'focus', 'wrapup', 'hard_stop'];
-    const currentIdx = snap.status === 'idle' ? -1 : order.indexOf(snap.phase);
+    const order = ['roadmap', 'focus', 'wrapup', 'finalization'];
+    const currentIdx =
+      snap.status === 'idle'
+        ? -1
+        : snap.phase === 'hard_stop'
+          ? order.length
+          : order.indexOf(snap.phase);
     segmentEls.forEach((el) => {
       const idx = order.indexOf(el.dataset.seg);
-      el.classList.toggle('active', idx === currentIdx);
-      el.classList.toggle('passed', idx >= 0 && idx < currentIdx);
+      el.classList.toggle('expired', snap.isHardStop);
+      el.classList.toggle('active', !snap.isHardStop && idx === currentIdx);
+      el.classList.toggle('passed', !snap.isHardStop && idx >= 0 && idx < currentIdx);
     });
 
-    wrapUpBtn.classList.toggle('is-urgent', snap.phase === 'wrapup' || snap.isHardStop);
+    wrapUpBtn.classList.toggle(
+      'is-urgent',
+      snap.phase === 'wrapup' || snap.phase === 'finalization' || snap.isHardStop,
+    );
     pillExpandBtn.textContent = isExpanded ? '▼' : '▲';
     panelEl.hidden = !isExpanded;
   }
@@ -1244,6 +1278,26 @@
     render();
   });
 
+  reanchorToggle?.addEventListener('change', async () => {
+    const enabled = Boolean(reanchorToggle.checked);
+    settings = { ...settings, turnHeaderReanchor: enabled };
+    const res = await sendBackgroundMessage({
+      type: 'UPDATE_SETTINGS',
+      settings: { turnHeaderReanchor: enabled },
+    });
+    if (res.ok) {
+      if (res.settings) settings = res.settings;
+      showToast(
+        enabled ? 'Turn-Header Re-Anchor enabled' : 'Turn-Header Re-Anchor disabled',
+      );
+    } else {
+      settings = { ...settings, turnHeaderReanchor: !enabled };
+      reanchorToggle.checked = !enabled;
+      showToast(res.error || 'Could not save Re-Anchor setting.');
+    }
+    render();
+  });
+
   pillExpandBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     setExpanded(!isExpanded);
@@ -1251,9 +1305,62 @@
 
   closeBtn.addEventListener('click', () => setExpanded(false));
 
+  sidePanelBtn?.addEventListener('click', () => {
+    sendBackgroundMessage({ type: 'OPEN_SIDE_PANEL' });
+  });
+
   optionsBtn.addEventListener('click', () => {
     sendBackgroundMessage({ type: 'OPEN_OPTIONS' });
   });
+
+  // Optional Turn-Header / Context Re-Anchor on chat submit (Enter or Send click)
+  function maybeReanchorComposerDraft() {
+    if (settings.turnHeaderReanchor === false) return;
+    const composerEl = findComposerElement(detectedClient, document);
+    if (!composerEl) return;
+    const draft = readComposerText(composerEl);
+    const snap = computeTimerSnapshot(timerState, Date.now());
+    const result = applyTurnHeaderReanchor({
+      text: draft,
+      timerState,
+      snapshot: snap,
+      settings,
+      nowMs: Date.now(),
+    });
+    if (result.modified) {
+      insertPromptIntoComposer(detectedClient, result.text, document);
+    }
+  }
+
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) {
+        return;
+      }
+      if (settings.turnHeaderReanchor === false) return;
+      const composerEl = findComposerElement(detectedClient, document);
+      if (!composerEl) return;
+      const active = document.activeElement;
+      if (active === composerEl || composerEl.contains(active)) {
+        maybeReanchorComposerDraft();
+      }
+    },
+    true,
+  );
+
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (settings.turnHeaderReanchor === false) return;
+      const sendBtn = findSendButton(detectedClient, document);
+      if (!sendBtn) return;
+      if (e.target === sendBtn || (e.target instanceof Node && sendBtn.contains(e.target))) {
+        maybeReanchorComposerDraft();
+      }
+    },
+    true,
+  );
 
   // 1-Click Wrap Up & New Chat
   async function triggerWrapUp({ copyOnly = false } = {}) {
@@ -1531,6 +1638,22 @@
       if ((areaName === 'sync' || areaName === 'local') && changes[STORAGE_KEYS.SETTINGS]?.newValue) {
         settings = { ...settings, ...changes[STORAGE_KEYS.SETTINGS].newValue };
         render();
+      }
+    });
+
+    chrome.runtime.onMessage?.addListener((msg, _sender, sendResponse) => {
+      if (msg?.type === 'TIMEBOX_STATE_UPDATED') {
+        if (msg.timerState) timerState = msg.timerState;
+        if (msg.settings) settings = { ...settings, ...msg.settings };
+        render();
+        return;
+      }
+      if (msg?.type === 'TIMEBOX_INJECT_PROMPT' && typeof msg.prompt === 'string') {
+        const res = insertPromptIntoComposer(detectedClient, msg.prompt, document);
+        if (res.inserted) {
+          showToast(`Inserted handoff prompt into ${getClientDisplayName(detectedClient)}!`);
+        }
+        sendResponse({ inserted: res.inserted, client: detectedClient });
       }
     });
   }

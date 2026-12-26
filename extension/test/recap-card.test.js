@@ -42,9 +42,9 @@ describe('Sprint Recap Card generator', () => {
     expect(svg).toContain(`height="${RECAP_CARD_HEIGHT}"`);
     expect(svg).toContain('Auth &amp; Security &lt;Sprint&gt;');
     expect(svg).toContain('45m SPRINT');
-    expect(svg).toContain('25% Roadmap');
-    expect(svg).toContain('50% Focus');
-    expect(svg).toContain('75% Wrap-Up');
+    expect(svg).toContain('15% Roadmap');
+    expect(svg).toContain('70% Focus');
+    expect(svg).toContain('90% Wrap-up');
     expect(svg).toContain('100% Hard Stop');
     expect(svg).toContain('Locked OAuth2 &amp; PKCE');
     expect(svg).toContain(RECAP_BRAND_FOOTER);

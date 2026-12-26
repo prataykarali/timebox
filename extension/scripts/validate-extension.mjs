@@ -65,9 +65,21 @@ if (manifest) {
     }
   }
 
-  for (const perm of ['storage', 'alarms', 'notifications']) {
+  for (const perm of ['storage', 'alarms', 'notifications', 'sidePanel']) {
     if (!Array.isArray(manifest.permissions) || !manifest.permissions.includes(perm)) {
       fail(`manifest.json missing required permission "${perm}"`);
+    }
+  }
+
+  if (manifest.side_panel?.default_path) {
+    assertFileExists(manifest.side_panel.default_path, 'manifest.side_panel.default_path');
+  } else {
+    fail('manifest.json missing side_panel.default_path');
+  }
+
+  for (const cmd of ['toggle-side-panel', 'toggle-pause-timebox', 'quick-start-timebox']) {
+    if (!manifest.commands?.[cmd]?.suggested_key?.default) {
+      fail(`manifest.json missing command "${cmd}" with suggested_key.default`);
     }
   }
 

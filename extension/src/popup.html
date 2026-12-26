@@ -13,7 +13,10 @@
           <span class="brand-icon" aria-hidden="true">⏱</span>
           <span>Timebox</span>
         </div>
-        <button type="button" class="link-btn" id="open-options">⚙ Settings</button>
+        <div class="header-actions">
+          <button type="button" class="link-btn" id="open-sidepanel" title="Open Side Panel Control Center">◫ Side Panel</button>
+          <button type="button" class="link-btn" id="open-options">⚙ Settings</button>
+        </div>
       </header>
 
       <section class="timer-card" id="timer-card">
@@ -26,7 +29,7 @@
           <div class="seg roadmap" data-seg="roadmap"></div>
           <div class="seg focus" data-seg="focus"></div>
           <div class="seg wrapup" data-seg="wrapup"></div>
-          <div class="seg hard_stop" data-seg="hard_stop"></div>
+          <div class="seg finalization" data-seg="finalization"></div>
         </div>
         <p class="guidance" id="guidance">Pick a duration and start a focused AI session.</p>
       </section>
@@ -65,6 +68,20 @@
             <small>Auto-inject &amp; submit recap prompt at 00:00</small>
           </span>
           <input type="checkbox" class="toggle-input" id="auto-send-hardstop" checked />
+        </label>
+        <label class="toggle-row" for="turn-header-reanchor">
+          <span class="toggle-label">
+            <strong>Turn-Header / Context Re-Anchor</strong>
+            <small>Prefix outgoing turns with [Timebox: …] status</small>
+          </span>
+          <input type="checkbox" class="toggle-input" id="turn-header-reanchor" checked />
+        </label>
+        <label class="toggle-row" for="show-floating-pill">
+          <span class="toggle-label">
+            <strong>Show Floating Pill</strong>
+            <small>Show compact pill on supported AI chat tabs</small>
+          </span>
+          <input type="checkbox" class="toggle-input" id="show-floating-pill" checked />
         </label>
         <button type="button" class="btn btn-outline" id="toggle-recap-btn">
           🎨 Share Recap Card
