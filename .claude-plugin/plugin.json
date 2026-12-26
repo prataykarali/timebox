@@ -1,0 +1,24 @@
+{
+  "name": "timebox",
+  "version": "2.2.0",
+  "description": "Real wall-clock awareness, 4-phase sprint pacing (0-15% Roadmap, 15-70% Focus, 70-90% Wrap-Up, 90-100% Hard Stop), Auto-Send [Timebox: EXPIRED] anti-forgetting lock, Cross-Chat Resume Tokens, and TIMEBOXED Sprint Receipts for Claude, ChatGPT, Gemini, Cursor, VS Code, and CLI agents.",
+  "author": {
+    "name": "Pratay Karali",
+    "url": "https://github.com/prataykarali"
+  },
+  "license": "MIT",
+  "homepage": "https://prataykarali.github.io/timebox/",
+  "repository": "https://github.com/prataykarali/timebox",
+  "keywords": [
+    "timebox",
+    "mcp",
+    "ai-pacing",
+    "productivity",
+    "hard-stop",
+    "chatgpt",
+    "claude",
+    "gemini",
+    "cloudflare-workers",
+    "chrome-extension"
+  ]
+}
