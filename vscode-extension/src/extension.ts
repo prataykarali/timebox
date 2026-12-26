@@ -147,7 +147,7 @@ class TimeboxController implements vscode.Disposable {
 
   /**
    * When observing a session for the first time (e.g. VS Code opened mid-sprint),
-   * seed already-passed 50%/75% thresholds so we don't spam stale alerts on startup.
+   * seed already-passed 70%/90% thresholds so we don't spam stale alerts on startup.
    */
   private seedExistingSessionMilestones(session: TimeboxSession, now: Date): void {
     if (this.observedSessions.has(session.session_id)) {
@@ -265,13 +265,13 @@ class TimeboxController implements vscode.Disposable {
             void this.showStatus();
           }
         });
-    } else if (highest === 75) {
+    } else if (highest === 90) {
       void vscode.window.showWarningMessage(
-        `Timebox Wrap-Up (75%): ${formatCountdown(snapshot.remainingSeconds)} left on "${title}". Stop opening new threads and converge.`,
+        `Timebox Finalization (90%): ${formatCountdown(snapshot.remainingSeconds)} left on "${title}". Run Deadline Negotiation and prepare your Honest Completion recap.`,
       );
-    } else if (highest === 50) {
+    } else if (highest === 70) {
       void vscode.window.showInformationMessage(
-        `Timebox Halfway (50%): ${formatCountdown(snapshot.remainingSeconds)} remaining on "${title}".`,
+        `Timebox Wrap-Up (70%): ${formatCountdown(snapshot.remainingSeconds)} left on "${title}". Freeze scope and verify against your Definition of Done.`,
       );
     }
   }
@@ -344,7 +344,7 @@ class TimeboxController implements vscode.Disposable {
       ...(goalRaw.trim() ? { goal: goalRaw.trim() } : {}),
     });
 
-    // Mark as observed with zero notified milestones so 50/75/100 fire normally.
+    // Mark as observed with zero notified milestones so 70/90/100 fire normally.
     this.observedSessions.add(session.session_id);
     this.notifiedMilestones.set(session.session_id, new Set<MilestoneThreshold>());
 

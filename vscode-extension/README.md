@@ -10,11 +10,11 @@ Automatically stays in real-time bidirectional sync with **`~/.timebox/state.jso
 
 - **Live Status-Bar Countdown Timer:**
   - Idle 1-click button (`$(clock) Timebox`) when no sprint is active.
-  - Real-time 1-second countdown with truncated sprint name/goal and 4-tier visual urgency:
-    - **Calm (`<50%`)**: Normal status bar theme.
-    - **Warm (`50%–74%`)**: Subtle warning foreground accent.
-    - **Urgent (`75%–99%`)**: Amber/warning status bar background (`Wrap-Up`).
-    - **Hard Stop (`100%`)**: Red/error status bar background (`Hard Stop`).
+  - Real-time 1-second countdown with truncated sprint name/goal, Timebox 2.0 4-phase pacing (`0–15% Roadmap`, `15–70% Focus`, `70–90% Wrap-Up`, `90–100% Finalization`, `100% Hard Stop`), and 4-tier visual urgency:
+    - **Calm (`<70%`)**: Normal status bar theme (`0–15% Roadmap` & `15–70% Focus`).
+    - **Warm (`70%–89%`)**: Subtle warning foreground accent (`70–90% Wrap-Up`).
+    - **Urgent (`90%–99%`)**: Amber/warning status bar background (`90–100% Finalization`).
+    - **Hard Stop (`100%`)**: Red/error status bar background (`100% Hard Stop`).
 - **Real-Time `~/.timebox/state.json` Sync:**
   - 100% schema-compatible with `timebox-mcp` (`cli/`).
   - Watches `~/.timebox/` via `fs.watch` (surviving atomic temp-file + rename writes) and preserves all scheduled `checkins`.
@@ -24,7 +24,27 @@ Automatically stays in real-time bidirectional sync with **`~/.timebox/state.jso
   - `Timebox: Wrap Up / Hard Stop` — Marks the sprint complete in `~/.timebox/state.json` and shows a summary notification with **Copy Recap** (3-bullet Done / Open / Next template).
   - `Timebox: Cancel / Reset Sprint` — Discards the active sprint and returns the status bar to idle.
 - **Configurable Phase Notifications:**
-  - Subtle alerts when crossing **50%**, **75%**, and **100% Hard Stop** (toggle via `timebox.showPhaseNotifications`).
+  - Subtle alerts when crossing **70% Wrap-Up**, **90% Finalization**, and **100% Hard Stop** (toggle via `timebox.showPhaseNotifications`).
+
+---
+
+## Install Pre-Built VSIX (Direct Download)
+
+Download the latest pre-packaged `.vsix` directly from GitHub Releases:
+
+- **Direct Download:** [`timebox-status-bar.vsix`](https://github.com/prataykarali/timebox/releases/latest/download/timebox-status-bar.vsix)
+
+Then install in VS Code or Cursor:
+
+```bash
+# VS Code
+code --install-extension timebox-status-bar.vsix
+
+# Cursor
+cursor --install-extension timebox-status-bar.vsix
+```
+
+Or open **Extensions (`Cmd/Ctrl+Shift+X`) → `...` → Install from VSIX…** and select `timebox-status-bar.vsix`.
 
 ---
 
@@ -32,7 +52,7 @@ Automatically stays in real-time bidirectional sync with **`~/.timebox/state.jso
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| `timebox.showPhaseNotifications` | `true` | Show notifications when crossing 50%, 75%, and 100% Hard Stop. |
+| `timebox.showPhaseNotifications` | `true` | Show notifications when crossing 70% Wrap-Up, 90% Finalization, and 100% Hard Stop. |
 | `timebox.statusBarAlignment` | `"right"` | Place the Timebox item on the `"left"` or `"right"` side of the status bar. |
 | `timebox.maxLabelLength` | `28` | Max characters shown for the sprint title in the status bar (`8`–`80`). |
 | `timebox.stateFilePath` | `""` | Optional custom path to `state.json` (defaults to `TIMEBOX_STATE_FILE` or `~/.timebox/state.json`). |
