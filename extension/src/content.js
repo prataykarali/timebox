@@ -34,6 +34,7 @@
     computeTimerSnapshot,
     createIdleTimerState,
     createTimerState,
+    getTimerSessionKey,
     pauseTimer,
     resumeTimer,
     resetTimer,
@@ -41,6 +42,7 @@
     getClientDisplayName,
     buildWrapUpPrompt,
     insertPromptIntoComposer,
+    createHardStopAutoSender,
     buildRecapSvg,
     renderRecapToCanvas,
     buildShareOnXUrl,
@@ -55,6 +57,7 @@
     workerUrl: '',
     defaultClient: detectedClient,
     defaultDuration: 25,
+    autoSendHardStop: true,
   };
   let selectedPreset = 25;
   let isExpanded = false;
@@ -63,6 +66,7 @@
   let toastTimer = null;
   let dismissedHardStopKey = null;
   let isRecapModalOpen = false;
+  let lastAutoSendOutcome = null;
 
   // Send message helper (falls back to in-memory local state in standalone preview mode)
   async function sendBackgroundMessage(payload) {
@@ -95,6 +99,21 @@
       case 'RESET_TIMER':
         timerState = resetTimer(timerState);
         return { ok: true, timerState };
+      case 'UPDATE_SETTINGS':
+        settings = { ...settings, ...(payload.settings || {}) };
+        return { ok: true, settings };
+      case 'CLAIM_HARD_STOP_AUTO_SENT': {
+        const currentKey = getTimerSessionKey(timerState);
+        if (
+          !currentKey ||
+          (payload.sessionKey && payload.sessionKey !== currentKey) ||
+          timerState.hardStopAutoSent
+        ) {
+          return { ok: true, claimed: false, timerState };
+        }
+        timerState = { ...timerState, hardStopAutoSent: true };
+        return { ok: true, claimed: true, timerState };
+      }
       case 'SCHEDULE_CHECKIN':
         return { ok: true, serverScheduled: false };
       default:
@@ -442,6 +461,88 @@
       background: rgba(148, 163, 184, 0.16);
     }
 
+    /* Auto-Send Toggle Row */
+    .tb-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      cursor: pointer;
+    }
+
+    .tb-toggle-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .tb-toggle-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .tb-toggle-sub {
+      font-size: 10.5px;
+      color: #94a3b8;
+      line-height: 1.3;
+    }
+
+    .tb-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .tb-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+    }
+
+    .tb-switch-track {
+      width: 34px;
+      height: 19px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.35);
+      position: relative;
+      transition: background 0.18s ease;
+    }
+
+    .tb-switch-track::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(2, 6, 23, 0.45);
+      transition: transform 0.18s ease;
+    }
+
+    .tb-switch input:checked + .tb-switch-track {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+    }
+
+    .tb-switch input:checked + .tb-switch-track::after {
+      transform: translateX(15px);
+    }
+
+    .tb-switch input:focus-visible + .tb-switch-track {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
     /* Remind Me Later Drawer */
     .tb-checkin-toggle {
       display: flex;
@@ -678,7 +779,7 @@
         <button type="button" class="tb-icon-btn" id="tb-hardstop-dismiss" aria-label="Dismiss hard stop banner">✕</button>
       </div>
       <div class="tb-hardstop-title" id="tb-hardstop-title">Sprint complete — stop yapping &amp; wrap up!</div>
-      <div class="tb-hardstop-sub">Insert a 3-bullet recap prompt or generate your shareable Sprint Recap Card.</div>
+      <div class="tb-hardstop-sub" id="tb-hardstop-sub">Insert a 3-bullet recap prompt or generate your shareable Sprint Recap Card.</div>
       <div class="tb-hardstop-actions">
         <button type="button" class="tb-btn tb-btn-recap" id="tb-hardstop-recap-btn">🎨 Share Recap Card</button>
         <div class="tb-controls">
@@ -747,6 +848,17 @@
         <button type="button" class="tb-btn tb-btn-primary" id="tb-start-btn">▶ Start 25m</button>
         <button type="button" class="tb-btn tb-btn-secondary" id="tb-reset-btn" title="Reset timer">↺ Reset</button>
       </div>
+
+      <label class="tb-toggle-row" for="tb-autosend-toggle">
+        <span class="tb-toggle-copy">
+          <span class="tb-toggle-title">Auto-Send at 100% Hard Stop</span>
+          <span class="tb-toggle-sub">Auto-inject &amp; submit recap at 00:00</span>
+        </span>
+        <span class="tb-switch">
+          <input type="checkbox" id="tb-autosend-toggle" checked aria-label="Auto-Send at 100% Hard Stop" />
+          <span class="tb-switch-track" aria-hidden="true"></span>
+        </span>
+      </label>
 
       <button type="button" class="tb-btn tb-btn-wrapup" id="tb-wrapup-btn">
         ⚡ Wrap Up &amp; New Chat
@@ -845,6 +957,7 @@
   const topicInput = shadow.getElementById('tb-topic-input');
   const startBtn = shadow.getElementById('tb-start-btn');
   const resetBtn = shadow.getElementById('tb-reset-btn');
+  const autoSendToggle = shadow.getElementById('tb-autosend-toggle');
   const wrapUpBtn = shadow.getElementById('tb-wrapup-btn');
   const checkinToggleBtn = shadow.getElementById('tb-checkin-toggle');
   const checkinBodyEl = shadow.getElementById('tb-checkin-body');
@@ -855,6 +968,7 @@
   const toastEl = shadow.getElementById('tb-toast');
   const hardStopBannerEl = shadow.getElementById('tb-hardstop-banner');
   const hardStopTitleEl = shadow.getElementById('tb-hardstop-title');
+  const hardStopSubEl = shadow.getElementById('tb-hardstop-sub');
   const hardStopDismissBtn = shadow.getElementById('tb-hardstop-dismiss');
   const hardStopRecapBtn = shadow.getElementById('tb-hardstop-recap-btn');
   const hardStopWrapUpBtn = shadow.getElementById('tb-hardstop-wrapup-btn');
@@ -907,6 +1021,34 @@
     }
   }
 
+  const autoSender = createHardStopAutoSender({
+    async claimSession(sessionKey) {
+      const res = await sendBackgroundMessage({
+        type: 'CLAIM_HARD_STOP_AUTO_SENT',
+        sessionKey,
+      });
+      if (res.ok) {
+        if (res.timerState) timerState = res.timerState;
+        return Boolean(res.claimed);
+      }
+      return true;
+    },
+    onComplete(result) {
+      lastAutoSendOutcome = result;
+      const clientName = getClientDisplayName(detectedClient);
+      if (result.sent) {
+        showToast(`Auto-sent 100% Hard Stop recap prompt to ${clientName}!`, 4500);
+      } else if (result.reason === 'ai_streaming') {
+        showToast(`${clientName} is mid-stream — click Insert Wrap-Up when ready.`, 4500);
+      } else if (result.inserted) {
+        showToast(`Hard Stop prompt inserted in ${clientName} — click Send when ready!`, 4500);
+      } else {
+        showToast('100% Hard Stop! Use Insert Wrap-Up or Copy from the banner.', 4500);
+      }
+      render();
+    },
+  });
+
   function render() {
     // Re-attach host if host SPA replaced documentElement children
     if (!host.isConnected && document.documentElement) {
@@ -921,12 +1063,52 @@
     phaseChipEl.textContent = snap.status === 'idle' ? 'Ready' : `${snap.phaseBand} ${snap.phaseLabel}`;
     pillEl.classList.toggle('is-hardstop', snap.isHardStop);
 
-    const hardStopKey = `${timerState.startedAtMs || 'idle'}_${timerState.durationMinutes}`;
+    if (autoSendToggle) {
+      autoSendToggle.checked = settings.autoSendHardStop !== false;
+    }
+
+    const hardStopKey =
+      getTimerSessionKey(timerState) || `${timerState.startedAtMs || 'idle'}_${timerState.durationMinutes}`;
     const showBanner = snap.isHardStop && dismissedHardStopKey !== hardStopKey && !isRecapModalOpen;
     hardStopBannerEl.hidden = !showBanner;
     if (showBanner) {
       const label = (topicInput.value.trim() || snap.topic || 'Deep Work Sprint');
       hardStopTitleEl.textContent = `${snap.durationMinutes}m "${label}" complete!`;
+      if (hardStopSubEl) {
+        if (lastAutoSendOutcome?.sessionKey === hardStopKey) {
+          if (lastAutoSendOutcome.sent) {
+            hardStopSubEl.textContent =
+              'Auto-sent your 100% Hard Stop recap prompt. Generate your shareable Sprint Recap Card below.';
+          } else if (lastAutoSendOutcome.reason === 'ai_streaming') {
+            hardStopSubEl.textContent =
+              'AI was mid-stream at 00:00 — click Insert Wrap-Up when ready or share your Sprint Recap Card.';
+          } else if (lastAutoSendOutcome.inserted) {
+            hardStopSubEl.textContent =
+              'Hard Stop prompt inserted into the composer — click Send or share your Sprint Recap Card.';
+          } else {
+            hardStopSubEl.textContent =
+              'Insert a 3-bullet recap prompt or generate your shareable Sprint Recap Card.';
+          }
+        } else {
+          hardStopSubEl.textContent =
+            'Insert a 3-bullet recap prompt or generate your shareable Sprint Recap Card.';
+        }
+      }
+    }
+
+    if (snap.isHardStop && timerState.status === 'running') {
+      autoSender
+        .maybeTrigger({
+          timerState,
+          snapshot: snap,
+          settings,
+          client: detectedClient,
+          doc: document,
+          getLatestTimerState: () => timerState,
+        })
+        .catch(() => {
+          // Never surface uncaught errors from auto-send fallback paths
+        });
     }
 
     if (snap.status === 'running') {
@@ -1034,7 +1216,30 @@
     const res = await sendBackgroundMessage({ type: 'RESET_TIMER' });
     if (res.ok && res.timerState) {
       timerState = res.timerState;
+      lastAutoSendOutcome = null;
       showToast('Timer reset');
+    }
+    render();
+  });
+
+  autoSendToggle?.addEventListener('change', async () => {
+    const enabled = Boolean(autoSendToggle.checked);
+    settings = { ...settings, autoSendHardStop: enabled };
+    const res = await sendBackgroundMessage({
+      type: 'UPDATE_SETTINGS',
+      settings: { autoSendHardStop: enabled },
+    });
+    if (res.ok) {
+      if (res.settings) settings = res.settings;
+      showToast(
+        enabled
+          ? 'Auto-Send at 100% Hard Stop enabled'
+          : 'Auto-Send at 100% Hard Stop disabled',
+      );
+    } else {
+      settings = { ...settings, autoSendHardStop: !enabled };
+      autoSendToggle.checked = !enabled;
+      showToast(res.error || 'Could not save Auto-Send setting.');
     }
     render();
   });
@@ -1084,7 +1289,8 @@
   hardStopCopyBtn.addEventListener('click', () => triggerWrapUp({ copyOnly: true }));
 
   hardStopDismissBtn.addEventListener('click', () => {
-    dismissedHardStopKey = `${timerState.startedAtMs || 'idle'}_${timerState.durationMinutes}`;
+    dismissedHardStopKey =
+      getTimerSessionKey(timerState) || `${timerState.startedAtMs || 'idle'}_${timerState.durationMinutes}`;
     hardStopBannerEl.hidden = true;
   });
 
@@ -1322,6 +1528,10 @@
         timerState = changes[STORAGE_KEYS.TIMER_STATE].newValue;
         render();
       }
+      if ((areaName === 'sync' || areaName === 'local') && changes[STORAGE_KEYS.SETTINGS]?.newValue) {
+        settings = { ...settings, ...changes[STORAGE_KEYS.SETTINGS].newValue };
+        render();
+      }
     });
   }
 
@@ -1348,7 +1558,12 @@
     setState(next) {
       timerState = next;
       dismissedHardStopKey = null;
+      lastAutoSendOutcome = null;
       if (next.topic) topicInput.value = next.topic;
+      render();
+    },
+    setSettings(next) {
+      settings = { ...settings, ...(next || {}) };
       render();
     },
     setShowCheckin(flag) {

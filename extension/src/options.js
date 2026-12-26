@@ -4,6 +4,7 @@ const form = document.getElementById('settings-form');
 const defaultDurationInput = document.getElementById('default-duration');
 const defaultClientSelect = document.getElementById('default-client');
 const notifyHardStopCheckbox = document.getElementById('notify-hardstop');
+const autoSendHardStopCheckbox = document.getElementById('auto-send-hardstop');
 const workerUrlInput = document.getElementById('worker-url');
 const apiKeyInput = document.getElementById('api-key');
 const testBtn = document.getElementById('test-btn');
@@ -26,6 +27,9 @@ async function load() {
   defaultDurationInput.value = String(settings.defaultDuration);
   defaultClientSelect.value = settings.defaultClient;
   notifyHardStopCheckbox.checked = settings.notifyOnHardStop;
+  if (autoSendHardStopCheckbox) {
+    autoSendHardStopCheckbox.checked = settings.autoSendHardStop !== false;
+  }
   workerUrlInput.value = settings.workerUrl;
   apiKeyInput.value = settings.apiKey;
 }
@@ -39,6 +43,7 @@ form.addEventListener('submit', async (e) => {
         defaultDuration: Number(defaultDurationInput.value),
         defaultClient: defaultClientSelect.value,
         notifyOnHardStop: notifyHardStopCheckbox.checked,
+        autoSendHardStop: autoSendHardStopCheckbox ? autoSendHardStopCheckbox.checked : true,
         workerUrl: cleanUrl,
         apiKey: apiKeyInput.value.trim(),
       });

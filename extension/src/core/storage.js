@@ -18,6 +18,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   defaultClient: 'chatgpt',
   defaultDuration: 25,
   notifyOnHardStop: true,
+  autoSendHardStop: true,
 });
 
 /**
@@ -80,6 +81,10 @@ export function normalizeSettings(raw = {}) {
       typeof input.notifyOnHardStop === 'boolean'
         ? input.notifyOnHardStop
         : DEFAULT_SETTINGS.notifyOnHardStop,
+    autoSendHardStop:
+      typeof input.autoSendHardStop === 'boolean'
+        ? input.autoSendHardStop
+        : DEFAULT_SETTINGS.autoSendHardStop,
   };
 }
 

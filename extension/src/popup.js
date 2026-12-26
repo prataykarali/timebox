@@ -16,6 +16,7 @@ const customMinInput = document.getElementById('custom-min');
 const topicInput = document.getElementById('topic-input');
 const startBtn = document.getElementById('start-btn');
 const resetBtn = document.getElementById('reset-btn');
+const autoSendHardStopInput = document.getElementById('auto-send-hardstop');
 const openOptionsBtn = document.getElementById('open-options');
 const workerBadge = document.getElementById('worker-badge');
 const checkinMsgInput = document.getElementById('checkin-msg');
@@ -178,6 +179,22 @@ resetBtn.addEventListener('click', async () => {
   renderTimer();
 });
 
+autoSendHardStopInput?.addEventListener('change', async () => {
+  const enabled = Boolean(autoSendHardStopInput.checked);
+  const res = await sendMessage({
+    type: 'UPDATE_SETTINGS',
+    settings: { autoSendHardStop: enabled },
+  });
+  if (res.ok) {
+    statusMsg.textContent = enabled
+      ? 'Auto-Send at 100% Hard Stop enabled.'
+      : 'Auto-Send at 100% Hard Stop disabled.';
+  } else {
+    autoSendHardStopInput.checked = !enabled;
+    statusMsg.textContent = res.error || 'Could not update Auto-Send setting.';
+  }
+});
+
 openOptionsBtn.addEventListener('click', () => {
   sendMessage({ type: 'OPEN_OPTIONS' });
 });
@@ -307,6 +324,9 @@ async function bootstrap() {
     if (res.settings) {
       selectedPreset = res.settings.defaultDuration || 25;
       checkinClientSelect.value = res.settings.defaultClient || 'chatgpt';
+      if (autoSendHardStopInput) {
+        autoSendHardStopInput.checked = res.settings.autoSendHardStop !== false;
+      }
       if (res.settings.workerUrl) {
         workerBadge.textContent = 'Worker Connected';
         workerBadge.classList.add('is-connected');

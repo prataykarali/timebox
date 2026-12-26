@@ -2,6 +2,34 @@
  * Prompt builders for Timebox Hard-Stop Wrap-Up & Proactive Check-Ins.
  */
 
+import { formatDurationMs } from './timer.js';
+
+/**
+ * Builds the 100% Hard Stop auto-send message injected and submitted when
+ * `autoSendHardStop` is enabled and the timer reaches 00:00.
+ *
+ * @param {{
+ *   durationMinutes?: number,
+ *   elapsedMs?: number,
+ *   totalMs?: number,
+ * }} [options]
+ * @returns {string}
+ */
+export function buildAutoSendHardStopPrompt(options = {}) {
+  const durationMinutes = Number(options.durationMinutes) || 25;
+  const totalMs =
+    typeof options.totalMs === 'number' && Number.isFinite(options.totalMs) && options.totalMs > 0
+      ? options.totalMs
+      : Math.round(durationMinutes * 60 * 1000);
+  const elapsedMs =
+    typeof options.elapsedMs === 'number' && Number.isFinite(options.elapsedMs) && options.elapsedMs >= 0
+      ? Math.min(options.elapsedMs, totalMs)
+      : totalMs;
+
+  const clockPrefix = `${formatDurationMs(elapsedMs)}/${formatDurationMs(totalMs)}`;
+  return `[Clock: ${clockPrefix} | 100% — HARD STOP] Time is up! Please stop immediately, give the 3-bullet Done / Open / Next recap, and provide the Continue in New Chat prompt.`;
+}
+
 /**
  * Builds the 1-click "Wrap Up & New Chat" prompt inserted into ChatGPT / Claude / Gemini
  * when the user triggers a wrap-up or hits the 100% Hard Stop.
