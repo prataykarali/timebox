@@ -150,9 +150,48 @@ Adds **[Timebox](https://github.com/prataykarali/timebox)** (MIT), a self-hostab
 - [ ] Submit Timebox to MCP registries/directories (e.g. Smithery, Glama, PulseMCP, mcp.so) pointing to `https://github.com/prataykarali/timebox` and `clients/`.
 
 ### Week 1: Browser Store & Follow-Up
-- [ ] Package `timebox-extension.zip` for **Chrome Web Store** and **Microsoft Edge Add-ons** submission (include 1280×800 screenshots of the floating pill on ChatGPT/Claude/Gemini and the 100% Hard Stop recap).
+- [ ] Publish `timebox-extension.zip` to **Microsoft Edge Add-ons** for **$0** (see [Section 5: $0 Microsoft Edge Add-ons Submission Checklist](#5-0-microsoft-edge-add-ons-submission-checklist) below) and optionally **Chrome Web Store** ($5 fee).
 - [ ] Post a brief "v1.0.0 + Chrome Extension" update in relevant Discord communities (MCP, Cursor, Cloudflare Developers).
 - [ ] Triage early GitHub issues (especially selector updates if ChatGPT/Claude/Gemini change composer DOM attributes).
+
+---
+
+## 5. $0 Microsoft Edge Add-ons Submission Checklist
+
+Microsoft Edge Add-ons is the fastest **$0** Chromium store distribution channel: **Partner Center developer registration is free ($0)** (unlike the Chrome Web Store's $5 one-time fee), and Edge runs the exact same Manifest V3 `timebox-extension.zip` package built by `.github/workflows/extension-release.yml` with zero code changes.
+
+### 1. Register & Upload Package
+- [ ] Sign up for a free **$0** developer account at [Microsoft Partner Center → Microsoft Edge](https://partner.microsoft.com/en-us/dashboard/microsoftedge/overview) (no registration fee or credit card required).
+- [ ] Download the latest pre-built MV3 artifact from GitHub Releases:
+  `https://github.com/prataykarali/timebox/releases/latest/download/timebox-extension.zip`
+  *(or build locally from `extension/` after running `cd extension && npm run validate && npm test`)*.
+- [ ] Click **Create new extension** → **Packages** → upload `timebox-extension.zip`.
+- [ ] Confirm Partner Center reads `manifest_version: 3`, name (`Timebox — Real Clock & Hard Stop for AI`), version, and `icons/icon-128.png` cleanly.
+
+### 2. Permissions Justification Summary (for Reviewer Notes)
+Paste these concise justifications into the **Notes for certification** / permissions fields so review passes on the first try:
+
+| Permission (`extension/manifest.json`) | Reviewer Justification |
+| --- | --- |
+| `storage` | Persists active sprint timer state, presets, and local preferences in `chrome.storage` (100% local by default; zero third-party analytics). |
+| `alarms` | Drives reliable background countdown ticks, 4-phase pacing transitions (`0–15% / 15–70% / 70–90% / 90–100%`), and `00:00` hard-stop / check-in reminders even when tabs are inactive. |
+| `notifications` | Displays local desktop notifications at phase transitions, `00:00` Hard Stop, and scheduled check-ins. |
+| `sidePanel` | Renders the Timebox Side Panel Control Center (`src/sidepanel.html`) alongside ChatGPT, Claude, and Gemini tabs. |
+| `host_permissions` (`chatgpt.com`, `chat.openai.com`, `claude.ai`, `gemini.google.com`) | Injects the draggable Shadow DOM countdown pill (`src/content.js`) and supports 1-click / Auto-Send `[Timebox: EXPIRED]` wrap-up insertion into the chat composer. |
+| `optional_host_permissions` (`https://*/*`, `http://localhost/*`, `http://127.0.0.1/*`) | Strictly opt-in; requested only if the user configures a self-hosted Cloudflare Worker / Timebox Relay URL in `src/options.html`. |
+
+- **Privacy policy / data collection:** State clearly that Timebox collects **zero** user telemetry or chat contents; all timer state stays local unless the user explicitly configures their own self-hosted Timebox Worker. Point Privacy Policy URL to `https://github.com/prataykarali/timebox#privacy` (or `https://prataykarali.github.io/timebox/#faq`).
+
+### 3. Store Copy & Visual Asset References
+- **Category:** `Productivity`
+- **Short & Detailed Description Copy:** Adapt directly from [`extension/README.md`](../extension/README.md) and [`marketing/LAUNCH_KIT.md`](./LAUNCH_KIT.md) (highlight 4-phase pacing `0–15% / 15–70% / 70–90% / 90–100%`, Auto-Send `[Timebox: EXPIRED]` at `00:00`, Side Panel Control Center, and `TIMEBOXED` Sprint Receipt PNG/SVG exports).
+- **Store Logo (300×300 / 128×128):** Export from [`docs/assets/logo-512.png`](../docs/assets/logo-512.png) or [`extension/icons/icon-128.png`](../extension/icons/icon-128.png).
+- **Screenshots (1280×800 or 640×400 PNG):**
+  - Before vs. After comparison: [`docs/assets/before-after.png`](../docs/assets/before-after.png)
+  - Web AI Hard Stop & Side Panel workflow (export SVG → PNG): [`docs/assets/use-case-web-hardstop.svg`](../docs/assets/use-case-web-hardstop.svg)
+  - Promo tile (1280×640 reference): [`docs/og-image.png`](../docs/og-image.png)
+- **Demo Video URL (Optional):** `https://youtube.com/shorts/Qn66KlIYRPM`
+- **Website / Support URL:** `https://prataykarali.github.io/timebox/` · `https://github.com/prataykarali/timebox/issues`
 
 ---
 

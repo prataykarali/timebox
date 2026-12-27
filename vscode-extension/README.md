@@ -1,5 +1,9 @@
 # Timebox — VS Code & Cursor Status-Bar Extension
 
+[![VS Code Marketplace Version](https://img.shields.io/visual-studio-marketplace/v/prataykarali.timebox-status-bar?color=007ACC&logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar)
+[![VS Code Marketplace Installs](https://img.shields.io/visual-studio-marketplace/i/prataykarali.timebox-status-bar?color=10B981&logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar)
+[![Install from VS Code Marketplace](https://img.shields.io/badge/Install%20from-VS%20Code%20Marketplace-0066B8?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar)
+
 A lightweight, zero-dependency status-bar countdown timer and 4-phase pacing companion for **VS Code** and **Cursor**.
 
 Automatically stays in real-time bidirectional sync with **`~/.timebox/state.json`** — so sprints started from **Claude Code**, **Codex CLI**, **Gemini CLI**, **Cursor MCP**, **VS Code MCP**, or `npx timebox-mcp start` appear in your status bar immediately, and sprints started or wrapped up from your IDE update the shared state file instantly.
@@ -28,20 +32,31 @@ Automatically stays in real-time bidirectional sync with **`~/.timebox/state.jso
 
 ---
 
-## Install Pre-Built VSIX (Direct Download)
+## Install from VS Code Marketplace (Recommended · 1-Click)
 
-Download the latest pre-packaged `.vsix` directly from GitHub Releases:
+Install directly from the **[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar)** (`prataykarali.timebox-status-bar`):
+
+- **1-Click Marketplace Listing:** [Install Timebox Status Bar in VS Code](https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar) *(URI: `vscode:extension/prataykarali.timebox-status-bar`)*
+- **Quick Open (`Cmd/Ctrl+P`):** `ext install prataykarali.timebox-status-bar`
+- **CLI:**
+  ```bash
+  code --install-extension prataykarali.timebox-status-bar
+  ```
+
+### Install Pre-Built VSIX (Cursor / Offline Fallback)
+
+For **Cursor** or offline environments, download the latest pre-packaged `.vsix` directly from GitHub Releases:
 
 - **Direct Download:** [`timebox-status-bar.vsix`](https://github.com/prataykarali/timebox/releases/latest/download/timebox-status-bar.vsix)
 
-Then install in VS Code or Cursor:
+Then install in Cursor or VS Code:
 
 ```bash
-# VS Code
-code --install-extension timebox-status-bar.vsix
-
 # Cursor
 cursor --install-extension timebox-status-bar.vsix
+
+# VS Code (offline)
+code --install-extension timebox-status-bar.vsix
 ```
 
 Or open **Extensions (`Cmd/Ctrl+Shift+X`) → `...` → Install from VSIX…** and select `timebox-status-bar.vsix`.
