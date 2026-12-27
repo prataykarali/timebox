@@ -1,39 +1,33 @@
-# ⏱️ Timebox
+# ⏱️ Timebox 2.0 (v2.2)
 
-**Give ChatGPT, Claude, Gemini, Cursor, Windsurf, VS Code, Claude Code, Gemini CLI, and Codex CLI a real clock, 4-phase time-budgeted pacing, a hard stop so they stop yapping when time is up, and proactive check-ins.**
+**Stop AI from rambling past your deadline.** Timebox is a free, MIT open-source **AI sprint timer** — working as a **ChatGPT timer**, **Claude MCP timer**, **Gemini timebox extension**, **Cursor timer**, and **VS Code AI timer** with 4-phase pacing (`0–15 / 15–70 / 70–90 / 90–100%`), an Auto-Send `[Timebox: EXPIRED]` hard stop at `00:00`, `TIMEBOXED` Sprint Receipts, and **Cloudflare Durable Objects MCP** background alarms.
 
 [![npm version](https://img.shields.io/npm/v/timebox-mcp?color=cb3837&logo=npm)](https://www.npmjs.com/package/timebox-mcp)
 [![npm downloads](https://img.shields.io/npm/dm/timebox-mcp?color=10B981&logo=npm)](https://www.npmjs.com/package/timebox-mcp)
 [![GitHub release](https://img.shields.io/github/v/release/prataykarali/timebox?color=6366F1&logo=github)](https://github.com/prataykarali/timebox/releases/latest)
 [![CI](https://github.com/prataykarali/timebox/actions/workflows/ci.yml/badge.svg)](https://github.com/prataykarali/timebox/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![npx timebox-mcp](https://img.shields.io/badge/CLI-npx%20timebox--mcp-111827?logo=npm&logoColor=white)](./cli)
-[![Chrome / Edge Extension](https://img.shields.io/badge/Extension-Chrome%20%2F%20Edge%20MV3-4285F4?logo=googlechrome&logoColor=white)](./extension)
-[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20Free%20Tier-F38020?logo=cloudflare&logoColor=white)](./server)
 [![MCP Compatible](https://img.shields.io/badge/MCP-STDIO%20%2B%20Streamable%20HTTP-7C3AED)](./cli/src/mcp-stdio.ts)
-[![Smithery MCP](https://img.shields.io/badge/Smithery-smithery.yaml-F97316)](./smithery.yaml)
+[![Cloudflare Durable Objects](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20Durable%20Objects-F38020?logo=cloudflare&logoColor=white)](./server)
 [![Glama MCP Server](https://glama.ai/mcp/servers/prataykarali/timebox/badge)](https://glama.ai/mcp/servers/prataykarali/timebox)
-[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-server.json-6366F1)](./server.json)
-[![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1.0-6BA539)](./server/src/openapi.ts)
 
+**[Live Playground & 1-Click Launcher](https://prataykarali.github.io/timebox/)** · **[Chrome / Edge Extension (`timebox-extension.zip`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-extension.zip)** · **[VS Code / Cursor Status Bar (`timebox-status-bar.vsix`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-status-bar.vsix)** · **[Skill Pack (`timebox-skills.zip`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip)** · **[Daily Presets](./skills/presets/README.md)** · **[Mobile (Android & iOS)](./mobile/README.md)** · **[Changelog](./CHANGELOG.md)**
+
+> ⭐ **If Timebox saves you from one 45-minute AI rabbit hole, [star this repo](https://github.com/prataykarali/timebox) to bookmark it and help others find it!**
+
+### ⚡ Try Now in 1 Click (No Install) — or Install in Your IDE
+
+[![Open in ChatGPT (25m Sprint)](https://img.shields.io/badge/Try%20Now-ChatGPT%20%2825m%29-10B981?style=for-the-badge&logo=openai&logoColor=white)](https://chatgpt.com/?q=Start%20a%2025-minute%20Timebox%20sprint%20with%20me.%20First%20ask%20me%20for%20my%20single%20goal%2C%20then%20follow%20this%20strict%204-phase%20protocol%20and%20prefix%20every%20reply%20with%20%5BTimebox%3A%20Xm%20left%20%7C%20Y%25%20%E2%80%94%20Phase%5D%3A%0A1.%200%E2%80%9315%25%20Roadmap%3A%20Lock%20one%20concrete%20goal%20and%202%E2%80%933%20deliverables%20for%20this%2025-minute%20sprint%2C%20then%20jump%20straight%20into%20Step%201.%0A2.%2015%E2%80%9370%25%20Focus%3A%20Deep%20execution%20in%20concise%2C%20scannable%20turns%20(%3C30s%20read)%20with%20brief%20progress%20check-ins%20and%20zero%20scope%20creep%20(park%20tangents).%0A3.%2070%E2%80%9390%25%20Wrap-Up%3A%20Flag%20remaining%20time%20explicitly%2C%20stop%20opening%20new%20threads%2C%20finalize%20deliverables%2C%20and%20cut%20low-priority%20items.%0A4.%2090%E2%80%93100%25%20Finalization%20%26%20Hard%20Stop%3A%20At%2000%3A00%20prefix%20with%20%5BTimebox%3A%20EXPIRED%5D%20and%20stop%20immediately.%20Deliver%20a%203-bullet%20Sprint%20Recap%20(Done%20%2F%20Open%20%2F%20Next)%20and%20a%20copy-paste%20%22Continue%20in%20New%20Chat%22%20handoff%20prompt.)
+[![Open in Claude (25m Sprint)](https://img.shields.io/badge/Try%20Now-Claude%20%2825m%29-D97706?style=for-the-badge&logo=anthropic&logoColor=white)](https://claude.ai/new?q=Start%20a%2025-minute%20Timebox%20sprint%20with%20me.%20First%20ask%20me%20for%20my%20single%20goal%2C%20then%20follow%20this%20strict%204-phase%20protocol%20and%20prefix%20every%20reply%20with%20%5BTimebox%3A%20Xm%20left%20%7C%20Y%25%20%E2%80%94%20Phase%5D%3A%0A1.%200%E2%80%9315%25%20Roadmap%3A%20Lock%20one%20concrete%20goal%20and%202%E2%80%933%20deliverables%20for%20this%2025-minute%20sprint%2C%20then%20jump%20straight%20into%20Step%201.%0A2.%2015%E2%80%9370%25%20Focus%3A%20Deep%20execution%20in%20concise%2C%20scannable%20turns%20(%3C30s%20read)%20with%20brief%20progress%20check-ins%20and%20zero%20scope%20creep%20(park%20tangents).%0A3.%2070%E2%80%9390%25%20Wrap-Up%3A%20Flag%20remaining%20time%20explicitly%2C%20stop%20opening%20new%20threads%2C%20finalize%20deliverables%2C%20and%20cut%20low-priority%20items.%0A4.%2090%E2%80%93100%25%20Finalization%20%26%20Hard%20Stop%3A%20At%2000%3A00%20prefix%20with%20%5BTimebox%3A%20EXPIRED%5D%20and%20stop%20immediately.%20Deliver%20a%203-bullet%20Sprint%20Recap%20(Done%20%2F%20Open%20%2F%20Next)%20and%20a%20copy-paste%20%22Continue%20in%20New%20Chat%22%20handoff%20prompt.)
+[![Open in Gemini (25m Sprint)](https://img.shields.io/badge/Try%20Now-Gemini%20%2825m%29-0284C7?style=for-the-badge&logo=google&logoColor=white)](https://gemini.google.com/app?q=Start%20a%2025-minute%20Timebox%20sprint%20with%20me.%20First%20ask%20me%20for%20my%20single%20goal%2C%20then%20follow%20this%20strict%204-phase%20protocol%20and%20prefix%20every%20reply%20with%20%5BTimebox%3A%20Xm%20left%20%7C%20Y%25%20%E2%80%94%20Phase%5D%3A%0A1.%200%E2%80%9315%25%20Roadmap%3A%20Lock%20one%20concrete%20goal%20and%202%E2%80%933%20deliverables%20for%20this%2025-minute%20sprint%2C%20then%20jump%20straight%20into%20Step%201.%0A2.%2015%E2%80%9370%25%20Focus%3A%20Deep%20execution%20in%20concise%2C%20scannable%20turns%20(%3C30s%20read)%20with%20brief%20progress%20check-ins%20and%20zero%20scope%20creep%20(park%20tangents).%0A3.%2070%E2%80%9390%25%20Wrap-Up%3A%20Flag%20remaining%20time%20explicitly%2C%20stop%20opening%20new%20threads%2C%20finalize%20deliverables%2C%20and%20cut%20low-priority%20items.%0A4.%2090%E2%80%93100%25%20Finalization%20%26%20Hard%20Stop%3A%20At%2000%3A00%20prefix%20with%20%5BTimebox%3A%20EXPIRED%5D%20and%20stop%20immediately.%20Deliver%20a%203-bullet%20Sprint%20Recap%20(Done%20%2F%20Open%20%2F%20Next)%20and%20a%20copy-paste%20%22Continue%20in%20New%20Chat%22%20handoff%20prompt.)
 [![Install in Cursor](https://img.shields.io/badge/Install%20in-Cursor-000000?style=for-the-badge&logo=cursor&logoColor=white)](cursor://anysphere.cursor-deeplink/mcp/install?name=timebox&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInRpbWVib3gtbWNwIl19)
 [![Install in VS Code](https://img.shields.io/badge/Install%20in-VS%20Code-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=timebox&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22timebox-mcp%22%5D%7D)
 
-**[Live Interactive Demo & Sprint Recap Card](https://prataykarali.github.io/timebox/)** · **[Browser Extension (`extension/`)](./extension/README.md)** · **[VS Code / Cursor Extension (`vscode-extension/`)](./vscode-extension/)** · **[Daily Presets (`skills/presets/`)](./skills/presets/README.md)** · **[1-Click Skill Pack (`timebox-skills.zip`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip)** · **[Mobile (`mobile/`)](./mobile/README.md)** · **[1-Click Client Configs (`clients/`)](./clients/README.md)** · **[Changelog](./CHANGELOG.md)**
+![Timebox Demo — 4-Phase Real-Clock Pacing, 00:00 Hard Stop & Shareable TIMEBOXED Sprint Receipt](docs/assets/timebox-demo.gif)
 
-![Timebox Demo — 4-Phase Real-Clock Pacing, 100% Hard Stop & Shareable Sprint Recap Card](docs/assets/timebox-demo.gif)
+![Before vs After — Vanilla AI rambling at 45:12 vs Timebox 2.0 Auto-Send 00:00 Hard Stop & TIMEBOXED Sprint Receipt](docs/assets/before-after.png)
 
----
-
-## ⚡ 1-Click Launch (No Install)
-
-Experience **Timebox** in **5 seconds** right inside your browser or mobile app — zero installs, zero API keys, zero setup. Pick a duration & custom goal in the **[Live 1-Click Launcher (`prataykarali.github.io/timebox`)](https://prataykarali.github.io/timebox/#quick-launch)**, or jump straight into a **25-minute 4-phase sprint** right now:
-
-[![Open in ChatGPT (25m Sprint)](https://img.shields.io/badge/Open%20in-ChatGPT%20%2825m%20Sprint%29-10B981?style=for-the-badge&logo=openai&logoColor=white)](https://chatgpt.com/?q=Start%20a%2025-minute%20Timebox%20sprint%20with%20me.%20First%20ask%20me%20for%20my%20single%20goal%2C%20then%20follow%20this%20strict%204-phase%20protocol%20and%20prefix%20every%20reply%20with%20%5BTimebox%3A%20Xm%20left%20%7C%20Y%25%20%E2%80%94%20Phase%5D%3A%0A1.%200%E2%80%9325%25%20Roadmap%3A%20Lock%20scope%20and%202%E2%80%933%20concrete%20deliverables%20for%20this%2025-minute%20sprint%2C%20then%20jump%20straight%20into%20Step%201.%0A2.%2025%E2%80%9375%25%20Focus%3A%20Deep%20execution%20in%20concise%2C%20scannable%20turns%20with%20brief%20progress%20check-ins%20and%20zero%20scope%20creep%20%28park%20tangents%29.%0A3.%2075%E2%80%9395%25%20Wrap-Up%3A%20Flag%20remaining%20time%2C%20finalize%20deliverables%2C%20polish%20outputs%2C%20and%20cut%20low-priority%20items.%0A4.%20100%25%20Hard%20Stop%3A%20Stop%20immediately.%20Deliver%20a%20concise%20Sprint%20Recap%20%28Done%20%2F%20Deferred%20%2F%20Next%20Steps%29%20and%20output%20a%20copy-paste%20%22New%20Chat%20Handoff%22%20prompt%20for%20the%20next%20sprint.)
-[![Open in Claude (25m Sprint)](https://img.shields.io/badge/Open%20in-Claude%20%2825m%20Sprint%29-D97706?style=for-the-badge&logo=anthropic&logoColor=white)](https://claude.ai/new?q=Start%20a%2025-minute%20Timebox%20sprint%20with%20me.%20First%20ask%20me%20for%20my%20single%20goal%2C%20then%20follow%20this%20strict%204-phase%20protocol%20and%20prefix%20every%20reply%20with%20%5BTimebox%3A%20Xm%20left%20%7C%20Y%25%20%E2%80%94%20Phase%5D%3A%0A1.%200%E2%80%9325%25%20Roadmap%3A%20Lock%20scope%20and%202%E2%80%933%20concrete%20deliverables%20for%20this%2025-minute%20sprint%2C%20then%20jump%20straight%20into%20Step%201.%0A2.%2025%E2%80%9375%25%20Focus%3A%20Deep%20execution%20in%20concise%2C%20scannable%20turns%20with%20brief%20progress%20check-ins%20and%20zero%20scope%20creep%20%28park%20tangents%29.%0A3.%2075%E2%80%9395%25%20Wrap-Up%3A%20Flag%20remaining%20time%2C%20finalize%20deliverables%2C%20polish%20outputs%2C%20and%20cut%20low-priority%20items.%0A4.%20100%25%20Hard%20Stop%3A%20Stop%20immediately.%20Deliver%20a%20concise%20Sprint%20Recap%20%28Done%20%2F%20Deferred%20%2F%20Next%20Steps%29%20and%20output%20a%20copy-paste%20%22New%20Chat%20Handoff%22%20prompt%20for%20the%20next%20sprint.)
-[![Open in Gemini (25m Sprint)](https://img.shields.io/badge/Open%20in-Gemini%20%2825m%20Sprint%29-0284C7?style=for-the-badge&logo=google&logoColor=white)](https://gemini.google.com/app?q=Start%20a%2025-minute%20Timebox%20sprint%20with%20me.%20First%20ask%20me%20for%20my%20single%20goal%2C%20then%20follow%20this%20strict%204-phase%20protocol%20and%20prefix%20every%20reply%20with%20%5BTimebox%3A%20Xm%20left%20%7C%20Y%25%20%E2%80%94%20Phase%5D%3A%0A1.%200%E2%80%9325%25%20Roadmap%3A%20Lock%20scope%20and%202%E2%80%933%20concrete%20deliverables%20for%20this%2025-minute%20sprint%2C%20then%20jump%20straight%20into%20Step%201.%0A2.%2025%E2%80%9375%25%20Focus%3A%20Deep%20execution%20in%20concise%2C%20scannable%20turns%20with%20brief%20progress%20check-ins%20and%20zero%20scope%20creep%20%28park%20tangents%29.%0A3.%2075%E2%80%9395%25%20Wrap-Up%3A%20Flag%20remaining%20time%2C%20finalize%20deliverables%2C%20polish%20outputs%2C%20and%20cut%20low-priority%20items.%0A4.%20100%25%20Hard%20Stop%3A%20Stop%20immediately.%20Deliver%20a%20concise%20Sprint%20Recap%20%28Done%20%2F%20Deferred%20%2F%20Next%20Steps%29%20and%20output%20a%20copy-paste%20%22New%20Chat%20Handoff%22%20prompt%20for%20the%20next%20sprint.)
-
-> Want **15m** or **45m**, or want to pre-fill your sprint goal? Use the interactive widget at **[https://prataykarali.github.io/timebox/](https://prataykarali.github.io/timebox/)** — and if it saves you time, **★ Star this repo**!
+> Want custom durations (**15m / 25m / 45m**) or a pre-filled sprint goal? Use the interactive widget at **[https://prataykarali.github.io/timebox/#quick-launch](https://prataykarali.github.io/timebox/#quick-launch)**.
 
 ---
 
@@ -50,16 +44,15 @@ LLMs have **no sense of time**. Ask for a 20-minute brainstorm and they will hap
 5. **Free Cloudflare Worker (`server/`)** — Zero-dependency TypeScript Worker exposing **MCP Streamable HTTP** (`/mcp`) + **OpenAPI 3.1 REST** (`/openapi.json`) + **Cron & KV** proactive check-ins to **Telegram, Discord, ntfy, or webhooks** with a **1-tap deep link** back into chat.
 6. **Mobile Support (`mobile/`)** — 2-minute **iOS (Apple Shortcuts + ntfy / Telegram)** and **Android (ntfy + ready-to-import HTTP Shortcuts)** setup for proactive phone check-ins that open **ChatGPT**, **Claude**, or **Gemini** in 1 tap.
 
-### Why Timebox? (vs. Vanilla AI & Paid Companions)
+### Why Timebox? (vs. Passive Pomodoro Timers, Vanilla AI & Paid Companions)
 
-| Capability | ⏱️ **Timebox** | Vanilla ChatGPT / Claude / Gemini | Paid AI Companions *(Dot, Rewind/Limitless, etc.)* |
-| --- | --- | --- | --- |
-| **Hard-Stop Pacing (`00:00`)** | ✅ Strict `00:00` cutoff + 3-bullet Done/Open/Next recap & handoff prompt | ❌ No clock; rambles indefinitely into tangents | ⚠️ Soft reminders only; rarely enforces hard-stop chat cutoffs |
-| **4-Phase Structure** | ✅ Automatic `0–25%` Roadmap → `25–75%` Focus → `75–95%` Wrap-Up → `100%` Hard Stop | ❌ Unstructured chat; drifts off goal | ❌ Open-ended companion chat without sprint phasing |
-| **Proactive Check-Ins** | ✅ 1-tap deep links via Desktop alerts, Chrome Alarms, Telegram, Discord, ntfy, or Webhooks | ❌ Passive; never pings you back into a session | ✅ Push check-ins, but locked inside a proprietary app |
-| **Local-First Privacy** | ✅ 100% local (`~/.timebox/state.json` + Chrome storage) or self-hosted on your own Cloudflare account | ⚠️ Cloud chat history only | ❌ Always-on cloud capture / vendor-hosted memory |
-| **MCP Compatibility** | ✅ STDIO (`npx timebox-mcp`) + Streamable HTTP (`/mcp`) + [Smithery](./smithery.yaml) / [Glama](./glama.json) / [MCP Registry](./server.json) | ⚠️ Client-dependent; no built-in timebox MCP tools | ❌ Closed proprietary ecosystems |
-| **Cost** | ✅ **$0** — MIT Open Source (free local CLI, extension & Cloudflare Free Tier) | 💲 Free–$20+/mo *(still no clock or hard stop)* | 💲 $12–$30+/mo subscription |
+| Capability | ⏱️ **Timebox 2.0 (MIT)** | Passive Pomodoro Timers | Vanilla ChatGPT / Claude / Gemini | Paid AI Companions *(Dot, Limitless, etc.)* |
+| --- | --- | --- | --- | --- |
+| **Active AI Hard Stop (`00:00`)** | ✅ Auto-sends `[Timebox: EXPIRED]` at `00:00` + 3-bullet Done/Open/Next recap & `TIMEBOXED` Sprint Receipt | ❌ Passive beep only — AI has zero clock awareness and keeps rambling | ❌ No clock; rambles indefinitely into tangents | ⚠️ Soft reminders only; rarely enforces hard-stop chat cutoffs |
+| **4-Phase Sprint Pacing** | ✅ Deterministic `0–15%` Roadmap → `15–70%` Focus → `70–90%` Wrap-Up → `90–100%` Finalization & Hard Stop | ❌ Flat countdown; no scope lock or wrap-up transition | ❌ Unstructured chat; drifts off goal | ❌ Open-ended companion chat without sprint phasing |
+| **Background Alarms & Relay** | ✅ **Cloudflare Durable Objects (`TimeboxAlarmDO`)** + Android `AlarmManager` + Telegram/Discord/ntfy 1-tap `resume_link` | ⚠️ Local alarm only; no AI session handoff or context | ❌ Passive; never pings you back into a session | ✅ Push check-ins, but locked inside a proprietary app |
+| **IDE & MCP Ecosystem** | ✅ Local STDIO MCP (`npx timebox-mcp`, 15 tools) + Streamable HTTP (`/mcp`) + VS Code / Cursor status bar (`.vsix`) | ❌ No MCP tools; disconnected from coding agents | ⚠️ Client-dependent; no built-in timebox MCP tools | ❌ Closed proprietary ecosystems |
+| **Privacy & Cost** | ✅ **$0** MIT Open Source — 100% local (`~/.timebox/state.json`) or self-hosted Cloudflare Free Tier | ⚠️ Free–$8/mo, cannot control AI behavior | 💲 Free–$20+/mo *(still no clock or hard stop)* | 💲 $12–$30+/mo + vendor-hosted cloud memory |
 
 ---
 
@@ -160,14 +153,14 @@ When a sprint hits **100% Hard Stop** (or anytime on demand), generate a sleek 1
 
 ---
 
-## The 4-Phase Pacing Model
+## The Timebox 2.0 4-Phase Pacing Model
 
 | Phase | Elapsed | AI Behavior |
 | --- | --- | --- |
-| **1. Roadmap** | `0–25%` | Confirms the single goal, proposes 2–4 milestones sized to your budget, and jumps straight into Step 1. |
-| **2. Focus** | `25–75%` | Works in tight, scannable interactive chunks. Parks tangents and checks the real clock between turns. |
-| **3. Wrap-Up** | `75–95%` | Flags remaining time clearly. Stops opening new threads and finishes the highest-value open item. |
-| **4. Hard Stop** | `100%` | **Stops yapping immediately.** Outputs a crisp **3-bullet recap** (Done / Open / Next) + a copyable **"Continue in New Chat"** prompt. |
+| **1. Roadmap** | `0–15%` | Locks one concrete objective, Definition of Done, and 2–3 deliverables sized to your budget, then jumps straight into Step 1. |
+| **2. Focus** | `15–70%` | Works in tight, scannable interactive chunks (`<30s` read). Parks tangents and re-anchors to the real wall clock between turns. |
+| **3. Wrap-Up** | `70–90%` | Flags remaining time explicitly. Stops opening new threads and drives the highest-value open deliverable to a verified checkpoint. |
+| **4. Finalization & Hard Stop** | `90–100%` | **Stops rambling immediately at `00:00`.** Auto-sends `[Timebox: EXPIRED]`, outputs a crisp **3-bullet recap** (Done / Open / Next) + a 1-tap **"Continue in New Chat"** handoff prompt + `TIMEBOXED` Sprint Receipt. |
 
 ---
 
@@ -294,30 +287,30 @@ Your server is now live with:
 ```text
 ┌───────────────────────────┐   STDIO MCP        ┌──────────────────────────────────┐
 │ Claude Desktop / Cursor / │ ─────────────────▶ │   Local CLI (cli/ - timebox-mcp) │
-│ Windsurf / VS Code        │                    │  • All 5 core MCP tools          │
-└───────────────────────────┘                    │  • ~/.timebox/state.json         │
-                                                 │  • Local desktop/terminal alerts │
-                                                 └──────────────────────────────────┘
-
-┌───────────────────────────┐   Shadow DOM       ┌──────────────────────────────────┐
-│ ChatGPT / Claude / Gemini │ ─────────────────▶ │ Chrome/Edge Extension (extension)│
-│ Web Tabs                  │                    │  • Floating 4-phase pill         │
-└───────────────────────────┘                    │  • 1-click Wrap Up & New Chat    │
+│ Windsurf / VS Code / CLI  │                    │  • All 15 MCP tools (9 + 6 Relay)│
+└─────────────┬─────────────┘                    │  • ~/.timebox/state.json         │
+              │ Shared state                     │  • Local desktop/terminal alerts │
+              ▼                                  └──────────────────────────────────┘
+┌───────────────────────────┐
+│ VS Code / Cursor Status   │   Shadow DOM       ┌──────────────────────────────────┐
+│ Bar Extension (.vsix)     │                    │ Chrome/Edge Side Panel (MV3)     │
+└───────────────────────────┘                    │  • Live clock + Auto-Send 00:00  │
+┌───────────────────────────┐ ─────────────────▶ │  • TIMEBOXED Sprint Receipt PNG  │
+│ ChatGPT / Claude / Gemini │                    └───────────────┬──────────────────┘
+│ Web Tabs                  │                                    │ (Optional sync)
+└───────────────────────────┘                                    ▼
+┌───────────────────────────┐   MCP / OpenAPI    ┌──────────────────────────────────┐
+│ Remote MCP / ChatGPT GPT  │ ─────────────────▶ │ Timebox Worker + Durable Objects │
+└───────────────────────────┘                    │   (server/src/ · TimeboxAlarmDO) │
+                                                 │  • 15 tools (/mcp & /openapi.json│
+                                                 │  • Durable Object alarms + KV    │
                                                  └───────────────┬──────────────────┘
-                                                                 │ (Optional sync)
-┌───────────────────────────┐   MCP / OpenAPI                    ▼
-│ Remote MCP / ChatGPT GPT  │ ─────────────────▶ ┌──────────────────────────────────┐
-└───────────────────────────┘                    │    Timebox Cloudflare Worker     │
-                                                 │         (server/src/)            │
-                                                 │  • get_time / start / check      │
-                                                 │  • schedule_checkin / cancel     │
-                                                 │  • KV + 1-min Cron Trigger       │
-                                                 └───────────────┬──────────────────┘
-                                                                 │ Due check-ins
+                                                                 │ timebox.session.expired
                                                                  ▼
                                                  ┌──────────────────────────────────┐
                                                  │ Telegram / Discord / ntfy / Hook │
-                                                 │  + 1-Tap Deep Link back to AI    │
+                                                 │ + Android AlarmManager Companion │
+                                                 │ + 1-Tap resume_link back to AI   │
                                                  └──────────────────────────────────┘
 ```
 
@@ -359,11 +352,11 @@ All **15 tools** (9 core Timebox & session tools + 6 Timebox Relay tools) share 
 ### 1. Focused 25-Minute Sprint
 > **You:** "Start a 25-minute timebox to design the auth flow for my SaaS."
 >
-> **AI (`0–25% Roadmap`):** `[Timebox: 25m left | 0% — Roadmap]`
+> **AI (`0–15% Roadmap`):** `[Timebox: 25m left | 0% — Roadmap]`
 > Goal locked: finalize the auth flow. Here's our 3-step plan: (1) Pick session vs. JWT, (2) Map OAuth + magic link edges, (3) Draft DB schema. Let's start with Step 1 — web-only or mobile clients too?
 
-### 2. 100% Hard Stop (No Yapping)
-> **AI (`100% Hard Stop`):** `[Timebox: 0m left | 100% — Hard Stop]`
+### 2. 00:00 Hard Stop (`[Timebox: EXPIRED]`, No Rambling)
+> **AI (`90–100% Finalization & Hard Stop`):** `[Timebox: EXPIRED]`
 > - **Done:** Selected HTTP-only cookie sessions + Google OAuth; drafted `users` and `sessions` tables.
 > - **Open:** Passwordless magic-link expiration and rate limiting.
 > - **Next:** Implement the `/auth/callback` route and session middleware.
@@ -427,7 +420,7 @@ timebox/
 │   │   ├── commands.ts            # Direct terminal subcommands (start, status, checkin)
 │   │   ├── mcp-stdio.ts           # JSON-RPC 2.0 STDIO MCP transport
 │   │   ├── init.ts                # Interactive & non-interactive client config setup (7 clients)
-│   │   ├── tools.ts               # 5 core Timebox MCP tools
+│   │   ├── tools.ts               # 15 Timebox & Relay MCP tools
 │   │   ├── store.ts               # File-backed ~/.timebox/state.json persistence
 │   │   ├── scheduler.ts           # Local check-in & hard-stop notification poller
 │   │   ├── notifications.ts       # Desktop (macOS/Linux/Windows) + terminal fallback
@@ -436,11 +429,12 @@ timebox/
 │   │   └── types.ts               # Shared TypeScript types
 │   ├── test/                      # Vitest unit tests
 │   └── README.md
-├── extension/                     # Chrome / Edge / Brave Manifest V3 browser extension
+├── extension/                     # Chrome / Edge / Brave MV3 Side Panel & Auto-Send extension
 │   ├── manifest.json              # MV3 manifest
-│   ├── src/                       # Shadow DOM floating pill, background alarms, popup, options
+│   ├── src/                       # Side Panel Control Center, Shadow DOM pill, Auto-Send, alarms
 │   ├── test/                      # Vitest unit tests
 │   └── README.md
+├── vscode-extension/              # Native VS Code & Cursor status-bar AI timer (.vsix)
 ├── clients/                       # 1-click MCP client configs (Desktop, IDEs & Terminal AI Agents)
 │   ├── claude-desktop/
 │   ├── cursor/
@@ -450,7 +444,8 @@ timebox/
 │   ├── gemini-cli/
 │   ├── codex-cli/
 │   └── README.md
-├── mobile/                        # iOS & Android mobile AI support (Apple Shortcuts, HTTP Shortcuts, ntfy/Telegram)
+├── mobile/                        # iOS & Android mobile AI support (AlarmManager companion, Apple Shortcuts, ntfy/Telegram)
+│   ├── android-companion/         # Native Kotlin Android AlarmManager companion app
 │   ├── README.md                  # 2-minute iOS & Android setup guide
 │   ├── ios-shortcut-guide.md      # Exact Apple Shortcuts actions step-by-step
 │   └── android-http-shortcuts.json # Ready-to-import Android HTTP Shortcuts config
@@ -486,6 +481,17 @@ timebox/
 ├── LICENSE                        # MIT
 └── README.md
 ```
+
+---
+
+## ❓ Frequently Asked Questions
+
+- **Why use Timebox instead of a passive Pomodoro timer for ChatGPT, Claude, or Gemini?**
+  A passive Pomodoro timer rings on your desk while the AI keeps generating walls of text. Timebox injects real wall-clock time directly into the AI across 4 deterministic phases (`0–15%` Roadmap, `15–70%` Focus, `70–90%` Wrap-Up, `90–100%` Finalization), auto-sends `[Timebox: EXPIRED]` at `00:00` to stop AI from rambling, and fires background Timebox Relay alarms even if your browser is closed.
+- **Does Timebox work as a local Claude MCP timer, Cursor timer, and VS Code AI timer without a cloud server?**
+  Yes. Run `npx -y timebox-mcp` locally (15 deterministic tools backed by `~/.timebox/state.json`) and install [`timebox-status-bar.vsix`](https://github.com/prataykarali/timebox/releases/latest/download/timebox-status-bar.vsix) for a live IDE status-bar countdown. Zero cloud account required.
+- **How does Timebox Relay work on Cloudflare Durable Objects and Android?**
+  `TimeboxAlarmDO` schedules real-time server alarms on Cloudflare's free tier that survive closed tabs and send Telegram, Discord, ntfy, or webhook pings with 1-tap `tb_res_<random>` resume links. On Android, the optional Kotlin `AlarmManager` companion (`mobile/android-companion/`) fires exact local alarms that survive reboots.
 
 ---
 
