@@ -153,3 +153,12 @@ Adds **[Timebox](https://github.com/prataykarali/timebox)** (MIT), a self-hostab
 - [ ] Package `timebox-extension.zip` for **Chrome Web Store** and **Microsoft Edge Add-ons** submission (include 1280×800 screenshots of the floating pill on ChatGPT/Claude/Gemini and the 100% Hard Stop recap).
 - [ ] Post a brief "v1.0.0 + Chrome Extension" update in relevant Discord communities (MCP, Cursor, Cloudflare Developers).
 - [ ] Triage early GitHub issues (especially selector updates if ChatGPT/Claude/Gemini change composer DOM attributes).
+
+---
+
+## 🚀 Phase 2 Expansion: 8 Additional High-Star Awesome Lists & Directories
+
+Once the 4 foundational lists above are submitted, continue with the **8 additional** high-signal targets (covering `awesome-claude-code`, `awesome-cursorrules`, `awesome-vscode`, `Awesome-WebExtensions`, `awesome-productivity`, `awesome-ai-tools`, `modelcontextprotocol/servers`, and `awesome-generative-ai`) — complete with copy-paste Markdown entries, PR titles, and PR descriptions — in:
+
+👉 **[`marketing/AWESOME_EXPANSION.md`](./AWESOME_EXPANSION.md)**
+
