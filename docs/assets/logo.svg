@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 108" width="440" height="108" role="img" aria-label="Timebox — Real Clock &amp; Hard Stop for AI">
+  <defs>
+    <linearGradient id="lockup-card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#070b14"/>
+    </linearGradient>
+    <linearGradient id="lockup-border" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="lockup-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="52%" stop-color="#38bdf8"/>
+      <stop offset="82%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+    <linearGradient id="lockup-sand-top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="lockup-sand-bot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="lockup-accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="55%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Container Pill (ensures crisp contrast on both GitHub Light & Dark modes) -->
+  <rect x="2" y="2" width="436" height="104" rx="22" fill="url(#lockup-card)" stroke="url(#lockup-border)" stroke-width="2"/>
+
+  <!-- Icon Mark Group (scaled into 76x76 at x=18, y=16) -->
+  <g transform="translate(18, 16) scale(0.59375)">
+    <rect x="4" y="4" width="120" height="120" rx="28" fill="#090f1d" stroke="#1e293b" stroke-width="3"/>
+    <rect x="54" y="15" width="20" height="6" rx="3" fill="#10b981"/>
+    <rect x="61" y="20" width="6" height="6" fill="#34d399"/>
+    <path d="M92 27 L100 35" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round"/>
+    <circle cx="64" cy="68" r="40" fill="#070b14" stroke="#1e293b" stroke-width="6.5"/>
+    <circle cx="64" cy="68" r="40" fill="none" stroke="url(#lockup-ring)" stroke-width="6.5" stroke-linecap="round"
+            stroke-dasharray="224 28" transform="rotate(-90 64 68)"/>
+    <circle cx="64" cy="28" r="6" fill="#f43f5e" stroke="#070b14" stroke-width="2.5"/>
+    <path d="M47 46 H81 L68 65.5 C66.8 67.2 66.8 68.8 68 70.5 L81 90 H47 L60 70.5 C61.2 68.8 61.2 67.2 60 65.5 Z"
+          fill="#0f172a" stroke="#cbd5e1" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M52 50 H76 L66.5 63.5 H61.5 Z" fill="url(#lockup-sand-top)"/>
+    <path d="M64 73 L75 86.5 H53 Z" fill="url(#lockup-sand-bot)"/>
+    <circle cx="64" cy="68" r="2.8" fill="#f8fafc"/>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="112" y="57" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="42" font-weight="800" letter-spacing="-1.2">Timebox</text>
+
+  <!-- Version Pill Badge -->
+  <rect x="292" y="26" width="54" height="24" rx="12" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="1.4"/>
+  <text x="319" y="42" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700">v2.2</text>
+
+  <!-- Hard-Stop Pulse Indicator -->
+  <circle cx="364" cy="38" r="4.5" fill="#f43f5e"/>
+  <text x="375" y="42" fill="#fda4af" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700">00:00</text>
+
+  <!-- Subtitle & 4-Phase Accent Bar -->
+  <text x="114" y="81" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="600" letter-spacing="0.6">REAL CLOCK · 4-PHASE PACING · HARD STOP</text>
+  <rect x="114" y="89" width="298" height="3.5" rx="2" fill="url(#lockup-accent)"/>
+</svg>

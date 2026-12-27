@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-label="VS Code and Cursor IDE with Timebox status bar showing 12:40 Focus paired with shareable TIMEBOXED Sprint Receipt card">
+  <defs>
+    <linearGradient id="bg-ide" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="100%" stop-color="#0d1526"/>
+    </linearGradient>
+    <linearGradient id="receipt-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f2321"/>
+      <stop offset="48%" stop-color="#0e1525"/>
+      <stop offset="100%" stop-color="#171936"/>
+    </linearGradient>
+    <linearGradient id="pill-focus" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <filter id="shadow-ide" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.48"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1200" height="720" fill="url(#bg-ide)"/>
+  <circle cx="220" cy="640" r="240" fill="#6366f1" opacity="0.08"/>
+  <circle cx="960" cy="140" r="260" fill="#10b981" opacity="0.08"/>
+
+  <!-- Top Header -->
+  <text x="40" y="42" fill="#a5b4fc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" letter-spacing="1.2">WORKFLOW 03 · VS CODE / CURSOR STATUS BAR + SHAREABLE SPRINT RECEIPT</text>
+  <text x="1160" y="42" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5">npx timebox-mcp + timebox-status-bar.vsix</text>
+
+  <!-- LEFT PANE: VS Code / Cursor IDE Window -->
+  <g transform="translate(36, 66)" filter="url(#shadow-ide)">
+    <rect x="0" y="0" width="684" height="612" rx="14" fill="#0b1120" stroke="#24324a" stroke-width="1.5"/>
+    <!-- Title Bar -->
+    <path d="M0 14 C0 6 6 0 14 0 H670 C678 0 684 6 684 14 V38 H0 Z" fill="#0f172a"/>
+    <circle cx="22" cy="19" r="5.5" fill="#f43f5e"/>
+    <circle cx="40" cy="19" r="5.5" fill="#f59e0b"/>
+    <circle cx="58" cy="19" r="5.5" fill="#10b981"/>
+    <text x="342" y="23" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12">saas-auth — Cursor / VS Code</text>
+    <line x1="0" y1="38" x2="684" y2="38" stroke="#1e293b" stroke-width="1"/>
+
+    <!-- Sidebar Explorer -->
+    <rect x="0" y="38" width="142" height="538" fill="#090e1a"/>
+    <line x1="142" y1="38" x2="142" y2="576" stroke="#1e293b" stroke-width="1"/>
+    <text x="16" y="62" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">EXPLORER</text>
+    <text x="16" y="88" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">▾ src/</text>
+    <rect x="8" y="96" width="126" height="24" rx="5" fill="#1e293b"/>
+    <text x="26" y="112" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">auth.ts</text>
+    <text x="26" y="138" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">session.ts</text>
+    <text x="26" y="162" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">schema.sql</text>
+    <text x="16" y="192" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">▾ .cursor/</text>
+    <text x="26" y="216" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">mcp.json</text>
+
+    <!-- Editor Tabs -->
+    <rect x="142" y="38" width="542" height="32" fill="#0d1424"/>
+    <rect x="142" y="38" width="112" height="32" fill="#0b1120"/>
+    <line x1="142" y1="39" x2="254" y2="39" stroke="#818cf8" stroke-width="2"/>
+    <text x="162" y="58" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">auth.ts</text>
+    <text x="274" y="58" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">mcp.json</text>
+    <line x1="142" y1="70" x2="684" y2="70" stroke="#1e293b" stroke-width="1"/>
+
+    <!-- Code Lines -->
+    <g transform="translate(158, 96)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5">
+      <text x="0" y="0" fill="#475569">01</text>
+      <text x="28" y="0" fill="#818cf8">export async function</text>
+      <text x="194" y="0" fill="#38bdf8">createSessionCookie</text>
+      <text x="340" y="0" fill="#e2e8f0">(userId: string) {</text>
+
+      <text x="0" y="26" fill="#475569">02</text>
+      <text x="42" y="26" fill="#818cf8">const</text>
+      <text x="86" y="26" fill="#e2e8f0">token = crypto.randomUUID();</text>
+
+      <text x="0" y="52" fill="#475569">03</text>
+      <text x="42" y="52" fill="#818cf8">await</text>
+      <text x="86" y="52" fill="#e2e8f0">db.sessions.insert({ userId, token, ttl: </text>
+      <text x="394" y="52" fill="#fcd34d">86400</text>
+      <text x="436" y="52" fill="#e2e8f0"> });</text>
+
+      <text x="0" y="78" fill="#475569">04</text>
+      <text x="42" y="78" fill="#818cf8">return</text>
+      <text x="94" y="78" fill="#6ee7b7">`tb_sess=${token}; HttpOnly; Secure; SameSite=Lax`</text>
+      <text x="478" y="78" fill="#e2e8f0">;</text>
+
+      <text x="0" y="104" fill="#475569">05</text>
+      <text x="28" y="104" fill="#e2e8f0">}</text>
+
+      <!-- Inline AI Agent MCP Comment -->
+      <rect x="24" y="124" width="484" height="58" rx="8" fill="rgba(129,140,248,0.12)" stroke="#818cf8" stroke-opacity="0.5"/>
+      <text x="38" y="146" fill="#a5b4fc" font-size="11" font-weight="700">[Timebox: 12m 40s left | 49% — Focus] · MCP check_timebox()</text>
+      <text x="38" y="168" fill="#e2e8f0" font-size="11">Step 2/3 done. Next: wire /auth/callback before 70% Wrap-Up.</text>
+    </g>
+
+    <!-- Integrated Terminal Pane -->
+    <line x1="142" y1="316" x2="684" y2="316" stroke="#1e293b" stroke-width="1.5"/>
+    <rect x="142" y="317" width="542" height="259" fill="#070b14"/>
+    <text x="160" y="340" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">TERMINAL · LOCAL STDIO MCP (~/.timebox/state.json)</text>
+    <line x1="142" y1="352" x2="684" y2="352" stroke="#1e293b" stroke-width="1"/>
+
+    <g transform="translate(160, 380)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <text x="0" y="0" fill="#6ee7b7">$ npx -y timebox-mcp status</text>
+      <text x="0" y="28" fill="#e2e8f0">Session:  <tspan fill="#f8fafc" font-weight="700">Design SaaS Auth Flow</tspan> (25m)</text>
+      <text x="0" y="52" fill="#e2e8f0">Phase:    <tspan fill="#a5b4fc" font-weight="700">15–70% Focus</tspan> (49% elapsed · 12:40 left)</text>
+      <text x="0" y="76" fill="#e2e8f0">State:    <tspan fill="#94a3b8">~/.timebox/state.json (live IDE sync)</tspan></text>
+      <text x="0" y="100" fill="#e2e8f0">Tools:    <tspan fill="#7dd3fc">15 MCP tools ready (9 core + 6 Relay)</tspan></text>
+      <text x="0" y="132" fill="#64748b">✓ Zero cloud account required · Press Ctrl+Shift+P → Timebox</text>
+    </g>
+
+    <!-- Bottom VS Code Status Bar -->
+    <path d="M0 576 H684 V598 C684 606 678 612 670 612 H14 C6 612 0 606 0 598 Z" fill="#0f172a"/>
+    <line x1="0" y1="576" x2="684" y2="576" stroke="#334155" stroke-width="1"/>
+    <text x="18" y="599" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">main*  ✓ 0  ⚠ 0</text>
+
+    <!-- Highlighted Timebox Status Bar Item -->
+    <rect x="436" y="580" width="168" height="26" rx="6" fill="url(#pill-focus)"/>
+    <text x="520" y="598" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="800">⏱ 12:40 · Focus</text>
+    <text x="620" y="599" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">TypeScript</text>
+  </g>
+
+  <!-- RIGHT PANE: Shareable TIMEBOXED Sprint Receipt Card -->
+  <g transform="translate(744, 96)" filter="url(#shadow-ide)">
+    <rect x="0" y="0" width="420" height="552" rx="20" fill="url(#receipt-bg)" stroke="#10b981" stroke-opacity="0.7" stroke-width="2"/>
+
+    <!-- Top Stamp & Meta -->
+    <rect x="24" y="24" width="214" height="28" rx="14" fill="rgba(16,185,129,0.2)" stroke="#34d399" stroke-width="1.2"/>
+    <text x="131" y="42" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="800">✓ TIMEBOXED · SPRINT RECEIPT</text>
+    <text x="396" y="42" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">v2.2</text>
+
+    <!-- Sprint Title -->
+    <text x="24" y="96" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="25" font-weight="800">Design SaaS Auth Flow</text>
+    <text x="24" y="122" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">25m Sprint · VS Code + MCP · 00:00 Hard Stop</text>
+
+    <!-- 4-Phase Completion Bar -->
+    <text x="24" y="160" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">4-PHASE COMPLETION (100% VERIFIED)</text>
+    <rect x="24" y="172" width="60" height="12" rx="4" fill="#38bdf8"/>
+    <rect x="88" y="172" width="166" height="12" rx="4" fill="#818cf8"/>
+    <rect x="258" y="172" width="82" height="12" rx="4" fill="#f59e0b"/>
+    <rect x="344" y="172" width="52" height="12" rx="4" fill="#f43f5e"/>
+
+    <text x="24" y="202" fill="#7dd3fc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">0–15%</text>
+    <text x="138" y="202" fill="#a5b4fc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">15–70%</text>
+    <text x="272" y="202" fill="#fcd34d" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">70–90%</text>
+    <text x="396" y="202" text-anchor="end" fill="#fda4af" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">00:00</text>
+
+    <!-- Shipped Takeaways Box -->
+    <rect x="24" y="224" width="372" height="184" rx="12" fill="rgba(7,11,20,0.75)" stroke="#1e293b" stroke-width="1.2"/>
+    <text x="40" y="250" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="800">SHIPPED DELIVERABLES</text>
+
+    <text x="40" y="282" fill="#10b981" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="800">✓</text>
+    <text x="60" y="282" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5">Locked HTTP-only cookie sessions + OAuth</text>
+
+    <text x="40" y="316" fill="#10b981" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="800">✓</text>
+    <text x="60" y="316" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5">Implemented createSessionCookie() + tests</text>
+
+    <text x="40" y="350" fill="#10b981" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="800">✓</text>
+    <text x="60" y="350" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5">Drafted users &amp; sessions SQL migration</text>
+
+    <text x="40" y="388" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Status: verified_complete · 0m overrun</text>
+
+    <!-- Privacy & Export Footer -->
+    <rect x="24" y="428" width="372" height="44" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-opacity="0.4"/>
+    <text x="40" y="454" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700">🔒 Privacy-Safe · Zero Chat Transcripts</text>
+
+    <rect x="24" y="488" width="116" height="36" rx="9" fill="#10b981"/>
+    <text x="82" y="510" text-anchor="middle" fill="#04120c" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="800">⬇ PNG</text>
+
+    <rect x="152" y="488" width="116" height="36" rx="9" fill="#1e293b" stroke="#334155"/>
+    <text x="210" y="510" text-anchor="middle" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700">⬇ SVG</text>
+
+    <rect x="280" y="488" width="116" height="36" rx="9" fill="#1e293b" stroke="#334155"/>
+    <text x="338" y="510" text-anchor="middle" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700">𝕏 Share</text>
+  </g>
+</svg>

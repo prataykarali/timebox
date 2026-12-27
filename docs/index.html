@@ -10,6 +10,8 @@
     />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://prataykarali.github.io/timebox/" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 
     <!-- OpenGraph -->
     <meta property="og:type" content="website" />
@@ -71,6 +73,38 @@
             "codeRepository": "https://github.com/prataykarali/timebox",
             "license": "https://opensource.org/licenses/MIT",
             "softwareVersion": "2.2.0",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://prataykarali.github.io/timebox/assets/logo-512.png",
+              "width": 512,
+              "height": 512
+            },
+            "screenshot": [
+              {
+                "@type": "ImageObject",
+                "name": "Web AI Hard Stop & Chrome Side Panel",
+                "url": "https://prataykarali.github.io/timebox/assets/use-case-web-hardstop.svg",
+                "width": 1200,
+                "height": 720,
+                "caption": "ChatGPT, Claude, and Gemini paired with the Timebox Side Panel showing 4-phase progress bar and [Timebox: EXPIRED] Auto-Send hard stop at 00:00."
+              },
+              {
+                "@type": "ImageObject",
+                "name": "Timebox Relay Background Alarm",
+                "url": "https://prataykarali.github.io/timebox/assets/use-case-relay-alarm.svg",
+                "width": 1200,
+                "height": 720,
+                "caption": "Closed laptop to Cloudflare Durable Object TimeboxAlarmDO firing to Telegram/ntfy 1-tap resume_link and Android AlarmManager."
+              },
+              {
+                "@type": "ImageObject",
+                "name": "VS Code / Cursor Status Bar & Sprint Receipt",
+                "url": "https://prataykarali.github.io/timebox/assets/use-case-vscode-receipt.svg",
+                "width": 1200,
+                "height": 720,
+                "caption": "VS Code and Cursor editor with live Timebox status bar (12:40 Focus) paired with the shareable TIMEBOXED Sprint Receipt card."
+              }
+            ],
             "featureList": [
               "Chrome/Edge/Brave Side Panel Control Center for ChatGPT, Claude, and Gemini with 4-phase progress bar (0-15% Roadmap, 15-70% Focus, 70-90% Wrap-Up, 90-100% Finalization)",
               "Auto-Send at 00:00 Hard Stop with [Timebox: EXPIRED] post-expiry anti-forgetting lock to stop AI from rambling",
@@ -158,12 +192,19 @@
     <header class="site-header">
       <div class="container nav-inner">
         <a class="brand" href="#top" aria-label="Timebox Home">
-          <span class="brand-mark" aria-hidden="true">⏱</span>
+          <img
+            src="./assets/logo-mark.svg"
+            alt="Timebox brand logo"
+            width="34"
+            height="34"
+            class="brand-logo-img"
+          />
           <span>Timebox</span>
         </a>
         <nav class="nav-links" aria-label="Primary navigation">
           <a href="#quick-launch">1-Click Launch</a>
           <a href="#speedrun-simulator">15s Live Demo</a>
+          <a href="#real-workflows">Workflows</a>
           <a href="#pacing">4-Phase Model</a>
           <a href="#relay">Timebox Relay</a>
           <a href="#presets">Daily Presets</a>
@@ -187,7 +228,17 @@
       <!-- Hero -->
       <section class="hero">
         <div class="container">
-          <div class="eyebrow">Free &amp; Open Source (MIT) · v2.2.0 · Timebox 2.0 + Timebox Relay</div>
+          <div class="eyebrow">
+            <img
+              src="./assets/logo-mark.svg"
+              alt=""
+              width="18"
+              height="18"
+              class="eyebrow-logo"
+              aria-hidden="true"
+            />
+            Free &amp; Open Source (MIT) · v2.2.0 · Timebox 2.0 + Timebox Relay
+          </div>
           <h1>
             Give AI a <span class="gradient-text">Real Clock &amp; Hard Stop</span>
           </h1>
@@ -639,6 +690,92 @@
                 </footer>
               </article>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- See Timebox In Action (Real Workflows) Visual Gallery -->
+      <section class="section" id="real-workflows" aria-labelledby="real-workflows-heading">
+        <div class="container">
+          <div class="section-header">
+            <div class="eyebrow">Real-Use Visual Gallery · Web · Cloud Relay · IDE</div>
+            <h2 id="real-workflows-heading">See Timebox In Action (Real Workflows)</h2>
+            <p>
+              From browser hard stops on ChatGPT, Claude, and Gemini to closed-laptop Durable Object
+              alarms and VS Code / Cursor status-bar sprints — every surface shares one clock.
+            </p>
+          </div>
+          <div class="gallery-grid">
+            <article class="gallery-card">
+              <figure class="gallery-media">
+                <img
+                  src="./assets/use-case-web-hardstop.svg"
+                  alt="ChatGPT, Claude, and Gemini chat window paired with the Timebox Chrome Side Panel showing the 4-phase progress bar (0-15% Roadmap, 15-70% Focus, 70-90% Wrap-Up, 90-100% Finalization) and [Timebox: EXPIRED] Auto-Send Hard Stop firing at 00:00"
+                  width="1200"
+                  height="720"
+                  loading="lazy"
+                />
+              </figure>
+              <div class="gallery-body">
+                <span class="gallery-kicker">01 · Web AI Hard Stop &amp; Side Panel</span>
+                <h3>Auto-Send <code>[Timebox: EXPIRED]</code> at <code>00:00</code></h3>
+                <p>
+                  Pair ChatGPT, Claude, or Gemini with the MV3 Side Panel 4-phase progress bar to
+                  lock scope, park tangents, and fire a hard stop + 3-bullet recap at <code>00:00</code>.
+                </p>
+                <a class="gallery-link" href="./chatgpt-timer.html">
+                  Explore ChatGPT Timer Guide →
+                </a>
+              </div>
+            </article>
+
+            <article class="gallery-card">
+              <figure class="gallery-media">
+                <img
+                  src="./assets/use-case-relay-alarm.svg"
+                  alt="Timebox Relay background alarm flow: closed laptop to Cloudflare Durable Object TimeboxAlarmDO firing on schedule to Telegram and ntfy phone notification with 1-tap resume_link and Android AlarmManager"
+                  width="1200"
+                  height="720"
+                  loading="lazy"
+                />
+              </figure>
+              <div class="gallery-body">
+                <span class="gallery-kicker">02 · Timebox Relay Background Alarm</span>
+                <h3>Alarms Fire Even When Your Laptop Is Closed</h3>
+                <p>
+                  Cloudflare Durable Objects (<code>TimeboxAlarmDO</code>) fire on schedule and push
+                  a 1-tap <code>resume_link</code> to Telegram or ntfy, backed by native Android
+                  <code>AlarmManager</code> wake-ups.
+                </p>
+                <a class="gallery-link" href="./gemini-timebox.html">
+                  Explore Gemini &amp; Relay Guide →
+                </a>
+              </div>
+            </article>
+
+            <article class="gallery-card">
+              <figure class="gallery-media">
+                <img
+                  src="./assets/use-case-vscode-receipt.svg"
+                  alt="VS Code and Cursor editor with Timebox status bar showing 12:40 Focus paired with the shareable TIMEBOXED Sprint Receipt card"
+                  width="1200"
+                  height="720"
+                  loading="lazy"
+                />
+              </figure>
+              <div class="gallery-body">
+                <span class="gallery-kicker">03 · IDE Status Bar &amp; Sprint Receipt</span>
+                <h3>Live <code>⏱ 12:40 · Focus</code> + Shareable Receipt</h3>
+                <p>
+                  Sync <code>npx -y timebox-mcp</code> with the native VS Code / Cursor status bar
+                  via <code>~/.timebox/state.json</code> and export a privacy-safe
+                  <code>TIMEBOXED</code> Sprint Receipt.
+                </p>
+                <a class="gallery-link" href="./claude-mcp-timer.html">
+                  Explore Claude MCP &amp; IDE Guide →
+                </a>
+              </div>
+            </article>
           </div>
         </div>
       </section>
@@ -1691,10 +1828,14 @@ npx -y timebox-mcp checkin 60 "Review PR #42" --client claude</pre>
           >
             Changelog
           </a>
+          <a href="./chatgpt-timer.html">ChatGPT Timer</a>
+          <a href="./claude-mcp-timer.html">Claude MCP Timer</a>
+          <a href="./gemini-timebox.html">Gemini Timebox</a>
           <a href="./mock-interview.html">AI Mock Interview</a>
           <a href="./ai-pomodoro.html">AI Pomodoro</a>
           <a href="./mcp-clock.html">MCP Clock Server</a>
           <a href="./free-dot-alternative.html">Dot Alternative</a>
+          <a href="./.well-known/mcp.json">MCP Discovery</a>
           <a href="./llms.txt">llms.txt</a>
           <a href="./sitemap.xml">Sitemap</a>
         </div>

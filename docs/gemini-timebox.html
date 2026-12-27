@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gemini Timebox — Sprint Timer, Side Panel &amp; Background Relay Alarms | Timebox</title>
+    <meta
+      name="description"
+      content="Free MIT open-source Gemini sprint timer and Chrome/Edge Side Panel extension. Features Turn-Header Re-Anchor, 4-phase pacing, Auto-Send 00:00 hard stop, and Cloudflare Durable Objects background Relay alarms."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://prataykarali.github.io/timebox/gemini-timebox.html" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Timebox" />
+    <meta property="og:url" content="https://prataykarali.github.io/timebox/gemini-timebox.html" />
+    <meta
+      property="og:title"
+      content="Gemini Timebox — Sprint Timer, Turn-Header Re-Anchor &amp; Relay Alarms | Timebox"
+    />
+    <meta
+      property="og:description"
+      content="Keep Gemini on schedule with a live Chrome Side Panel, Turn-Header Re-Anchor, Gemini CLI MCP support, and Cloudflare Durable Objects background alarms."
+    />
+    <meta property="og:image" content="https://prataykarali.github.io/timebox/og-image.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Gemini Timebox — Side Panel, Re-Anchor &amp; Durable Object Relay | Timebox"
+    />
+    <meta
+      name="twitter:description"
+      content="Free MIT Gemini sprint timer with 4-phase pacing, Turn-Header Re-Anchor, and background Cloudflare Durable Objects alarms to Telegram, ntfy &amp; Android."
+    />
+    <meta name="twitter:image" content="https://prataykarali.github.io/timebox/og-image.png" />
+
+    <link rel="stylesheet" href="./styles.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Timebox Gemini Sprint Timer & Relay",
+            "softwareVersion": "2.2.0",
+            "applicationCategory": "ProductivityApplication",
+            "operatingSystem": "Web, Chrome, Edge, Brave, Android, iOS, Gemini CLI, Cloudflare Workers",
+            "url": "https://prataykarali.github.io/timebox/gemini-timebox.html",
+            "codeRepository": "https://github.com/prataykarali/timebox",
+            "license": "https://opensource.org/licenses/MIT",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://prataykarali.github.io/timebox/assets/logo-512.png",
+              "width": 512,
+              "height": 512
+            },
+            "screenshot": {
+              "@type": "ImageObject",
+              "url": "https://prataykarali.github.io/timebox/assets/use-case-relay-alarm.svg",
+              "width": 1200,
+              "height": 720,
+              "caption": "Timebox Relay background alarm flow from closed laptop to Cloudflare Durable Object TimeboxAlarmDO to Telegram/ntfy 1-tap resume_link and Android AlarmManager."
+            },
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How does Turn-Header Re-Anchor work in Gemini chats?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Long Gemini threads can lose track of elapsed time. Timebox's Chrome/Edge Side Panel periodically re-anchors turns with the exact real remaining time and phase band (0-15% Roadmap, 15-70% Focus, 70-90% Wrap-Up, 90-100% Finalization) and auto-sends [Timebox: EXPIRED] at 00:00."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do Timebox Relay alarms fire even if I close my Gemini browser tab?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Cloudflare Durable Objects (TimeboxAlarmDO) fire timebox.session.expired on schedule even when your laptop is closed, sending a Telegram, Discord, or ntfy notification with a 1-tap resume_link back into Gemini (plus optional native Android AlarmManager support)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does Timebox also work with Gemini CLI and Gemini Gems?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Add Timebox to Gemini CLI with 'gemini mcp add timebox npx -y timebox-mcp', or paste skills/gemini/INSTRUCTIONS.md into a Gemini Gem for instant zero-install pacing."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="./index.html" aria-label="Timebox Home">
+          <img
+            src="./assets/logo-mark.svg"
+            alt="Timebox logo"
+            width="34"
+            height="34"
+            class="brand-logo-img"
+          />
+          <span>Timebox</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./index.html#quick-launch">1-Click Launch</a>
+          <a href="./index.html#speedrun-simulator">15s Live Demo</a>
+          <a href="./chatgpt-timer.html">ChatGPT Timer</a>
+          <a href="./claude-mcp-timer.html">Claude MCP</a>
+        </nav>
+        <a
+          class="nav-cta"
+          href="https://github.com/prataykarali/timebox"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ★ Star on GitHub
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container">
+          <div class="eyebrow">Gemini Timebox · Side Panel, Turn-Header Re-Anchor &amp; Durable Object Relay</div>
+          <h1>
+            <span class="gradient-text">Gemini Sprint Timer</span> &amp; Background Relay Alarms
+          </h1>
+          <p class="hero-sub">
+            Keep <strong>Gemini web</strong>, <strong>Gemini Gems</strong>, and
+            <strong>Gemini CLI</strong> locked to your real clock. Pair the Chrome/Edge Side Panel
+            and <strong>Turn-Header Re-Anchor</strong> with <strong>Cloudflare Durable Objects
+            (<code>TimeboxAlarmDO</code>)</strong> so alarms fire to Telegram, ntfy, and Android
+            <code>AlarmManager</code> even when your browser is closed — with a 1-tap
+            <code>resume_link</code> right back into Gemini.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="./index.html#quick-launch">⚡ Launch 25m Gemini Sprint</a>
+            <a class="btn btn-secondary" href="./index.html#speedrun-simulator">▶ Watch 15s Live Demo</a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/prataykarali/timebox/blob/main/skills/gemini/INSTRUCTIONS.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              💎 View Gemini Gem Skill
+            </a>
+          </div>
+          <div class="trust-pills">
+            <span class="pill">Turn-Header Re-Anchor</span>
+            <span class="pill">Cloudflare TimeboxAlarmDO</span>
+            <span class="pill">Android AlarmManager + 1-Tap Resume</span>
+            <span class="pill">gemini mcp add timebox npx -y timebox-mcp</span>
+          </div>
+
+          <figure class="hero-demo-frame landing-showcase">
+            <img
+              src="./assets/use-case-relay-alarm.svg"
+              alt="Timebox Relay background alarm flow: closed laptop to Cloudflare Durable Object TimeboxAlarmDO firing on schedule to Telegram and ntfy phone notification with 1-tap resume_link and Android AlarmManager"
+              width="1200"
+              height="720"
+              loading="lazy"
+            />
+            <figcaption class="hero-demo-caption">
+              <strong>Real Workflow:</strong> Even with your laptop closed,
+              <code>TimeboxAlarmDO</code> fires on schedule and sends a Telegram / ntfy alert with a
+              1-tap <code>resume_link</code> (<code>tb_res_...</code>) plus native Android
+              <code>AlarmManager</code> wake-up.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <h2>Built for Every Gemini Workflow</h2>
+            <p>Combine browser pacing, terminal MCP, and mobile background alarms for $0.</p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <h3>Chrome / Edge Side Panel</h3>
+              <p>
+                Floating countdown pill + Side Panel on <code>gemini.google.com</code> with
+                Turn-Header Re-Anchor and Auto-Send <code>[Timebox: EXPIRED]</code> at
+                <code>00:00</code>.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Gemini CLI (1-Liner MCP)</h3>
+              <p>Add all 15 local Timebox &amp; Relay MCP tools to Gemini CLI:</p>
+              <div class="inline-cmd">
+                <code>gemini mcp add timebox npx -y timebox-mcp</code>
+              </div>
+            </article>
+            <article class="feature-card">
+              <h3>Cloudflare Relay + Android</h3>
+              <p>
+                Level 2 <code>resume_link</code> alarms fire via <code>TimeboxAlarmDO</code> with
+                zero API keys required, backed by Android <code>AlarmManager</code> for offline
+                reliability.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="container">
+          <div class="section-header">
+            <h2>Gemini Timebox FAQ</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>How does Turn-Header Re-Anchor work in Gemini chats?</summary>
+              <p>
+                The Side Panel periodically injects the exact remaining time and current pacing band
+                so long Gemini conversations never lose track of the deadline, then fires
+                <code>[Timebox: EXPIRED]</code> at <code>00:00</code>.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>Do Timebox Relay alarms fire even if I close my Gemini browser tab?</summary>
+              <p>
+                Yes. <code>TimeboxAlarmDO</code> runs on Cloudflare Durable Objects independently of
+                your browser and pushes Telegram, Discord, or ntfy notifications with a 1-tap
+                <code>resume_link</code>.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>Does Timebox also work with Gemini CLI and Gemini Gems?</summary>
+              <p>
+                Yes — run <code>gemini mcp add timebox npx -y timebox-mcp</code> for Gemini CLI, or
+                paste <code>skills/gemini/INSTRUCTIONS.md</code> into a Gemini Gem.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div><strong>Timebox</strong> · MIT License · Real Clock for ChatGPT, Claude &amp; Gemini</div>
+        <div class="footer-links">
+          <a href="./index.html">Home &amp; Playground</a>
+          <a href="./chatgpt-timer.html">ChatGPT Timer</a>
+          <a href="./claude-mcp-timer.html">Claude MCP Timer</a>
+          <a href="./free-dot-alternative.html">Dot Alternative</a>
+          <a href="./mock-interview.html">Mock Interview</a>
+          <a href="./llms.txt">llms.txt</a>
+          <a href="./mcp.json">mcp.json</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

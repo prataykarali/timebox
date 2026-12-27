@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-label="Timebox Web AI Hard Stop and Chrome Side Panel showing 4-phase pacing and [Timebox: EXPIRED] Auto-Send at 00:00">
+  <defs>
+    <linearGradient id="bg-web" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="100%" stop-color="#0d1526"/>
+    </linearGradient>
+    <linearGradient id="panel-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#111a2e"/>
+      <stop offset="100%" stop-color="#0b1220"/>
+    </linearGradient>
+    <linearGradient id="bar-roadmap" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="bar-focus" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="bar-wrapup" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="bar-hardstop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+    <linearGradient id="btn-emerald" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <filter id="shadow-web" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1200" height="720" fill="url(#bg-web)"/>
+  <circle cx="160" cy="80" r="240" fill="#38bdf8" opacity="0.06"/>
+  <circle cx="1040" cy="640" r="260" fill="#f43f5e" opacity="0.07"/>
+
+  <!-- Top Section Caption -->
+  <text x="40" y="42" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" letter-spacing="1.2">WORKFLOW 01 · WEB AI HARD STOP &amp; CHROME / EDGE SIDE PANEL</text>
+  <text x="1160" y="42" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5">ChatGPT · Claude · Gemini (MV3)</text>
+
+  <!-- Browser Window Frame -->
+  <g filter="url(#shadow-web)">
+    <rect x="36" y="60" width="1128" height="624" rx="16" fill="#0b1120" stroke="#24324a" stroke-width="1.5"/>
+    <!-- Browser Top Chrome -->
+    <path d="M36 76 C36 67 43 60 52 60 H1148 C1157 60 1164 67 1164 76 V108 H36 Z" fill="#0f172a"/>
+    <line x1="36" y1="108" x2="1164" y2="108" stroke="#1e293b" stroke-width="1.5"/>
+    <!-- Window Dots -->
+    <circle cx="62" cy="84" r="6" fill="#f43f5e"/>
+    <circle cx="82" cy="84" r="6" fill="#f59e0b"/>
+    <circle cx="102" cy="84" r="6" fill="#10b981"/>
+    <!-- Active Tab & Inactive Tabs -->
+    <rect x="128" y="69" width="166" height="30" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+    <circle cx="146" cy="84" r="4.5" fill="#10b981"/>
+    <text x="158" y="88" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="600">ChatGPT · Auth Sprint</text>
+    <text x="314" y="88" fill="#64748b" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12">Claude.ai</text>
+    <text x="394" y="88" fill="#64748b" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12">Gemini</text>
+    <!-- URL Bar -->
+    <rect x="470" y="71" width="380" height="26" rx="13" fill="#070b14" stroke="#1e293b" stroke-width="1"/>
+    <text x="488" y="88" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">https://chatgpt.com/c/saas-auth-25m-sprint</text>
+    <!-- Side Panel Extension Badge -->
+    <rect x="974" y="71" width="170" height="26" rx="13" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1"/>
+    <circle cx="990" cy="84" r="4" fill="#f43f5e"/>
+    <text x="1001" y="88" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700">Timebox · 00:00</text>
+  </g>
+
+  <!-- Vertical Split Divider between Chat Window & Side Panel -->
+  <line x1="772" y1="108" x2="772" y2="684" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- LEFT PANE: AI Chat Window -->
+  <g transform="translate(56, 126)">
+    <!-- User Prompt Bubble -->
+    <rect x="210" y="0" width="484" height="52" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+    <text x="228" y="21" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">YOU · 25m SPRINT</text>
+    <text x="228" y="40" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5">Design our SaaS auth flow (cookies vs JWT + DB schema) in 25m.</text>
+
+    <!-- AI Wrap-Up Bubble (70-90%) -->
+    <rect x="0" y="68" width="664" height="96" rx="12" fill="#111a2e" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1.2"/>
+    <rect x="0" y="68" width="4" height="96" rx="2" fill="#f59e0b"/>
+    <rect x="18" y="81" width="246" height="22" rx="6" fill="rgba(245,158,11,0.15)"/>
+    <text x="28" y="96" fill="#fcd34d" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700">[Timebox: 4m left | 84% — Wrap-Up]</text>
+    <text x="18" y="124" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5">Locking HTTP-only cookie sessions + Google OAuth. Parking the magic-link</text>
+    <text x="18" y="146" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5">rate-limit tangent so we finalize the users &amp; sessions SQL schema before 00:00.</text>
+
+    <!-- Auto-Send Hard Stop Trigger Banner -->
+    <rect x="0" y="180" width="694" height="44" rx="10" fill="rgba(244,63,94,0.14)" stroke="#f43f5e" stroke-width="1.4"/>
+    <circle cx="22" cy="202" r="5" fill="#f43f5e"/>
+    <text x="36" y="206" fill="#fda4af" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">AUTO-SENT AT 00:00 → [Timebox: EXPIRED] Stop immediately &amp; deliver 3-bullet recap</text>
+
+    <!-- AI Hard Stop Response Bubble -->
+    <rect x="0" y="240" width="694" height="230" rx="12" fill="#0f1c24" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.4"/>
+    <rect x="0" y="240" width="4.5" height="230" rx="2" fill="#10b981"/>
+    <rect x="18" y="254" width="168" height="24" rx="6" fill="rgba(244,63,94,0.2)" stroke="#f43f5e" stroke-opacity="0.5" stroke-width="1"/>
+    <text x="28" y="270" fill="#fda4af" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="800">[Timebox: EXPIRED]</text>
+    <text x="200" y="270" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700">HARD STOP ENFORCED · ZERO RAMBLING</text>
+
+    <!-- 3-Bullet Done / Open / Next -->
+    <text x="18" y="304" fill="#6ee7b7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700">• Done:</text>
+    <text x="76" y="304" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5">Selected HTTP-only cookies + Google OAuth; drafted users &amp; sessions tables.</text>
+
+    <text x="18" y="330" fill="#fcd34d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700">• Open:</text>
+    <text x="76" y="330" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5">Passwordless magic-link TTL &amp; sliding rate-limit rules (parked).</text>
+
+    <text x="18" y="356" fill="#7dd3fc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700">• Next:</text>
+    <text x="76" y="356" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5">Implement /auth/callback route + session middleware in next 20m sprint.</text>
+
+    <!-- Handoff Prompt Box -->
+    <rect x="18" y="376" width="656" height="76" rx="8" fill="#070b14" stroke="#1e293b" stroke-width="1"/>
+    <text x="32" y="397" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">CROSS-CHAT RESUME HANDOFF (tb_res_8a4c)</text>
+    <text x="32" y="418" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">Continue "SaaS Auth Flow" · Done: cookies + schema · Next: /auth/callback</text>
+    <rect x="498" y="405" width="164" height="32" rx="8" fill="url(#btn-emerald)"/>
+    <text x="580" y="426" text-anchor="middle" fill="#04120c" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="800">↗ Continue in New Chat</text>
+
+    <!-- Composer Bar -->
+    <rect x="0" y="488" width="694" height="44" rx="12" fill="#111a2e" stroke="#24324a" stroke-width="1"/>
+    <text x="18" y="515" fill="#64748b" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13">Session locked at 00:00 — start a fresh sprint or click Continue in New Chat...</text>
+    <rect x="614" y="497" width="68" height="26" rx="7" fill="#1e293b"/>
+    <text x="648" y="514" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">LOCKED</text>
+  </g>
+
+  <!-- RIGHT PANE: Timebox MV3 Side Panel -->
+  <g transform="translate(792, 126)">
+    <rect x="0" y="0" width="352" height="534" rx="14" fill="url(#panel-grad)" stroke="#24324a" stroke-width="1.2"/>
+
+    <!-- Side Panel Header -->
+    <rect x="18" y="18" width="28" height="28" rx="8" fill="#070b14" stroke="#10b981" stroke-width="1.4"/>
+    <circle cx="32" cy="32" r="8" fill="none" stroke="#10b981" stroke-width="2.2"/>
+    <circle cx="32" cy="24" r="2.2" fill="#f43f5e"/>
+    <text x="56" y="37" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="800">Timebox Side Panel</text>
+    <rect x="254" y="21" width="80" height="22" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="294" y="36" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">Alt+Shift+T</text>
+
+    <!-- Main Clock Readout Card -->
+    <rect x="18" y="62" width="316" height="120" rx="12" fill="#070b14" stroke="#f43f5e" stroke-opacity="0.55" stroke-width="1.4"/>
+    <text x="176" y="128" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="54" font-weight="800" letter-spacing="2">00:00</text>
+    <rect x="82" y="144" width="188" height="24" rx="12" fill="rgba(244,63,94,0.2)" stroke="#f43f5e" stroke-width="1"/>
+    <text x="176" y="160" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="800">100% · HARD STOP FIRED</text>
+
+    <!-- 4-Phase Progress Bar Section -->
+    <text x="18" y="210" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="0.6">4-PHASE PROGRESS BAR</text>
+    <text x="334" y="210" text-anchor="end" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">4 / 4 COMPLETE</text>
+
+    <!-- Segmented Bar -->
+    <rect x="18" y="222" width="52" height="12" rx="4" fill="url(#bar-roadmap)"/>
+    <rect x="74" y="222" width="142" height="12" rx="4" fill="url(#bar-focus)"/>
+    <rect x="220" y="222" width="70" height="12" rx="4" fill="url(#bar-wrapup)"/>
+    <rect x="294" y="222" width="40" height="12" rx="4" fill="url(#bar-hardstop)"/>
+
+    <!-- 4-Phase Legend Rows -->
+    <g transform="translate(18, 248)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">
+      <rect x="0" y="0" width="152" height="30" rx="7" fill="#0d1526" stroke="#1e293b"/>
+      <circle cx="14" cy="15" r="4" fill="#38bdf8"/>
+      <text x="26" y="19" fill="#e2e8f0" font-weight="600">0–15% Roadmap</text>
+
+      <rect x="164" y="0" width="152" height="30" rx="7" fill="#0d1526" stroke="#1e293b"/>
+      <circle cx="178" cy="15" r="4" fill="#818cf8"/>
+      <text x="190" y="19" fill="#e2e8f0" font-weight="600">15–70% Focus</text>
+
+      <rect x="0" y="38" width="152" height="30" rx="7" fill="#0d1526" stroke="#1e293b"/>
+      <circle cx="14" cy="53" r="4" fill="#f59e0b"/>
+      <text x="26" y="57" fill="#e2e8f0" font-weight="600">70–90% Wrap-Up</text>
+
+      <rect x="164" y="38" width="152" height="30" rx="7" fill="rgba(244,63,94,0.14)" stroke="#f43f5e" stroke-opacity="0.6"/>
+      <circle cx="178" cy="53" r="4" fill="#f43f5e"/>
+      <text x="190" y="57" fill="#fda4af" font-weight="700">90–100% Finalize</text>
+    </g>
+
+    <!-- Enforcement Toggles -->
+    <g transform="translate(18, 336)">
+      <rect x="0" y="0" width="316" height="44" rx="9" fill="#09101f" stroke="#1e293b"/>
+      <text x="14" y="19" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700">Auto-Send Hard Stop at 00:00</text>
+      <text x="14" y="35" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">Injects [Timebox: EXPIRED] into composer</text>
+      <rect x="268" y="12" width="36" height="20" rx="10" fill="#10b981"/>
+      <circle cx="294" cy="22" r="7" fill="#04120c"/>
+
+      <rect x="0" y="54" width="316" height="44" rx="9" fill="#09101f" stroke="#1e293b"/>
+      <text x="14" y="73" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5" font-weight="700">Turn-Header Re-Anchor</text>
+      <text x="14" y="89" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">Re-syncs real clock every 3 turns</text>
+      <rect x="268" y="66" width="36" height="20" rx="10" fill="#10b981"/>
+      <circle cx="294" cy="76" r="7" fill="#04120c"/>
+    </g>
+
+    <!-- Side Panel Action Buttons -->
+    <rect x="18" y="452" width="316" height="36" rx="9" fill="url(#btn-emerald)"/>
+    <text x="176" y="475" text-anchor="middle" fill="#04120c" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="800">⬇ Export TIMEBOXED Sprint Receipt PNG</text>
+
+    <rect x="18" y="496" width="316" height="26" rx="7" fill="#1e293b"/>
+    <text x="176" y="513" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600">✓ Zero Telemetry · 100% Local MV3 Extension</text>
+  </g>
+</svg>
