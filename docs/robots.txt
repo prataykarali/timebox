@@ -1,6 +1,7 @@
 # Allow all search engines and AI answer-engine crawlers
 User-agent: *
 Allow: /
+Allow: /.well-known/
 
 User-agent: GPTBot
 Allow: /
@@ -32,5 +33,13 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://prataykarali.github.io/timebox/sitemap.xml
+# Machine-Readable AI-Agent Discovery & Documentation
+# MCP Discovery (Well-Known): https://prataykarali.github.io/timebox/.well-known/mcp.json
+# MCP Discovery (Root): https://prataykarali.github.io/timebox/mcp.json
+# LLM Context Index: https://prataykarali.github.io/timebox/llms.txt
+# High-Intent Guides:
+#   https://prataykarali.github.io/timebox/chatgpt-timer.html
+#   https://prataykarali.github.io/timebox/claude-mcp-timer.html
+#   https://prataykarali.github.io/timebox/gemini-timebox.html
 
+Sitemap: https://prataykarali.github.io/timebox/sitemap.xml

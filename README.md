@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://prataykarali.github.io/timebox/">
+    <img src="docs/assets/logo.svg" alt="Timebox — Real Clock, 4-Phase Pacing &amp; 00:00 Hard Stop for AI" width="360" />
+  </a>
+</p>
+
 # ⏱️ Timebox 2.0 (v2.2)
 
 **Stop AI from rambling past your deadline.** Timebox is a free, MIT open-source **AI sprint timer** — working as a **ChatGPT timer**, **Claude MCP timer**, **Gemini timebox extension**, **Cursor timer**, and **VS Code AI timer** with 4-phase pacing (`0–15 / 15–70 / 70–90 / 90–100%`), an Auto-Send `[Timebox: EXPIRED]` hard stop at `00:00`, `TIMEBOXED` Sprint Receipts, and **Cloudflare Durable Objects MCP** background alarms.
@@ -30,6 +36,25 @@
 > ⚡ **See it in 15 seconds (zero install):** Watch the **[Live 15-Second Vanilla AI vs. Timebox 2.0 Simulator](https://prataykarali.github.io/timebox/#speedrun-simulator)** with live 4-phase pacing, `00:00` Auto-Send, Relay alert toast, and downloadable `TIMEBOXED` Sprint Receipt PNGs.
 >
 > 🔗 **Shareable 1-Click Sprint Links:** Pre-fill any duration, AI client, and goal via URL params — e.g. **[15m ChatGPT "Ship MVP" Sprint](https://prataykarali.github.io/timebox/?t=15&ai=chatgpt&goal=Ship+MVP)** — or build and copy one from **[Quick Launch](https://prataykarali.github.io/timebox/#quick-launch)**.
+
+---
+
+## 🖼️ See Timebox In Action (Real Workflows)
+
+### 1. Web AI Hard Stop & Chrome / Edge Side Panel ([ChatGPT Timer Guide](https://prataykarali.github.io/timebox/chatgpt-timer.html))
+ChatGPT, Claude, or Gemini paired with the Timebox MV3 Side Panel showing the 4-phase progress bar (`0–15% Roadmap`, `15–70% Focus`, `70–90% Wrap-Up`, `90–100% Finalization`) and `[Timebox: EXPIRED]` Auto-Send Hard Stop firing at `00:00`.
+
+![Web AI Hard Stop and Chrome Side Panel showing 4-phase progress bar and Auto-Send at 00:00](docs/assets/use-case-web-hardstop.svg)
+
+### 2. Timebox Relay Background Alarms ([Gemini & Relay Guide](https://prataykarali.github.io/timebox/gemini-timebox.html))
+Even when your laptop or browser is closed, Cloudflare Durable Objects (`TimeboxAlarmDO`) fire `timebox.session.expired` on schedule and push a Telegram / ntfy alert with a 1-tap `resume_link`, backed by native Android `AlarmManager`.
+
+![Timebox Relay Background Alarm from closed laptop to Cloudflare Durable Object TimeboxAlarmDO to Telegram, ntfy, and Android AlarmManager](docs/assets/use-case-relay-alarm.svg)
+
+### 3. VS Code / Cursor Status Bar & `TIMEBOXED` Sprint Receipt ([Claude MCP & IDE Guide](https://prataykarali.github.io/timebox/claude-mcp-timer.html))
+Live IDE status-bar countdown (`⏱ 12:40 · Focus`) synced via `~/.timebox/state.json` with `npx -y timebox-mcp` alongside a privacy-safe, shareable `TIMEBOXED` Sprint Receipt card.
+
+![VS Code and Cursor editor with Timebox status bar showing 12:40 Focus paired with the shareable TIMEBOXED Sprint Receipt card](docs/assets/use-case-vscode-receipt.svg)
 
 ---
 

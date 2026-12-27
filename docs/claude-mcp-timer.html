@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Claude MCP Timer — Local STDIO &amp; Remote /mcp Sprint Timer for Claude | Timebox</title>
+    <meta
+      name="description"
+      content="Free MIT open-source Claude MCP timer for Claude Desktop, Claude Code, Claude Web, Cursor, and VS Code. Run npx -y timebox-mcp or connect to remote Streamable HTTP /mcp for 15 deterministic tools and 4-phase pacing."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://prataykarali.github.io/timebox/claude-mcp-timer.html" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Timebox" />
+    <meta property="og:url" content="https://prataykarali.github.io/timebox/claude-mcp-timer.html" />
+    <meta
+      property="og:title"
+      content="Claude MCP Timer — Claude Desktop, Claude Code &amp; Claude Web | Timebox"
+    />
+    <meta
+      property="og:description"
+      content="Give Claude a real wall clock and 4-phase pacing via local STDIO MCP (npx -y timebox-mcp) or remote Streamable HTTP /mcp with 15 deterministic tools."
+    />
+    <meta property="og:image" content="https://prataykarali.github.io/timebox/og-image.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Claude MCP Timer — npx -y timebox-mcp &amp; Remote /mcp | Timebox"
+    />
+    <meta
+      name="twitter:description"
+      content="15 deterministic MCP tools, 4-phase pacing, ~/.timebox/state.json IDE sync, and TIMEBOXED Sprint Receipts for Claude Desktop, Claude Code &amp; Claude Web."
+    />
+    <meta name="twitter:image" content="https://prataykarali.github.io/timebox/og-image.png" />
+
+    <link rel="stylesheet" href="./styles.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Timebox Claude MCP Timer",
+            "softwareVersion": "2.2.0",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "macOS, Linux, Windows, Web, Claude Desktop, Claude Code, VS Code, Cursor",
+            "url": "https://prataykarali.github.io/timebox/claude-mcp-timer.html",
+            "codeRepository": "https://github.com/prataykarali/timebox",
+            "license": "https://opensource.org/licenses/MIT",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://prataykarali.github.io/timebox/assets/logo-512.png",
+              "width": 512,
+              "height": 512
+            },
+            "screenshot": {
+              "@type": "ImageObject",
+              "url": "https://prataykarali.github.io/timebox/assets/use-case-vscode-receipt.svg",
+              "width": 1200,
+              "height": 720,
+              "caption": "VS Code and Cursor editor with live Timebox status bar synced to npx timebox-mcp alongside a shareable TIMEBOXED Sprint Receipt."
+            },
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How do I add Timebox MCP to Claude Code or Claude Desktop?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "For Claude Code, run: claude mcp add timebox -- npx -y timebox-mcp. For Claude Desktop, run npx -y timebox-mcp init --client claude-desktop --write. Both expose all 15 deterministic tools locally with zero cloud account."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is there a remote Streamable HTTP /mcp endpoint for Claude Web and remote agents?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Connect to https://timebox-server.pratay-karali2005.workers.dev/mcp (machine-readable discovery at /.well-known/mcp.json) or deploy your own free-tier Cloudflare Worker in 2 minutes."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does Claude MCP sync with VS Code and Cursor?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The local STDIO MCP server (npx -y timebox-mcp) persists active sprint state in ~/.timebox/state.json, which the native VS Code and Cursor status-bar extension (timebox-status-bar.vsix) watches live to display your countdown and phase alerts."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="./index.html" aria-label="Timebox Home">
+          <img
+            src="./assets/logo-mark.svg"
+            alt="Timebox logo"
+            width="34"
+            height="34"
+            class="brand-logo-img"
+          />
+          <span>Timebox</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./index.html#quick-launch">1-Click Launch</a>
+          <a href="./index.html#speedrun-simulator">15s Live Demo</a>
+          <a href="./chatgpt-timer.html">ChatGPT Timer</a>
+          <a href="./gemini-timebox.html">Gemini Timer</a>
+        </nav>
+        <a
+          class="nav-cta"
+          href="https://github.com/prataykarali/timebox"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ★ Star on GitHub
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container">
+          <div class="eyebrow">Claude MCP Timer · STDIO (npx -y timebox-mcp) &amp; Streamable HTTP /mcp</div>
+          <h1>
+            Real-Clock <span class="gradient-text">Claude MCP Timer</span> for Desktop, Code &amp; Web
+          </h1>
+          <p class="hero-sub">
+            Connect <strong>Claude Desktop</strong>, <strong>Claude Code</strong>,
+            <strong>Claude Web</strong>, <strong>Cursor</strong>, and <strong>VS Code</strong> to
+            <strong>15 deterministic MCP tools</strong> (9 core clock/session tools + 6 Timebox
+            Relay tools). Enforce 4-phase pacing (<code>0–15 / 15–70 / 70–90 / 90–100%</code>),
+            live IDE status-bar sync via <code>~/.timebox/state.json</code>, and
+            <code>TIMEBOXED</code> Sprint Receipts.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="./index.html#quick-launch">⚡ Launch 25m Claude Sprint</a>
+            <a class="btn btn-secondary" href="./index.html#speedrun-simulator">▶ Watch 15s Live Demo</a>
+            <a class="btn btn-secondary" href="./.well-known/mcp.json">🤖 View /.well-known/mcp.json</a>
+          </div>
+          <div class="trust-pills">
+            <span class="pill">claude mcp add timebox -- npx -y timebox-mcp</span>
+            <span class="pill">Remote Streamable HTTP /mcp</span>
+            <span class="pill">15 MCP Tools · Zero Auth Level 2</span>
+            <span class="pill">MIT Open Source</span>
+          </div>
+
+          <figure class="hero-demo-frame landing-showcase">
+            <img
+              src="./assets/use-case-vscode-receipt.svg"
+              alt="VS Code and Cursor editor showing Timebox status bar (12:40 Focus) synced with npx timebox-mcp paired with the shareable TIMEBOXED Sprint Receipt card"
+              width="1200"
+              height="720"
+              loading="lazy"
+            />
+            <figcaption class="hero-demo-caption">
+              <strong>Real Workflow:</strong> Local STDIO MCP (<code>npx -y timebox-mcp</code>)
+              synced live to the VS Code / Cursor status bar (<code>⏱ 12:40 · Focus</code>) and
+              exporting a privacy-safe <code>TIMEBOXED</code> Sprint Receipt at <code>00:00</code>.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <h2>10-Second MCP Setup for Every Claude Surface</h2>
+            <p>
+              Run 100% locally with zero cloud account, or point remote MCP clients at the free
+              Cloudflare Workers endpoint.
+            </p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <h3>Claude Code (1-Liner)</h3>
+              <p>Register local STDIO MCP in one terminal command:</p>
+              <div class="inline-cmd">
+                <code>claude mcp add timebox -- npx -y timebox-mcp</code>
+              </div>
+            </article>
+            <article class="feature-card">
+              <h3>Claude Desktop (Auto-Init)</h3>
+              <p>Auto-write your <code>claude_desktop_config.json</code> entry:</p>
+              <div class="inline-cmd">
+                <code>npx -y timebox-mcp init --client claude-desktop --write</code>
+              </div>
+            </article>
+            <article class="feature-card">
+              <h3>Remote Streamable HTTP /mcp</h3>
+              <p>Zero-auth public Level 2 endpoint &amp; auto-discovery manifest:</p>
+              <div class="inline-cmd">
+                <code>https://timebox-server.pratay-karali2005.workers.dev/mcp</code>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="container">
+          <div class="section-header">
+            <h2>Claude MCP Timer FAQ</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>How do I add Timebox MCP to Claude Code or Claude Desktop?</summary>
+              <p>
+                Run <code>claude mcp add timebox -- npx -y timebox-mcp</code> for Claude Code, or
+                <code>npx -y timebox-mcp init --client claude-desktop --write</code> for Claude
+                Desktop. All 15 tools run locally with zero cloud account.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>Is there a remote Streamable HTTP /mcp endpoint for Claude Web and agents?</summary>
+              <p>
+                Yes — connect to
+                <code>https://timebox-server.pratay-karali2005.workers.dev/mcp</code> or inspect our
+                machine-readable manifest at
+                <a href="./.well-known/mcp.json" style="text-decoration: underline"><code>/.well-known/mcp.json</code></a>.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>How does Claude MCP sync with VS Code and Cursor?</summary>
+              <p>
+                Both <code>npx -y timebox-mcp</code> and the native
+                <code>timebox-status-bar.vsix</code> extension read and write
+                <code>~/.timebox/state.json</code> in real time so your IDE status bar always
+                reflects your active Claude sprint.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div><strong>Timebox</strong> · MIT License · Real Clock for ChatGPT, Claude &amp; Gemini</div>
+        <div class="footer-links">
+          <a href="./index.html">Home &amp; Playground</a>
+          <a href="./chatgpt-timer.html">ChatGPT Timer</a>
+          <a href="./gemini-timebox.html">Gemini Timebox</a>
+          <a href="./mcp-clock.html">MCP Clock</a>
+          <a href="./ai-pomodoro.html">AI Pomodoro</a>
+          <a href="./llms.txt">llms.txt</a>
+          <a href="./mcp.json">mcp.json</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

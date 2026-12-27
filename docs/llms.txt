@@ -6,6 +6,10 @@
 - Source Repository: https://github.com/prataykarali/timebox
 - Latest Release (v2.2.0): https://github.com/prataykarali/timebox/releases/latest
 - npm Package: https://www.npmjs.com/package/timebox-mcp (`npx -y timebox-mcp`)
+- Remote Streamable HTTP MCP Endpoint: https://timebox-server.pratay-karali2005.workers.dev/mcp
+- Remote OpenAPI 3.1 Spec: https://timebox-server.pratay-karali2005.workers.dev/openapi.json
+- MCP Auto-Discovery Manifests: https://prataykarali.github.io/timebox/.well-known/mcp.json | https://prataykarali.github.io/timebox/mcp.json
+- Sitemap: https://prataykarali.github.io/timebox/sitemap.xml
 - Official MCP Registry Identifier: `io.github.prataykarali/timebox`
 - Glama Listing: https://glama.ai/mcp/servers/prataykarali/timebox
 - License: MIT ($0 free & open source, local-first by default + free Cloudflare Workers tier)
@@ -102,7 +106,11 @@ Timebox Relay strictly separates two delivery levels so automation is safe and t
 ## High-Intent Guides & Landing Pages
 
 - Main Interactive Playground & 1-Click Launcher: https://prataykarali.github.io/timebox/
+- ChatGPT Timer (4-Phase Pacing & Auto-Send 00:00 Hard Stop): https://prataykarali.github.io/timebox/chatgpt-timer.html
+- Claude MCP Timer (Claude Desktop, Claude Code & Claude Web): https://prataykarali.github.io/timebox/claude-mcp-timer.html
+- Gemini Timebox (Side Panel, Turn-Header Re-Anchor & Relay Alarms): https://prataykarali.github.io/timebox/gemini-timebox.html
 - 15-Minute AI Mock Interview Timer: https://prataykarali.github.io/timebox/mock-interview.html
 - AI Pomodoro & 45-Min Deep Work Timer: https://prataykarali.github.io/timebox/ai-pomodoro.html
 - Free Local MCP Clock Server (`npx timebox-mcp`): https://prataykarali.github.io/timebox/mcp-clock.html
 - Free Open-Source Dot Alternative (Proactive AI Check-Ins): https://prataykarali.github.io/timebox/free-dot-alternative.html
+- Machine-Readable MCP Discovery: https://prataykarali.github.io/timebox/.well-known/mcp.json | https://prataykarali.github.io/timebox/mcp.json

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ChatGPT Timer — Stop ChatGPT From Rambling With a 00:00 Hard Stop | Timebox</title>
+    <meta
+      name="description"
+      content="Free MIT open-source ChatGPT timer and Chrome/Edge Side Panel extension. Give ChatGPT a real wall clock, 4-phase pacing (0-15/15-70/70-90/90-100%), and an Auto-Send [Timebox: EXPIRED] hard stop at 00:00."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://prataykarali.github.io/timebox/chatgpt-timer.html" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Timebox" />
+    <meta property="og:url" content="https://prataykarali.github.io/timebox/chatgpt-timer.html" />
+    <meta
+      property="og:title"
+      content="ChatGPT Timer — Stop ChatGPT From Rambling With a 00:00 Hard Stop | Timebox"
+    />
+    <meta
+      property="og:description"
+      content="Add a real wall clock, 4-phase sprint pacing, and Auto-Send [Timebox: EXPIRED] hard stop at 00:00 to ChatGPT via our free Chrome Side Panel extension or 1-click launcher."
+    />
+    <meta property="og:image" content="https://prataykarali.github.io/timebox/og-image.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="ChatGPT Timer — 4-Phase Pacing &amp; Auto-Send 00:00 Hard Stop | Timebox"
+    />
+    <meta
+      name="twitter:description"
+      content="Stop ChatGPT from rambling past your deadline. Free MIT Side Panel timer + Auto-Send [Timebox: EXPIRED] + TIMEBOXED Sprint Receipts."
+    />
+    <meta name="twitter:image" content="https://prataykarali.github.io/timebox/og-image.png" />
+
+    <link rel="stylesheet" href="./styles.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Timebox ChatGPT Timer",
+            "softwareVersion": "2.2.0",
+            "applicationCategory": "ProductivityApplication",
+            "operatingSystem": "Web, Chrome, Edge, Brave, ChatGPT",
+            "url": "https://prataykarali.github.io/timebox/chatgpt-timer.html",
+            "codeRepository": "https://github.com/prataykarali/timebox",
+            "license": "https://opensource.org/licenses/MIT",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://prataykarali.github.io/timebox/assets/logo-512.png",
+              "width": 512,
+              "height": 512
+            },
+            "screenshot": {
+              "@type": "ImageObject",
+              "url": "https://prataykarali.github.io/timebox/assets/use-case-web-hardstop.svg",
+              "width": 1200,
+              "height": 720,
+              "caption": "ChatGPT chat window paired with the Timebox MV3 Side Panel enforcing 4-phase pacing and Auto-Send [Timebox: EXPIRED] at 00:00."
+            },
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How does Timebox stop ChatGPT from rambling past my deadline?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Timebox runs a live Chrome/Edge Side Panel clock alongside ChatGPT across 4 deterministic phases (0-15% Roadmap, 15-70% Focus, 70-90% Wrap-Up, 90-100% Finalization). At 00:00, Auto-Send automatically submits [Timebox: EXPIRED] into the ChatGPT composer, locking scope and generating a crisp 3-bullet Done/Open/Next recap plus a 1-tap Continue in New Chat handoff."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I use Timebox with ChatGPT without installing an extension?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Use the 1-Click Quick Launch widget on the Timebox homepage to open a pre-loaded 15m, 25m, or 45m sprint directly in ChatGPT, or paste skills/chatgpt/INSTRUCTIONS.md into a Custom GPT with optional OpenAPI 3.1 live-clock actions."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does the ChatGPT timer send my chats to any third-party server?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. The Chrome/Edge Side Panel extension runs 100% locally in your browser with zero telemetry, and TIMEBOXED Sprint Receipts contain only your title, duration, and manual takeaways — never raw chat transcripts."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="./index.html" aria-label="Timebox Home">
+          <img
+            src="./assets/logo-mark.svg"
+            alt="Timebox logo"
+            width="34"
+            height="34"
+            class="brand-logo-img"
+          />
+          <span>Timebox</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./index.html#quick-launch">1-Click Launch</a>
+          <a href="./index.html#speedrun-simulator">15s Live Demo</a>
+          <a href="./claude-mcp-timer.html">Claude MCP</a>
+          <a href="./gemini-timebox.html">Gemini Timer</a>
+        </nav>
+        <a
+          class="nav-cta"
+          href="https://github.com/prataykarali/timebox"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ★ Star on GitHub
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container">
+          <div class="eyebrow">ChatGPT Timer · Chrome / Edge Side Panel + Custom GPT Actions</div>
+          <h1>
+            Stop <span class="gradient-text">ChatGPT From Rambling</span> With a Real 00:00 Hard Stop
+          </h1>
+          <p class="hero-sub">
+            ChatGPT has no internal wall clock — ask for a quick 20-minute brainstorm and it will
+            write essays for an hour. <strong>Timebox 2.0</strong> puts a live
+            <strong>Side Panel countdown</strong> right beside <code>chatgpt.com</code>, paces every
+            turn through 4 deterministic phases, and auto-sends <code>[Timebox: EXPIRED]</code> at
+            <code>00:00</code> with a 3-bullet recap and 1-tap handoff.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="./index.html#quick-launch">⚡ Launch 25m ChatGPT Sprint</a>
+            <a class="btn btn-secondary" href="./index.html#speedrun-simulator">▶ Watch 15s Live Demo</a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/prataykarali/timebox/releases/latest/download/timebox-extension.zip"
+            >
+              ⬇ Download Chrome Extension
+            </a>
+          </div>
+          <div class="trust-pills">
+            <span class="pill">Auto-Send [Timebox: EXPIRED] at 00:00</span>
+            <span class="pill">4-Phase Side Panel (Alt+Shift+T)</span>
+            <span class="pill">Custom GPT OpenAPI 3.1 Support</span>
+            <span class="pill">100% Free &amp; MIT Open Source</span>
+          </div>
+
+          <figure class="hero-demo-frame landing-showcase">
+            <img
+              src="./assets/use-case-web-hardstop.svg"
+              alt="ChatGPT chat window paired with the Timebox Chrome Side Panel showing the 4-phase progress bar (0-15% Roadmap, 15-70% Focus, 70-90% Wrap-Up, 90-100% Finalization) and Auto-Send [Timebox: EXPIRED] hard stop firing at 00:00"
+              width="1200"
+              height="720"
+              loading="lazy"
+            />
+            <figcaption class="hero-demo-caption">
+              <strong>Real Workflow:</strong> ChatGPT paired with the Timebox MV3 Side Panel —
+              auto-sending <code>[Timebox: EXPIRED]</code> at <code>00:00</code> for a crisp
+              Done / Open / Next recap and <code>Continue in New Chat</code> handoff.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <h2>How 4-Phase Pacing Keeps ChatGPT Focused</h2>
+            <p>
+              Every ChatGPT sprint follows the same deterministic clock bands — whether you use the
+              Side Panel extension, Custom GPT instructions, or 1-click launcher.
+            </p>
+          </div>
+          <div class="phase-grid">
+            <article class="phase-card" data-phase="roadmap">
+              <span class="phase-band">0–15%</span>
+              <h3>1. Roadmap</h3>
+              <p>Locks one concrete goal and 2–3 deliverables sized to your ChatGPT sprint budget.</p>
+            </article>
+            <article class="phase-card" data-phase="focus">
+              <span class="phase-band">15–70%</span>
+              <h3>2. Focus</h3>
+              <p>Keeps replies under a 30-second read and parks tangents instead of drifting off-topic.</p>
+            </article>
+            <article class="phase-card" data-phase="wrapup">
+              <span class="phase-band">70–90%</span>
+              <h3>3. Wrap-Up</h3>
+              <p>Flags remaining minutes explicitly, stops new threads, and finishes the top deliverable.</p>
+            </article>
+            <article class="phase-card" data-phase="hard_stop">
+              <span class="phase-band">90–100%</span>
+              <h3>4. 00:00 Hard Stop</h3>
+              <p>Auto-sends <code>[Timebox: EXPIRED]</code>, outputs Done/Open/Next, and exports a Sprint Receipt.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="container">
+          <div class="section-header">
+            <h2>ChatGPT Timer FAQ</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>How does Timebox stop ChatGPT from rambling past my deadline?</summary>
+              <p>
+                The Chrome/Edge Side Panel tracks real wall-clock time alongside ChatGPT across 4
+                phases and auto-sends <code>[Timebox: EXPIRED]</code> into the composer at
+                <code>00:00</code>, enforcing an immediate 3-bullet Done / Open / Next wrap-up and
+                1-tap handoff prompt.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>Can I use Timebox with ChatGPT without installing an extension?</summary>
+              <p>
+                Yes. Launch a 15m, 25m, or 45m sprint directly from
+                <a href="./index.html#quick-launch" style="text-decoration: underline">Quick Launch</a>,
+                or configure a Custom GPT using <code>skills/chatgpt/INSTRUCTIONS.md</code> and our
+                OpenAPI 3.1 schema (<code>/openapi.json</code>).
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>Does the ChatGPT timer send my chats to any third-party server?</summary>
+              <p>
+                No. Everything in the extension runs 100% locally in your browser with zero
+                third-party telemetry.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div><strong>Timebox</strong> · MIT License · Real Clock for ChatGPT, Claude &amp; Gemini</div>
+        <div class="footer-links">
+          <a href="./index.html">Home &amp; Playground</a>
+          <a href="./claude-mcp-timer.html">Claude MCP Timer</a>
+          <a href="./gemini-timebox.html">Gemini Timebox</a>
+          <a href="./ai-pomodoro.html">AI Pomodoro</a>
+          <a href="./mcp-clock.html">MCP Clock</a>
+          <a href="./llms.txt">llms.txt</a>
+          <a href="./mcp.json">mcp.json</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

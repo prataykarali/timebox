@@ -1,0 +1,83 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/mcp-discovery-v1.json",
+  "name": "timebox",
+  "displayName": "Timebox 2.0 (v2.2) — Real Wall-Clock, 4-Phase Pacing & Timebox Relay MCP",
+  "registryId": "io.github.prataykarali/timebox",
+  "version": "2.2.0",
+  "license": "MIT",
+  "description": "Free, MIT open-source AI sprint timer and Cloudflare Durable Objects MCP server giving ChatGPT, Claude, Gemini, Cursor, VS Code, Windsurf, Claude Code, Gemini CLI, and Codex CLI real wall-clock awareness, deterministic 4-phase pacing (0-15/15-70/70-90/90-100%), Auto-Send 00:00 hard stop, Cross-Chat Resume Tokens, and background Timebox Relay alarms.",
+  "homepage": "https://prataykarali.github.io/timebox/",
+  "repository": "https://github.com/prataykarali/timebox",
+  "logo": "https://prataykarali.github.io/timebox/assets/logo-512.png",
+  "authentication": {
+    "default": "none",
+    "publicLevel2": true,
+    "optionalBearerHeader": "Authorization: Bearer <TIMEBOX_API_KEY>",
+    "notes": "Zero-auth public Level 2 resume_link mode by default. Opt-in Level 3 api_dispatch uses server-side provider secret refs only; raw API keys are never accepted in tool payloads."
+  },
+  "transports": {
+    "streamableHttp": {
+      "url": "https://timebox-server.pratay-karali2005.workers.dev/mcp",
+      "protocol": "MCP Streamable HTTP (JSON-RPC 2.0)"
+    },
+    "stdio": {
+      "command": "npx",
+      "args": ["-y", "timebox-mcp"],
+      "package": "timebox-mcp",
+      "registry": "https://www.npmjs.com/package/timebox-mcp",
+      "localStatePath": "~/.timebox/state.json"
+    },
+    "openapi": {
+      "url": "https://timebox-server.pratay-karali2005.workers.dev/openapi.json",
+      "specVersion": "3.1.0"
+    }
+  },
+  "capabilities": {
+    "tools": true,
+    "toolCount": 15,
+    "resources": false,
+    "prompts": false,
+    "pacingPhases": [
+      "0-15% Roadmap",
+      "15-70% Focus",
+      "70-90% Wrap-Up",
+      "90-100% Finalization & Hard Stop"
+    ],
+    "relayLevels": {
+      "level2": "resume_link (default, safe, opaque TTL-expiring tb_res_<random> token, zero API keys)",
+      "level3": "api_dispatch (strictly opt-in via auto_execute: true + register_ai_provider with budget guardrails)"
+    },
+    "backgroundAlarms": "Cloudflare Durable Objects (TimeboxAlarmDO) with KV Cron fallback + Android AlarmManager companion"
+  },
+  "tools": [
+    { "name": "get_time", "category": "core", "description": "Get current UTC and localized IANA timezone wall-clock time." },
+    { "name": "start_timebox", "category": "core", "description": "Start a named sprint session with duration_minutes, goal, and timezone." },
+    { "name": "check_timebox", "category": "core", "description": "Check elapsed/remaining time, % elapsed, 4-phase pacing band, and guidance." },
+    { "name": "update_timebox", "category": "core", "description": "Update session milestones, goal, or progress notes." },
+    { "name": "finish_timebox", "category": "core", "description": "Finalize a session with Honest Completion state and 3-bullet recap." },
+    { "name": "create_resume_snapshot", "category": "core", "description": "Create a portable Cross-Chat Resume snapshot for handoff." },
+    { "name": "resume_timebox", "category": "core", "description": "Resume a session from a saved snapshot or session ID." },
+    { "name": "schedule_checkin", "category": "core", "description": "Schedule a deduplicated proactive notification with 1-tap AI deep link." },
+    { "name": "cancel_checkin", "category": "core", "description": "Cancel a scheduled proactive check-in by ID." },
+    { "name": "schedule_alarm", "category": "relay", "description": "Schedule a Cloudflare Durable Objects (TimeboxAlarmDO) real-time alarm with dedupe_id idempotency." },
+    { "name": "dispatch_ai_message", "category": "relay", "description": "Return a safe Level 2 resume_link (default) or run opt-in Level 3 api_dispatch." },
+    { "name": "get_dispatch_status", "category": "relay", "description": "Inspect dispatch lifecycle status (queued, running, completed, failed, cancelled)." },
+    { "name": "cancel_dispatch", "category": "relay", "description": "Cancel a queued dispatch and its linked Durable Object alarm." },
+    { "name": "register_ai_provider", "category": "relay", "description": "Authorize openai, claude, or gemini via server-side secret refs with max_tokens and max_dispatches caps." },
+    { "name": "get_resume_context", "category": "relay", "description": "Retrieve redacted session resume context for an opaque tb_res_<random> token." }
+  ],
+  "documentation": {
+    "landingPage": "https://prataykarali.github.io/timebox/",
+    "llmsTxt": "https://prataykarali.github.io/timebox/llms.txt",
+    "sitemap": "https://prataykarali.github.io/timebox/sitemap.xml",
+    "guides": [
+      "https://prataykarali.github.io/timebox/chatgpt-timer.html",
+      "https://prataykarali.github.io/timebox/claude-mcp-timer.html",
+      "https://prataykarali.github.io/timebox/gemini-timebox.html",
+      "https://prataykarali.github.io/timebox/ai-pomodoro.html",
+      "https://prataykarali.github.io/timebox/mcp-clock.html",
+      "https://prataykarali.github.io/timebox/mock-interview.html",
+      "https://prataykarali.github.io/timebox/free-dot-alternative.html"
+    ]
+  }
+}
