@@ -163,11 +163,12 @@
         </a>
         <nav class="nav-links" aria-label="Primary navigation">
           <a href="#quick-launch">1-Click Launch</a>
+          <a href="#speedrun-simulator">15s Live Demo</a>
           <a href="#pacing">4-Phase Model</a>
           <a href="#relay">Timebox Relay</a>
           <a href="#presets">Daily Presets</a>
           <a href="#compare">Compare</a>
-          <a href="#playground">Demo</a>
+          <a href="#playground">Playground</a>
           <a href="#setup">Setup</a>
           <a href="#faq">FAQ</a>
         </nav>
@@ -236,6 +237,14 @@
               </p>
             </div>
 
+            <div
+              id="quick-launch-shared-banner"
+              class="quick-launch-shared-banner"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></div>
+
             <div class="quick-launch-controls">
               <div class="quick-launch-duration">
                 <span class="quick-launch-label" id="launch-duration-label">Sprint duration</span>
@@ -268,6 +277,14 @@
                   >
                     45m
                   </button>
+                  <button
+                    id="launch-duration-custom"
+                    type="button"
+                    class="duration-pill duration-pill-custom"
+                    data-duration=""
+                    aria-pressed="false"
+                    hidden
+                  ></button>
                 </div>
               </div>
 
@@ -323,6 +340,19 @@
               </button>
             </div>
 
+            <div class="quick-launch-utility-row">
+              <button
+                id="launch-share-link-btn"
+                type="button"
+                class="launch-btn launch-btn-share"
+              >
+                🔗 Copy Shareable Sprint Link
+              </button>
+              <span id="launch-share-url-hint" class="quick-launch-share-hint">
+                Share a pre-filled 1-click timer URL (<code>?t=25&amp;ai=chatgpt</code>)
+              </span>
+            </div>
+
             <details class="quick-launch-preview">
               <summary>Preview generated 4-phase prompt</summary>
               <pre id="launch-prompt-preview" class="handoff-prompt"></pre>
@@ -373,6 +403,243 @@
               <code>TIMEBOXED</code> Sprint Receipt.
             </figcaption>
           </figure>
+        </div>
+      </section>
+
+      <!-- Interactive 15-Second "Vanilla AI vs. Timebox 2.0" Live Simulator -->
+      <section
+        class="section speedrun-section"
+        id="speedrun-simulator"
+        aria-labelledby="speedrun-heading"
+      >
+        <div class="container">
+          <div class="section-header">
+            <div class="eyebrow">⚡ Live 15-Second Speedrun Simulator · Zero Install</div>
+            <h2 id="speedrun-heading">
+              Watch <span class="gradient-text">Vanilla AI vs. Timebox 2.0</span> in 15 Seconds
+            </h2>
+            <p>
+              Pick a sprint preset and hit play. Watch Vanilla AI ramble past <code>00:00</code>
+              into overrun while <strong>Timebox 2.0 + Relay</strong> paces through all 4 phases,
+              auto-sends <code>[Timebox: EXPIRED]</code>, pings your phone/watch, and ships a
+              shareable <code>TIMEBOXED</code> Sprint Receipt.
+            </p>
+          </div>
+
+          <div class="speedrun-shell">
+            <div class="speedrun-toolbar">
+              <div
+                class="speedrun-presets"
+                role="group"
+                aria-label="Choose a 15-second sprint preset"
+              >
+                <button
+                  type="button"
+                  class="speedrun-preset-btn is-active"
+                  data-sim-preset="auth-bug"
+                  aria-pressed="true"
+                >
+                  🐛 Debug Auth Bug
+                </button>
+                <button
+                  type="button"
+                  class="speedrun-preset-btn"
+                  data-sim-preset="sql-joins"
+                  aria-pressed="false"
+                >
+                  📊 Study SQL Joins
+                </button>
+                <button
+                  type="button"
+                  class="speedrun-preset-btn"
+                  data-sim-preset="landing-page"
+                  aria-pressed="false"
+                >
+                  🚀 Ship Landing Page
+                </button>
+              </div>
+
+              <div class="speedrun-actions">
+                <button
+                  id="sim-run-btn"
+                  type="button"
+                  class="btn btn-primary speedrun-run-btn"
+                  aria-live="polite"
+                >
+                  ▶ Run 15s Live Demo
+                </button>
+                <button
+                  id="sim-reset-btn"
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  hidden
+                >
+                  ↺ Reset
+                </button>
+              </div>
+            </div>
+
+            <!-- Simulated Timebox Relay Alert Toast / Banner -->
+            <div
+              id="sim-relay-toast"
+              class="sim-relay-toast"
+              role="status"
+              aria-live="assertive"
+              hidden
+            >
+              <div class="sim-relay-icon" aria-hidden="true">📱⌚</div>
+              <div class="sim-relay-copy">
+                <div class="sim-relay-title">
+                  Timebox Relay Alert Delivered · Phone &amp; Watch Pinged
+                </div>
+                <div id="sim-relay-detail" class="sim-relay-detail">
+                  <code>timebox.session.expired</code> fired via Durable Objects — 1-tap
+                  <code>resume_link</code> ready on mobile &amp; desktop.
+                </div>
+              </div>
+              <span class="sim-relay-pill">00:00 · RELAY OK</span>
+            </div>
+
+            <!-- Split-Screen Comparison -->
+            <div class="speedrun-grid">
+              <!-- Left Column: Vanilla AI -->
+              <article
+                class="sim-col sim-col-vanilla"
+                aria-labelledby="sim-vanilla-heading"
+              >
+                <header class="sim-col-header">
+                  <div>
+                    <span class="sim-col-kicker sim-kicker-bad">No Clock · Unbounded Chat</span>
+                    <h3 id="sim-vanilla-heading">Vanilla AI</h3>
+                  </div>
+                  <div class="sim-clock-wrap">
+                    <span id="sim-vanilla-clock" class="sim-clock sim-clock-vanilla" aria-live="off">
+                      00:00
+                    </span>
+                    <span id="sim-vanilla-badge" class="sim-phase-badge sim-badge-idle">
+                      Idle · No Deadline
+                    </span>
+                  </div>
+                </header>
+
+                <div class="sim-progress-track sim-progress-vanilla" aria-hidden="true">
+                  <div id="sim-vanilla-bar" class="sim-progress-fill sim-fill-vanilla"></div>
+                </div>
+
+                <div
+                  id="sim-vanilla-feed"
+                  class="sim-feed"
+                  aria-live="polite"
+                  aria-label="Vanilla AI simulated transcript"
+                ></div>
+
+                <footer id="sim-vanilla-footer" class="sim-col-footer sim-footer-bad">
+                  <span>Status: Waiting to start — no hard stop configured.</span>
+                </footer>
+              </article>
+
+              <!-- Right Column: Timebox 2.0 + Relay -->
+              <article
+                class="sim-col sim-col-timebox"
+                aria-labelledby="sim-timebox-heading"
+              >
+                <header class="sim-col-header">
+                  <div>
+                    <span class="sim-col-kicker sim-kicker-good">4-Phase Pacing · Auto-Send 00:00</span>
+                    <h3 id="sim-timebox-heading">Timebox 2.0 + Relay</h3>
+                  </div>
+                  <div class="sim-clock-wrap">
+                    <span id="sim-tb-clock" class="sim-clock sim-clock-tb" aria-live="off">
+                      00:15
+                    </span>
+                    <span id="sim-tb-badge" class="sim-phase-badge sim-badge-roadmap">
+                      Ready · 0–15% Roadmap
+                    </span>
+                  </div>
+                </header>
+
+                <div class="sim-segmented-bar" aria-label="Timebox 4-phase progress bar">
+                  <div class="sim-seg sim-seg-roadmap">
+                    <div id="sim-fill-roadmap" class="sim-seg-fill"></div>
+                  </div>
+                  <div class="sim-seg sim-seg-focus">
+                    <div id="sim-fill-focus" class="sim-seg-fill"></div>
+                  </div>
+                  <div class="sim-seg sim-seg-wrapup">
+                    <div id="sim-fill-wrapup" class="sim-seg-fill"></div>
+                  </div>
+                  <div class="sim-seg sim-seg-final">
+                    <div id="sim-fill-final" class="sim-seg-fill"></div>
+                  </div>
+                </div>
+                <div class="sim-phase-legend" aria-hidden="true">
+                  <span data-sim-legend="roadmap">0–15% Roadmap</span>
+                  <span data-sim-legend="focus">15–70% Focus</span>
+                  <span data-sim-legend="wrapup">70–90% Wrap-Up</span>
+                  <span data-sim-legend="final">90–100% Finalize</span>
+                </div>
+
+                <div
+                  id="sim-tb-feed"
+                  class="sim-feed"
+                  aria-live="polite"
+                  aria-label="Timebox 2.0 simulated transcript"
+                ></div>
+
+                <!-- Live TIMEBOXED Sprint Receipt Card (Revealed at 00:00) -->
+                <div id="sim-receipt-card" class="sim-receipt-card" hidden>
+                  <div class="sim-receipt-top">
+                    <span class="sim-receipt-stamp">✓ TIMEBOXED · SPRINT RECEIPT</span>
+                    <span id="sim-receipt-duration" class="sim-receipt-meta">
+                      15s Simulated · 25m Sprint Equivalent
+                    </span>
+                  </div>
+                  <h4 id="sim-receipt-goal" class="sim-receipt-goal">Debug Auth Bug</h4>
+                  <dl class="sim-receipt-grid">
+                    <div>
+                      <dt>Phases Completed</dt>
+                      <dd id="sim-receipt-phases">
+                        4/4 (Roadmap → Focus → Wrap-Up → 00:00 Auto-Send)
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Timebox Relay</dt>
+                      <dd id="sim-receipt-relay" class="sim-receipt-ok">
+                        📱⌚ Ping Delivered (Phone &amp; Watch)
+                      </dd>
+                    </div>
+                    <div class="sim-receipt-deliverable-row">
+                      <dt>Shipped Deliverable</dt>
+                      <dd id="sim-receipt-deliverable"></dd>
+                    </div>
+                  </dl>
+                  <div class="sim-receipt-actions">
+                    <a
+                      id="sim-share-x-btn"
+                      class="btn btn-primary btn-sm sim-share-x-btn"
+                      href="https://twitter.com/intent/tweet"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      𝕏 Share My Receipt on X
+                    </a>
+                    <button
+                      id="sim-download-png-btn"
+                      type="button"
+                      class="btn btn-secondary btn-sm sim-download-png-btn"
+                    >
+                      ⬇ Download Receipt PNG
+                    </button>
+                  </div>
+                  <p id="sim-receipt-status" class="sim-receipt-status" aria-live="polite"></p>
+                </div>
+
+                <footer id="sim-tb-footer" class="sim-col-footer sim-footer-good">
+                  <span>Ready: Click &ldquo;Run 15s Live Demo&rdquo; to watch all 4 phases + 00:00 Auto-Send.</span>
+                </footer>
+              </article>
+            </div>
+          </div>
         </div>
       </section>
 

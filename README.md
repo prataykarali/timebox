@@ -27,7 +27,9 @@
 
 ![Before vs After — Vanilla AI rambling at 45:12 vs Timebox 2.0 Auto-Send 00:00 Hard Stop & TIMEBOXED Sprint Receipt](docs/assets/before-after.png)
 
-> Want custom durations (**15m / 25m / 45m**) or a pre-filled sprint goal? Use the interactive widget at **[https://prataykarali.github.io/timebox/#quick-launch](https://prataykarali.github.io/timebox/#quick-launch)**.
+> ⚡ **See it in 15 seconds (zero install):** Watch the **[Live 15-Second Vanilla AI vs. Timebox 2.0 Simulator](https://prataykarali.github.io/timebox/#speedrun-simulator)** with live 4-phase pacing, `00:00` Auto-Send, Relay alert toast, and downloadable `TIMEBOXED` Sprint Receipt PNGs.
+>
+> 🔗 **Shareable 1-Click Sprint Links:** Pre-fill any duration, AI client, and goal via URL params — e.g. **[15m ChatGPT "Ship MVP" Sprint](https://prataykarali.github.io/timebox/?t=15&ai=chatgpt&goal=Ship+MVP)** — or build and copy one from **[Quick Launch](https://prataykarali.github.io/timebox/#quick-launch)**.
 
 ---
 

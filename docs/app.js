@@ -504,26 +504,41 @@
   // 1-Click Copy buttons
   async function copyText(text, button) {
     const original = button.textContent;
+    let copied = false;
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
-      } else {
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    if (!copied) {
+      try {
         const area = document.createElement('textarea');
         area.value = text;
+        area.setAttribute('readonly', '');
         area.style.position = 'fixed';
         area.style.opacity = '0';
+        area.style.pointerEvents = 'none';
         document.body.appendChild(area);
         area.select();
-        document.execCommand('copy');
+        copied = Boolean(document.execCommand('copy'));
         document.body.removeChild(area);
+      } catch {
+        copied = false;
       }
+    }
+
+    if (copied) {
       button.textContent = '✓ Copied!';
       button.classList.add('copied');
       window.setTimeout(() => {
         button.textContent = original;
         button.classList.remove('copied');
       }, 1800);
-    } catch {
+    } else {
       button.textContent = 'Copy failed';
       window.setTimeout(() => {
         button.textContent = original;
@@ -547,20 +562,115 @@
     });
   }
 
-  // 1-Click No-Install Launcher Widget
+  // 1-Click No-Install Launcher Widget + Shareable Timer Links
+  const launchCard = document.getElementById('quick-launch');
+  const launchSharedBanner = document.getElementById('quick-launch-shared-banner');
   const launchDurationButtons = Array.from(document.querySelectorAll('.duration-pill[data-duration]'));
+  const launchDurationCustom = document.getElementById('launch-duration-custom');
   const launchGoalInput = document.getElementById('launch-goal');
   const launchChatgpt = document.getElementById('launch-chatgpt');
   const launchClaude = document.getElementById('launch-claude');
   const launchGemini = document.getElementById('launch-gemini');
   const launchCopyBtn = document.getElementById('launch-copy-btn');
+  const launchShareLinkBtn = document.getElementById('launch-share-link-btn');
+  const launchShareUrlHint = document.getElementById('launch-share-url-hint');
   const launchPromptPreview = document.getElementById('launch-prompt-preview');
 
+  const LAUNCH_AI_MAP = {
+    chatgpt: { id: 'chatgpt', label: 'ChatGPT', el: launchChatgpt },
+    claude: { id: 'claude', label: 'Claude', el: launchClaude },
+    gemini: { id: 'gemini', label: 'Gemini', el: launchGemini },
+  };
+
+  const LAUNCH_AI_ALIASES = {
+    chatgpt: 'chatgpt',
+    gpt: 'chatgpt',
+    openai: 'chatgpt',
+    claude: 'claude',
+    anthropic: 'claude',
+    gemini: 'gemini',
+    google: 'gemini',
+  };
+
   let selectedLaunchDuration = 25;
+  let selectedLaunchAi = 'chatgpt';
+
+  function clampLaunchDuration(rawVal) {
+    if (rawVal === null || rawVal === undefined || String(rawVal).trim() === '') return null;
+    const parsed = Number(rawVal);
+    if (!Number.isFinite(parsed)) return null;
+    return Math.min(240, Math.max(1, Math.round(parsed)));
+  }
+
+  function normalizeLaunchAi(rawAi) {
+    if (!rawAi) return null;
+    const cleaned = String(rawAi).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    return LAUNCH_AI_ALIASES[cleaned] || null;
+  }
+
+  function sanitizeLaunchGoal(rawGoal) {
+    if (!rawGoal) return '';
+    return String(rawGoal)
+      .replace(/[\u0000-\u001F\u007F]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 140);
+  }
+
+  function setLaunchDuration(minutes) {
+    const mins = clampLaunchDuration(minutes) || 25;
+    selectedLaunchDuration = mins;
+    const presetMatch = launchDurationButtons.find(
+      (btn) => btn !== launchDurationCustom && Number(btn.dataset.duration) === mins,
+    );
+
+    if (launchDurationCustom) {
+      if (presetMatch) {
+        launchDurationCustom.hidden = true;
+        launchDurationCustom.dataset.duration = '';
+      } else {
+        launchDurationCustom.hidden = false;
+        launchDurationCustom.dataset.duration = String(mins);
+        launchDurationCustom.textContent = `${mins}m`;
+      }
+    }
+
+    launchDurationButtons.forEach((btn) => {
+      const isActive = presetMatch ? btn === presetMatch : btn === launchDurationCustom;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+  }
+
+  function setLaunchAiTarget(aiKey, highlight = false) {
+    const normalized = normalizeLaunchAi(aiKey);
+    if (normalized) {
+      selectedLaunchAi = normalized;
+    }
+    Object.values(LAUNCH_AI_MAP).forEach(({ id, el }) => {
+      if (!el) return;
+      el.classList.toggle('is-target-ai', Boolean(highlight && id === selectedLaunchAi));
+    });
+  }
+
+  function buildShareableSprintUrl() {
+    const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+    const base = isHttp
+      ? `${window.location.origin}${window.location.pathname}`
+      : 'https://prataykarali.github.io/timebox/';
+    const params = new URLSearchParams();
+    params.set('t', String(selectedLaunchDuration));
+    params.set('ai', selectedLaunchAi);
+    const goal = sanitizeLaunchGoal(launchGoalInput ? launchGoalInput.value : '');
+    if (goal) {
+      params.set('goal', goal);
+    }
+    return `${base}?${params.toString()}`;
+  }
 
   function buildQuickLaunchPrompt(durationMinutes, rawGoal) {
-    const mins = Number(durationMinutes) || 25;
-    const goal = (rawGoal || '').trim();
+    const mins = clampLaunchDuration(durationMinutes) || 25;
+    const goal = sanitizeLaunchGoal(rawGoal);
     const intro = goal
       ? `Start a ${mins}-minute Timebox sprint on: "${goal}". Follow this strict 4-phase protocol and prefix every reply with [Timebox: Xm left | Y% — Phase]:`
       : `Start a ${mins}-minute Timebox sprint with me. First ask me for my single goal, then follow this strict 4-phase protocol and prefix every reply with [Timebox: Xm left | Y% — Phase]:`;
@@ -574,25 +684,108 @@
   }
 
   function updateQuickLauncher() {
-    const prompt = buildQuickLaunchPrompt(
-      selectedLaunchDuration,
-      launchGoalInput ? launchGoalInput.value : '',
-    );
+    const goal = launchGoalInput ? launchGoalInput.value : '';
+    const prompt = buildQuickLaunchPrompt(selectedLaunchDuration, goal);
     const links = buildDeepLinks(prompt);
     if (launchChatgpt) launchChatgpt.href = links.chatgpt;
     if (launchClaude) launchClaude.href = links.claude;
     if (launchGemini) launchGemini.href = links.gemini;
     if (launchPromptPreview) launchPromptPreview.textContent = prompt;
+    if (launchShareUrlHint) {
+      const cleanGoal = sanitizeLaunchGoal(goal);
+      const previewParams = new URLSearchParams();
+      previewParams.set('t', String(selectedLaunchDuration));
+      previewParams.set('ai', selectedLaunchAi);
+      if (cleanGoal) previewParams.set('goal', cleanGoal);
+      const qs = `?${previewParams.toString()}`;
+      const displayQs = qs.length > 52 ? `${qs.slice(0, 49)}…` : qs;
+      launchShareUrlHint.innerHTML = '';
+      launchShareUrlHint.append('Shareable 1-click URL: ');
+      const codeEl = document.createElement('code');
+      codeEl.textContent = displayQs;
+      launchShareUrlHint.append(codeEl);
+    }
+  }
+
+  function applyQueryParamsToQuickLaunch() {
+    let params;
+    try {
+      params = new URLSearchParams(window.location.search || '');
+    } catch {
+      return;
+    }
+
+    const rawDuration = params.get('t') ?? params.get('minutes');
+    const rawAi = params.get('ai') ?? params.get('tool');
+    const rawGoal = params.get('goal') ?? params.get('task');
+
+    const parsedDuration = clampLaunchDuration(rawDuration);
+    const parsedAi = normalizeLaunchAi(rawAi);
+    const parsedGoal = sanitizeLaunchGoal(rawGoal);
+
+    const hasAnyParam = parsedDuration !== null || parsedAi !== null || parsedGoal.length > 0;
+    if (!hasAnyParam) return;
+
+    if (parsedDuration !== null) {
+      setLaunchDuration(parsedDuration);
+    }
+    if (parsedAi !== null) {
+      setLaunchAiTarget(parsedAi, true);
+    }
+    if (parsedGoal && launchGoalInput) {
+      launchGoalInput.value = parsedGoal;
+    }
+
+    updateQuickLauncher();
+
+    if (launchSharedBanner) {
+      const parts = [`${selectedLaunchDuration}m sprint`];
+      if (parsedAi && LAUNCH_AI_MAP[parsedAi]) {
+        parts.push(LAUNCH_AI_MAP[parsedAi].label);
+      }
+      if (parsedGoal) {
+        parts.push(`"${parsedGoal}"`);
+      }
+      launchSharedBanner.textContent = `🔗 Loaded from shared sprint link: ${parts.join(' · ')} — ready to launch in 1 click below.`;
+      launchSharedBanner.hidden = false;
+    }
+
+    if (launchCard) {
+      launchCard.classList.add('is-shared-highlight');
+      window.setTimeout(() => {
+        if (!window.location.hash) {
+          launchCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        const targetEl = parsedAi && LAUNCH_AI_MAP[parsedAi] ? LAUNCH_AI_MAP[parsedAi].el : null;
+        if (targetEl && typeof targetEl.focus === 'function') {
+          try {
+            targetEl.focus({ preventScroll: true });
+          } catch {
+            // ignore focus errors
+          }
+        }
+      }, 120);
+    }
   }
 
   launchDurationButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      selectedLaunchDuration = Number(btn.dataset.duration) || 25;
-      launchDurationButtons.forEach((other) => {
-        const isActive = other === btn;
-        other.classList.toggle('is-active', isActive);
-        other.setAttribute('aria-pressed', String(isActive));
-      });
+      const mins = clampLaunchDuration(btn.dataset.duration);
+      if (mins !== null) {
+        setLaunchDuration(mins);
+        updateQuickLauncher();
+      }
+    });
+  });
+
+  Object.values(LAUNCH_AI_MAP).forEach(({ id, el }) => {
+    if (!el) return;
+    el.addEventListener('click', () => {
+      setLaunchAiTarget(id, false);
+      updateQuickLauncher();
+    });
+    el.addEventListener('focus', () => {
+      selectedLaunchAi = id;
       updateQuickLauncher();
     });
   });
@@ -611,7 +804,891 @@
     });
   }
 
+  if (launchShareLinkBtn) {
+    launchShareLinkBtn.addEventListener('click', () => {
+      const shareUrl = buildShareableSprintUrl();
+      copyText(shareUrl, launchShareLinkBtn);
+    });
+  }
+
+  // =========================================================================
+  // Interactive 15-Second "Vanilla AI vs. Timebox 2.0" Live Simulator
+  // =========================================================================
+  const SIM_DURATION_MS = 15000;
+  const SIM_OVERRUN_SECONDS = 5;
+
+  const SIM_PRESETS = {
+    'auth-bug': {
+      id: 'auth-bug',
+      name: 'Debug Auth Bug',
+      realWorldLabel: '25m Real-World Sprint',
+      relayTarget: 'iPhone + Apple Watch · Telegram / ntfy',
+      deliverable:
+        'Fixed 401 refresh-token race condition with mutex lock + regression test merged.',
+      vanillaSteps: [
+        {
+          atMs: 400,
+          type: 'normal',
+          tag: '00:01 · Vanilla AI',
+          text: 'Great question! Before we look at the 401 error, let me give you a comprehensive 9-paragraph history of OAuth 2.0, OIDC, and PKCE...',
+        },
+        {
+          atMs: 3600,
+          type: 'tangent',
+          tag: '00:04 · Tangent Drift',
+          text: 'Actually, have you considered migrating your entire backend from Node.js to Rust? Here is a 60-line Cargo.toml comparison...',
+        },
+        {
+          atMs: 7400,
+          type: 'tangent',
+          tag: '00:08 · Rabbit Hole',
+          text: 'Wait — let us also rewrite your CORS headers, add GraphQL federation, and debate JWT vs. PASETO cryptography for 12 more minutes...',
+        },
+        {
+          atMs: 11600,
+          type: 'tangent',
+          tag: '00:12 · Still Rambling',
+          text: 'Here are 14 more possible edge cases in browser cookie partitioning. Let me explain SameSite=None in extreme detail...',
+        },
+        {
+          atMs: 15000,
+          type: 'overrun',
+          tag: '+00:05 OVERRUN · Still Talking',
+          text: 'No hard stop! Still generating wall of text #6 with zero root-cause fix, no test, and your 25-minute block is blown.',
+        },
+      ],
+      timeboxSteps: [
+        {
+          atMs: 250,
+          phase: 'roadmap',
+          tag: '[Timebox: 00:15 left | 0–15% Roadmap]',
+          text: 'Goal locked: isolate & patch the 401 refresh race in 3 steps — (1) inspect token interceptor, (2) add single-flight mutex, (3) add test.',
+        },
+        {
+          atMs: 2600,
+          phase: 'focus',
+          tag: '[Timebox: 00:12 left | 15–70% Focus]',
+          text: 'Root cause found: concurrent API calls trigger duplicate /refresh requests, invalidating the rotated token. Parking OAuth refactor.',
+        },
+        {
+          atMs: 6800,
+          phase: 'focus',
+          tag: '[Timebox: 00:08 left | 15–70% Focus]',
+          text: 'Applied shared refreshPromise mutex in authClient.ts (14 lines). Concurrent 401s now queue cleanly behind one refresh call.',
+        },
+        {
+          atMs: 10800,
+          phase: 'wrapup',
+          tag: '[Timebox: 00:04 left | 70–90% Wrap-Up]',
+          text: 'Wrap-Up: No new threads. Added 2-request race regression test — green in 180ms. Freezing diff for final checkpoint.',
+        },
+        {
+          atMs: 13600,
+          phase: 'final',
+          tag: '[Timebox: 00:01 left | 90–100% Finalization]',
+          text: 'Finalizing commit message & Cross-Chat Resume token (tb_res_9f4a) before 00:00 hard stop...',
+        },
+        {
+          atMs: 15000,
+          phase: 'expired',
+          tag: '00:00 Auto-Send → [Timebox: EXPIRED]',
+          text: 'Hard stop enforced! Done: patched 401 race + passing test. Next: deploy hotfix. TIMEBOXED Sprint Receipt generated.',
+        },
+      ],
+    },
+    'sql-joins': {
+      id: 'sql-joins',
+      name: 'Study SQL Joins',
+      realWorldLabel: '20m Real-World Sprint',
+      relayTarget: 'Phone + Watch · 24h Spaced-Repetition Ping',
+      deliverable:
+        'Mastered INNER/LEFT/ANTI joins + 3/3 recall quiz passed + 3-bullet SQL cheatsheet.',
+      vanillaSteps: [
+        {
+          atMs: 400,
+          type: 'normal',
+          tag: '00:01 · Vanilla AI',
+          text: 'SQL joins originate from Edgar F. Codd’s 1970 relational algebra paper! Let us start with 800 words of set-theory notation...',
+        },
+        {
+          atMs: 3600,
+          type: 'tangent',
+          tag: '00:04 · Tangent Drift',
+          text: 'Before we write a single query, let us compare PostgreSQL B-Tree internals, LSM-trees, and columnar warehouse compression...',
+        },
+        {
+          atMs: 7400,
+          type: 'tangent',
+          tag: '00:08 · Wall of Text',
+          text: 'Here is a 12-table enterprise ERP schema with 90 lines of boilerplate DDL to read through first...',
+        },
+        {
+          atMs: 11600,
+          type: 'tangent',
+          tag: '00:12 · Still Lecturing',
+          text: 'You have not practiced a single query yet, but let me also explain window frames, materialized views, and vacuum tuning...',
+        },
+        {
+          atMs: 15000,
+          type: 'overrun',
+          tag: '+00:05 OVERRUN · Passive Lecture',
+          text: 'Blew past the timer with 2,400 words read, zero practice queries written, and no recall check.',
+        },
+      ],
+      timeboxSteps: [
+        {
+          atMs: 250,
+          phase: 'roadmap',
+          tag: '[Timebox: 00:15 left | 0–15% Roadmap]',
+          text: 'Goal locked: master INNER, LEFT, and LEFT-NULL anti-joins in 3 drills + a 3-question recall quiz before 00:00.',
+        },
+        {
+          atMs: 2600,
+          phase: 'focus',
+          tag: '[Timebox: 00:12 left | 15–70% Focus]',
+          text: 'Drill 1 complete: orders INNER JOIN users returns matched rows only. Moving straight to Drill 2 (unmatched rows).',
+        },
+        {
+          atMs: 6800,
+          phase: 'focus',
+          tag: '[Timebox: 00:08 left | 15–70% Focus]',
+          text: 'Drill 2 complete: LEFT JOIN ... WHERE o.id IS NULL finds users with zero orders. Parked query-planner tuning for later.',
+        },
+        {
+          atMs: 10800,
+          phase: 'wrapup',
+          tag: '[Timebox: 00:04 left | 70–90% Wrap-Up]',
+          text: 'Wrap-Up: Running rapid 3-question recall check — 3/3 nailed! Locking your 3-bullet SQL cheatsheet.',
+        },
+        {
+          atMs: 13600,
+          phase: 'final',
+          tag: '[Timebox: 00:01 left | 90–100% Finalization]',
+          text: 'Queuing 24h spaced-repetition Relay check-in and preparing final summary...',
+        },
+        {
+          atMs: 15000,
+          phase: 'expired',
+          tag: '00:00 Auto-Send → [Timebox: EXPIRED]',
+          text: 'Hard stop enforced! 3/3 recall quiz passed + cheatsheet saved + 24h review ping scheduled via Timebox Relay.',
+        },
+      ],
+    },
+    'landing-page': {
+      id: 'landing-page',
+      name: 'Ship Landing Page',
+      realWorldLabel: '15m Real-World Sprint',
+      relayTarget: 'Phone + Watch · Launch Follow-Up Ping',
+      deliverable:
+        'Shipped above-the-fold hero copy, 3-tier pricing CTA, and responsive HTML/CSS ready to deploy.',
+      vanillaSteps: [
+        {
+          atMs: 400,
+          type: 'normal',
+          tag: '00:01 · Vanilla AI',
+          text: 'Let us begin with a complete 12-stage brand archetype discovery workshop and 25 mission statement variations...',
+        },
+        {
+          atMs: 3600,
+          type: 'tangent',
+          tag: '00:04 · Tangent Drift',
+          text: 'Should we build a custom WebGL 3D shader background and debate Next.js vs. Astro vs. SvelteKit routing first?',
+        },
+        {
+          atMs: 7400,
+          type: 'tangent',
+          tag: '00:08 · Scope Creep',
+          text: 'Here are 18 color palettes, 10 typography pairings, and a 400-word essay on conversion psychology...',
+        },
+        {
+          atMs: 11600,
+          type: 'tangent',
+          tag: '00:12 · Still Brainstorming',
+          text: 'We still have not written the hero headline or HTML, so let me generate 15 more tagline drafts...',
+        },
+        {
+          atMs: 15000,
+          type: 'overrun',
+          tag: '+00:05 OVERRUN · Nothing Shipped',
+          text: 'Overrun! 30 brainstormed slogans, zero lines of deployable HTML/CSS, and launch window missed.',
+        },
+      ],
+      timeboxSteps: [
+        {
+          atMs: 250,
+          phase: 'roadmap',
+          tag: '[Timebox: 00:15 left | 0–15% Roadmap]',
+          text: 'Goal locked: ship 1 crisp hero, 3 benefit cards, and 1 primary CTA in plain HTML/CSS. No framework detours.',
+        },
+        {
+          atMs: 2600,
+          phase: 'focus',
+          tag: '[Timebox: 00:12 left | 15–70% Focus]',
+          text: 'Hero locked: sharp value-prop headline + subcopy + 1-click CTA button. Parked 3D animations to backlog.',
+        },
+        {
+          atMs: 6800,
+          phase: 'focus',
+          tag: '[Timebox: 00:08 left | 15–70% Focus]',
+          text: 'Responsive CSS grid & social-proof strip written and verified at 1280px desktop + 390px mobile.',
+        },
+        {
+          atMs: 10800,
+          phase: 'wrapup',
+          tag: '[Timebox: 00:04 left | 70–90% Wrap-Up]',
+          text: 'Wrap-Up: Cutting secondary FAQ accordion to protect deadline. Finalizing OpenGraph meta tags & CTA link.',
+        },
+        {
+          atMs: 13600,
+          phase: 'final',
+          tag: '[Timebox: 00:01 left | 90–100% Finalization]',
+          text: 'Packaging final index.html snippet & post-launch Relay reminder...',
+        },
+        {
+          atMs: 15000,
+          phase: 'expired',
+          tag: '00:00 Auto-Send → [Timebox: EXPIRED]',
+          text: 'Hard stop enforced! Hero + responsive grid + CTA shipped and ready to deploy. TIMEBOXED Sprint Receipt ready.',
+        },
+      ],
+    },
+  };
+
+  const simPresetBtns = Array.from(document.querySelectorAll('.speedrun-preset-btn[data-sim-preset]'));
+  const simRunBtn = document.getElementById('sim-run-btn');
+  const simResetBtn = document.getElementById('sim-reset-btn');
+  const simRelayToast = document.getElementById('sim-relay-toast');
+  const simRelayDetail = document.getElementById('sim-relay-detail');
+  const simVanillaCol = document.querySelector('.sim-col-vanilla');
+  const simTbCol = document.querySelector('.sim-col-timebox');
+  const simVanillaClock = document.getElementById('sim-vanilla-clock');
+  const simVanillaBadge = document.getElementById('sim-vanilla-badge');
+  const simVanillaBar = document.getElementById('sim-vanilla-bar');
+  const simVanillaFeed = document.getElementById('sim-vanilla-feed');
+  const simVanillaFooter = document.getElementById('sim-vanilla-footer');
+  const simTbClock = document.getElementById('sim-tb-clock');
+  const simTbBadge = document.getElementById('sim-tb-badge');
+  const simTbFeed = document.getElementById('sim-tb-feed');
+  const simTbFooter = document.getElementById('sim-tb-footer');
+  const simFillRoadmap = document.getElementById('sim-fill-roadmap');
+  const simFillFocus = document.getElementById('sim-fill-focus');
+  const simFillWrapup = document.getElementById('sim-fill-wrapup');
+  const simFillFinal = document.getElementById('sim-fill-final');
+  const simLegendEls = Array.from(document.querySelectorAll('[data-sim-legend]'));
+  const simReceiptCard = document.getElementById('sim-receipt-card');
+  const simReceiptDuration = document.getElementById('sim-receipt-duration');
+  const simReceiptGoal = document.getElementById('sim-receipt-goal');
+  const simReceiptPhases = document.getElementById('sim-receipt-phases');
+  const simReceiptRelay = document.getElementById('sim-receipt-relay');
+  const simReceiptDeliverable = document.getElementById('sim-receipt-deliverable');
+  const simShareXBtn = document.getElementById('sim-share-x-btn');
+  const simDownloadPngBtn = document.getElementById('sim-download-png-btn');
+  const simReceiptStatus = document.getElementById('sim-receipt-status');
+
+  let activeSimPresetKey = 'auth-bug';
+  let simRunId = 0;
+  let simState = 'idle'; // 'idle' | 'running' | 'completed'
+  let simRafId = null;
+  let simOverrunTimer = null;
+
+  function formatMmSs(totalSeconds) {
+    const clamped = Math.max(0, Math.floor(totalSeconds));
+    const mins = String(Math.floor(clamped / 60)).padStart(2, '0');
+    const secs = String(clamped % 60).padStart(2, '0');
+    return `${mins}:${secs}`;
+  }
+
+  function clearSimTimers() {
+    if (simRafId !== null) {
+      window.cancelAnimationFrame(simRafId);
+      simRafId = null;
+    }
+    if (simOverrunTimer !== null) {
+      window.clearInterval(simOverrunTimer);
+      simOverrunTimer = null;
+    }
+  }
+
+  function appendSimMessage(container, { tag, text, className }) {
+    if (!container) return;
+    const item = document.createElement('div');
+    item.className = `sim-msg ${className}`;
+    const tagEl = document.createElement('span');
+    tagEl.className = 'sim-msg-tag';
+    tagEl.textContent = tag;
+    const bodyEl = document.createElement('div');
+    bodyEl.textContent = text;
+    item.appendChild(tagEl);
+    item.appendChild(bodyEl);
+    container.appendChild(item);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function setSimSegmentedProgress(pct) {
+    const p = Math.max(0, Math.min(100, pct));
+    const roadmapFill = Math.min(100, (p / 15) * 100);
+    const focusFill = p <= 15 ? 0 : Math.min(100, ((p - 15) / 55) * 100);
+    const wrapupFill = p <= 70 ? 0 : Math.min(100, ((p - 70) / 20) * 100);
+    const finalFill = p <= 90 ? 0 : Math.min(100, ((p - 90) / 10) * 100);
+
+    if (simFillRoadmap) simFillRoadmap.style.width = `${roadmapFill}%`;
+    if (simFillFocus) simFillFocus.style.width = `${focusFill}%`;
+    if (simFillWrapup) simFillWrapup.style.width = `${wrapupFill}%`;
+    if (simFillFinal) simFillFinal.style.width = `${finalFill}%`;
+  }
+
+  function updateSimPhaseUi(pct, isExpired = false) {
+    if (!simTbBadge) return;
+    simTbBadge.className = 'sim-phase-badge';
+    let activePhase = 'roadmap';
+
+    if (isExpired) {
+      simTbBadge.classList.add('sim-badge-expired');
+      simTbBadge.textContent = '00:00 Auto-Send · [Timebox: EXPIRED]';
+      activePhase = 'final';
+    } else if (pct >= 90) {
+      simTbBadge.classList.add('sim-badge-final');
+      simTbBadge.textContent = '90–100% Finalization';
+      activePhase = 'final';
+    } else if (pct >= 70) {
+      simTbBadge.classList.add('sim-badge-wrapup');
+      simTbBadge.textContent = '70–90% Wrap-Up';
+      activePhase = 'wrapup';
+    } else if (pct >= 15) {
+      simTbBadge.classList.add('sim-badge-focus');
+      simTbBadge.textContent = '15–70% Focus';
+      activePhase = 'focus';
+    } else {
+      simTbBadge.classList.add('sim-badge-roadmap');
+      simTbBadge.textContent = '0–15% Roadmap';
+      activePhase = 'roadmap';
+    }
+
+    simLegendEls.forEach((el) => {
+      el.classList.toggle('is-active', el.dataset.simLegend === activePhase);
+    });
+  }
+
+  function buildSimShareOnXUrl(preset) {
+    const text = [
+      `⏱ Just watched Timebox 2.0 finish "${preset.name}" on a 00:00 Hard Stop (while Vanilla AI blew past into +00:05 OVERRUN).`,
+      `✓ ${preset.deliverable}`,
+      '',
+      'Try the 15s live simulator:',
+      'https://prataykarali.github.io/timebox/',
+      'https://github.com/prataykarali/timebox',
+    ].join('\n');
+    return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+  }
+
+  function populateSimReceipt(preset) {
+    if (simReceiptGoal) simReceiptGoal.textContent = preset.name;
+    if (simReceiptDuration) {
+      simReceiptDuration.textContent = `15s Simulated · ${preset.realWorldLabel}`;
+    }
+    if (simReceiptPhases) {
+      simReceiptPhases.textContent = '4/4 (Roadmap → Focus → Wrap-Up → 00:00 Auto-Send)';
+    }
+    if (simReceiptRelay) {
+      simReceiptRelay.textContent = `📱⌚ Delivered (${preset.relayTarget})`;
+    }
+    if (simReceiptDeliverable) {
+      simReceiptDeliverable.textContent = preset.deliverable;
+    }
+    if (simShareXBtn) {
+      simShareXBtn.href = buildSimShareOnXUrl(preset);
+    }
+    if (simRelayDetail) {
+      simRelayDetail.innerHTML = `<code>timebox.session.expired</code> fired for <strong>${preset.name}</strong> — ping delivered to ${preset.relayTarget} with 1-tap <code>resume_link</code>.`;
+    }
+  }
+
+  function renderSimReceiptPng(preset) {
+    const logicalW = 1200;
+    const logicalH = 675;
+    const scale = 2; // High-DPI 2400x1350 output
+    const canvas = document.createElement('canvas');
+    canvas.width = logicalW * scale;
+    canvas.height = logicalH * scale;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.scale(scale, scale);
+
+    const fontSans = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+    const fontMono = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+    function roundRect(x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function drawWrappedText(text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = String(text || '').split(/\s+/);
+      let line = '';
+      let linesDrawn = 0;
+      for (let i = 0; i < words.length; i += 1) {
+        const testLine = line ? `${line} ${words[i]}` : words[i];
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          linesDrawn += 1;
+          if (linesDrawn >= maxLines) {
+            ctx.fillText(`${line.slice(0, Math.max(1, line.length - 1))}…`, x, y);
+            return y + lineHeight;
+          }
+          ctx.fillText(line, x, y);
+          line = words[i];
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) {
+        ctx.fillText(line, x, y);
+      }
+      return y + lineHeight;
+    }
+
+    // Background gradient
+    const bg = ctx.createLinearGradient(0, 0, logicalW, logicalH);
+    bg.addColorStop(0, '#070b14');
+    bg.addColorStop(0.55, '#0e172a');
+    bg.addColorStop(1, '#121f3b');
+    ctx.fillStyle = bg;
+    roundRect(0, 0, logicalW, logicalH, 28);
+    ctx.fill();
+
+    // Ambient brand glows
+    const glowSky = ctx.createRadialGradient(180, 70, 10, 180, 70, 500);
+    glowSky.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+    glowSky.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = glowSky;
+    ctx.fillRect(0, 0, logicalW, logicalH);
+
+    const glowGreen = ctx.createRadialGradient(1040, 120, 10, 1040, 120, 480);
+    glowGreen.addColorStop(0, 'rgba(16, 185, 129, 0.2)');
+    glowGreen.addColorStop(1, 'rgba(16, 185, 129, 0)');
+    ctx.fillStyle = glowGreen;
+    ctx.fillRect(0, 0, logicalW, logicalH);
+
+    // Outer card border
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+    ctx.lineWidth = 2.5;
+    roundRect(2, 2, logicalW - 4, logicalH - 4, 26);
+    ctx.stroke();
+
+    // Brand mark
+    const markGrad = ctx.createLinearGradient(56, 48, 100, 92);
+    markGrad.addColorStop(0, '#38bdf8');
+    markGrad.addColorStop(1, '#818cf8');
+    ctx.fillStyle = markGrad;
+    roundRect(56, 48, 44, 44, 12);
+    ctx.fill();
+
+    ctx.strokeStyle = '#070b14';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(78, 70, 11, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(78, 64);
+    ctx.lineTo(78, 70);
+    ctx.lineTo(83, 73);
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = `800 24px ${fontSans}`;
+    ctx.fillText('TIMEBOX 2.0', 114, 78);
+
+    // TIMEBOXED stamp pill
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.7)';
+    ctx.lineWidth = 1.6;
+    roundRect(844, 50, 300, 40, 20);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#6ee7b7';
+    ctx.font = `800 15px ${fontMono}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('✓ TIMEBOXED · 00:00 HARD STOP', 994, 75);
+    ctx.textAlign = 'left';
+
+    // Subtitle + Goal
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = `700 15px ${fontMono}`;
+    ctx.fillText(`15s SIMULATED SPEEDRUN  •  ${preset.realWorldLabel.toUpperCase()}`, 56, 138);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `800 44px ${fontSans}`;
+    ctx.fillText(preset.name, 56, 194);
+
+    // 4-phase progress bar (15 / 55 / 20 / 10)
+    const segs = [
+      { label: '0–15% Roadmap', color: '#38bdf8', weight: 15 },
+      { label: '15–70% Focus', color: '#818cf8', weight: 55 },
+      { label: '70–90% Wrap-Up', color: '#f59e0b', weight: 20 },
+      { label: '90–100% Hard Stop', color: '#f43f5e', weight: 10 },
+    ];
+    const barX = 56;
+    const barY = 230;
+    const barW = 1088;
+    const gap = 8;
+    const usableW = barW - gap * 3;
+    let cx = barX;
+    segs.forEach((seg) => {
+      const w = Math.round((usableW * seg.weight) / 100);
+      ctx.fillStyle = seg.color;
+      roundRect(cx, barY, w, 14, 7);
+      ctx.fill();
+      cx += w + gap;
+    });
+
+    ctx.font = `700 14px ${fontMono}`;
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillText('✓ 0–15% Roadmap', 56, 268);
+    ctx.fillStyle = '#a5b4fc';
+    ctx.fillText('✓ 15–70% Focus', 280, 268);
+    ctx.fillStyle = '#fcd34d';
+    ctx.fillText('✓ 70–90% Wrap-Up', 760, 268);
+    ctx.fillStyle = '#fda4af';
+    ctx.textAlign = 'right';
+    ctx.fillText('✓ 00:00 Auto-Send', 1144, 268);
+    ctx.textAlign = 'left';
+
+    // Receipt detail boxes
+    ctx.fillStyle = 'rgba(10, 16, 29, 0.85)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+    ctx.lineWidth = 1.4;
+    roundRect(56, 296, 1088, 252, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    // Deliverable row
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = `700 13px ${fontMono}`;
+    ctx.fillText('SHIPPED DELIVERABLE', 84, 334);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = `600 24px ${fontSans}`;
+    drawWrappedText(preset.deliverable, 84, 372, 1030, 34, 2);
+
+    // Divider
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    ctx.beginPath();
+    ctx.moveTo(84, 434);
+    ctx.lineTo(1116, 434);
+    ctx.stroke();
+
+    // Bottom 2 columns inside box: Relay + Vanilla comparison
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = `700 13px ${fontMono}`;
+    ctx.fillText('TIMEBOX RELAY STATUS', 84, 468);
+    ctx.fillStyle = '#6ee7b7';
+    ctx.font = `700 19px ${fontSans}`;
+    ctx.fillText(`Delivered · ${preset.relayTarget}`, 84, 502);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = `700 13px ${fontMono}`;
+    ctx.fillText('VS. VANILLA AI', 640, 468);
+    ctx.fillStyle = '#fda4af';
+    ctx.font = `700 19px ${fontSans}`;
+    ctx.fillText('+00:05 OVERRUN · 0 Deliverables Shipped', 640, 502);
+
+    // Footer
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = `600 16px ${fontSans}`;
+    ctx.fillText('prataykarali.github.io/timebox  •  github.com/prataykarali/timebox', 56, 616);
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = `700 15px ${fontMono}`;
+    ctx.textAlign = 'right';
+    ctx.fillText('[Timebox: EXPIRED] · Zero Rambling', 1144, 616);
+    ctx.textAlign = 'left';
+
+    return canvas;
+  }
+
+  function resetSimulator(presetKey = activeSimPresetKey) {
+    simRunId += 1;
+    clearSimTimers();
+    simState = 'idle';
+    activeSimPresetKey = SIM_PRESETS[presetKey] ? presetKey : 'auth-bug';
+    const preset = SIM_PRESETS[activeSimPresetKey];
+
+    simPresetBtns.forEach((btn) => {
+      const active = btn.dataset.simPreset === activeSimPresetKey;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    if (simRunBtn) {
+      simRunBtn.textContent = '▶ Run 15s Live Demo';
+      simRunBtn.classList.remove('is-running');
+    }
+    if (simResetBtn) simResetBtn.hidden = true;
+    if (simRelayToast) simRelayToast.hidden = true;
+    if (simReceiptCard) simReceiptCard.hidden = true;
+    if (simReceiptStatus) simReceiptStatus.textContent = '';
+
+    if (simVanillaCol) simVanillaCol.classList.remove('is-overrun');
+    if (simTbCol) simTbCol.classList.remove('is-complete');
+
+    if (simVanillaClock) {
+      simVanillaClock.textContent = '00:00';
+      simVanillaClock.classList.remove('is-overrun');
+    }
+    if (simVanillaBadge) {
+      simVanillaBadge.className = 'sim-phase-badge sim-badge-idle';
+      simVanillaBadge.textContent = 'Idle · No Deadline';
+    }
+    if (simVanillaBar) simVanillaBar.style.width = '0%';
+    if (simVanillaFeed) {
+      simVanillaFeed.innerHTML = `<p class="sim-empty-note">Preset: <strong>${preset.name}</strong> — press <strong>Run 15s Live Demo</strong> to watch Vanilla AI drift off-topic with no clock.</p>`;
+    }
+    if (simVanillaFooter) {
+      simVanillaFooter.innerHTML = '<span>Status: Waiting to start — no hard stop configured.</span>';
+    }
+
+    if (simTbClock) {
+      simTbClock.textContent = '00:15';
+      simTbClock.classList.remove('is-expired');
+    }
+    updateSimPhaseUi(0, false);
+    if (simTbBadge) simTbBadge.textContent = 'Ready · 0–15% Roadmap';
+    setSimSegmentedProgress(0);
+
+    if (simTbFeed) {
+      simTbFeed.innerHTML = `<p class="sim-empty-note">Preset: <strong>${preset.name}</strong> (${preset.realWorldLabel}) — Timebox 2.0 will step through all 4 phases and fire <code>[Timebox: EXPIRED]</code> at <code>00:00</code>.</p>`;
+    }
+    if (simTbFooter) {
+      simTbFooter.innerHTML =
+        '<span>Ready: Click &ldquo;Run 15s Live Demo&rdquo; to watch all 4 phases + 00:00 Auto-Send.</span>';
+    }
+
+    populateSimReceipt(preset);
+  }
+
+  function finishSimulator(runId, preset) {
+    if (runId !== simRunId) return;
+    clearSimTimers();
+    simState = 'completed';
+
+    if (simRunBtn) {
+      simRunBtn.textContent = '↺ Replay 15s Demo';
+      simRunBtn.classList.remove('is-running');
+    }
+    if (simResetBtn) simResetBtn.hidden = false;
+
+    // Finalize Timebox 2.0 column at 00:00
+    if (simTbClock) {
+      simTbClock.textContent = '00:00';
+      simTbClock.classList.add('is-expired');
+    }
+    setSimSegmentedProgress(100);
+    updateSimPhaseUi(100, true);
+    if (simTbCol) simTbCol.classList.add('is-complete');
+    if (simTbFooter) {
+      simTbFooter.innerHTML =
+        '<span>✓ Auto-Sent <code>[Timebox: EXPIRED]</code> at 00:00 · Deliverable shipped &amp; Relay alert fired.</span>';
+    }
+
+    // Fire simulated Timebox Relay alert toast & reveal TIMEBOXED Sprint Receipt
+    populateSimReceipt(preset);
+    if (simRelayToast) simRelayToast.hidden = false;
+    if (simReceiptCard) simReceiptCard.hidden = false;
+
+    // Push Vanilla AI past 00:00 into +00:05 OVERRUN
+    if (simVanillaCol) simVanillaCol.classList.add('is-overrun');
+    if (simVanillaClock) simVanillaClock.classList.add('is-overrun');
+    if (simVanillaBadge) {
+      simVanillaBadge.className = 'sim-phase-badge sim-badge-overrun';
+      simVanillaBadge.textContent = '+00:05 OVERRUN';
+    }
+    if (simVanillaBar) simVanillaBar.style.width = '100%';
+    if (simVanillaFooter) {
+      simVanillaFooter.innerHTML =
+        '<span>✗ Overrun (+00:05) — still rambling with no concrete deliverable shipped.</span>';
+    }
+
+    let overrunSec = 1;
+    if (simVanillaClock) simVanillaClock.textContent = '+00:01 OVERRUN';
+    simOverrunTimer = window.setInterval(() => {
+      if (runId !== simRunId) {
+        clearSimTimers();
+        return;
+      }
+      overrunSec += 1;
+      if (simVanillaClock) {
+        simVanillaClock.textContent = `+00:0${Math.min(SIM_OVERRUN_SECONDS, overrunSec)} OVERRUN`;
+      }
+      if (overrunSec >= SIM_OVERRUN_SECONDS) {
+        window.clearInterval(simOverrunTimer);
+        simOverrunTimer = null;
+      }
+    }, 260);
+  }
+
+  function startSimulator() {
+    const preset = SIM_PRESETS[activeSimPresetKey] || SIM_PRESETS['auth-bug'];
+    resetSimulator(activeSimPresetKey);
+
+    const runId = simRunId;
+    simState = 'running';
+
+    if (simRunBtn) {
+      simRunBtn.textContent = '⏹ Stop Simulation';
+      simRunBtn.classList.add('is-running');
+    }
+    if (simResetBtn) simResetBtn.hidden = false;
+    if (simVanillaFeed) simVanillaFeed.innerHTML = '';
+    if (simTbFeed) simTbFeed.innerHTML = '';
+    if (simVanillaBadge) {
+      simVanillaBadge.className = 'sim-phase-badge sim-badge-wrapup';
+      simVanillaBadge.textContent = 'Rambling · No Clock';
+    }
+    if (simVanillaFooter) {
+      simVanillaFooter.innerHTML = '<span>Streaming unbounded response (zero time awareness)...</span>';
+    }
+    if (simTbFooter) {
+      simTbFooter.innerHTML = '<span>Live 15s countdown running — pacing through 4 deterministic phases...</span>';
+    }
+
+    const startTime = performance.now();
+    let vanillaIdx = 0;
+    let tbIdx = 0;
+
+    function tick(now) {
+      if (runId !== simRunId) return;
+      const elapsedMs = Math.max(0, now - startTime);
+      const clampedMs = Math.min(SIM_DURATION_MS, elapsedMs);
+      const pct = (clampedMs / SIM_DURATION_MS) * 100;
+      const remainingSec = Math.ceil((SIM_DURATION_MS - clampedMs) / 1000);
+      const elapsedSec = Math.floor(clampedMs / 1000);
+
+      // Update clocks & bars
+      if (simVanillaClock) simVanillaClock.textContent = formatMmSs(elapsedSec);
+      if (simVanillaBar) simVanillaBar.style.width = `${Math.min(100, pct)}%`;
+      if (simTbClock) simTbClock.textContent = formatMmSs(remainingSec);
+      setSimSegmentedProgress(pct);
+      updateSimPhaseUi(pct, false);
+
+      // Stream Vanilla AI messages
+      while (
+        vanillaIdx < preset.vanillaSteps.length &&
+        elapsedMs >= preset.vanillaSteps[vanillaIdx].atMs
+      ) {
+        const step = preset.vanillaSteps[vanillaIdx];
+        const cls =
+          step.type === 'overrun'
+            ? 'sim-msg-vanilla is-overrun'
+            : step.type === 'tangent'
+              ? 'sim-msg-vanilla is-tangent'
+              : 'sim-msg-vanilla';
+        appendSimMessage(simVanillaFeed, { tag: step.tag, text: step.text, className: cls });
+        vanillaIdx += 1;
+      }
+
+      // Stream Timebox 2.0 messages
+      while (tbIdx < preset.timeboxSteps.length && elapsedMs >= preset.timeboxSteps[tbIdx].atMs) {
+        const step = preset.timeboxSteps[tbIdx];
+        appendSimMessage(simTbFeed, {
+          tag: step.tag,
+          text: step.text,
+          className: `sim-msg-${step.phase}`,
+        });
+        tbIdx += 1;
+      }
+
+      if (elapsedMs >= SIM_DURATION_MS) {
+        // Flush any remaining messages scheduled at 15000ms
+        while (vanillaIdx < preset.vanillaSteps.length) {
+          const step = preset.vanillaSteps[vanillaIdx];
+          appendSimMessage(simVanillaFeed, {
+            tag: step.tag,
+            text: step.text,
+            className: 'sim-msg-vanilla is-overrun',
+          });
+          vanillaIdx += 1;
+        }
+        while (tbIdx < preset.timeboxSteps.length) {
+          const step = preset.timeboxSteps[tbIdx];
+          appendSimMessage(simTbFeed, {
+            tag: step.tag,
+            text: step.text,
+            className: `sim-msg-${step.phase}`,
+          });
+          tbIdx += 1;
+        }
+        finishSimulator(runId, preset);
+        return;
+      }
+
+      simRafId = window.requestAnimationFrame(tick);
+    }
+
+    simRafId = window.requestAnimationFrame(tick);
+  }
+
+  simPresetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextKey = btn.dataset.simPreset;
+      if (!nextKey || !SIM_PRESETS[nextKey]) return;
+      resetSimulator(nextKey);
+    });
+  });
+
+  if (simRunBtn) {
+    simRunBtn.addEventListener('click', () => {
+      if (simState === 'running') {
+        resetSimulator(activeSimPresetKey);
+      } else {
+        startSimulator();
+      }
+    });
+  }
+
+  if (simResetBtn) {
+    simResetBtn.addEventListener('click', () => {
+      resetSimulator(activeSimPresetKey);
+    });
+  }
+
+  if (simDownloadPngBtn) {
+    simDownloadPngBtn.addEventListener('click', () => {
+      const preset = SIM_PRESETS[activeSimPresetKey] || SIM_PRESETS['auth-bug'];
+      const canvas = renderSimReceiptPng(preset);
+      if (!canvas) return;
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        triggerDownload(dataUrl, 'timebox-sprint-receipt.png');
+        if (simReceiptStatus) {
+          simReceiptStatus.textContent = '✓ Downloaded timebox-sprint-receipt.png (2400×1350 HiDPI PNG).';
+          window.setTimeout(() => {
+            if (simReceiptStatus.textContent.includes('timebox-sprint-receipt.png')) {
+              simReceiptStatus.textContent = '';
+            }
+          }, 3000);
+        }
+      } catch {
+        if (simReceiptStatus) {
+          simReceiptStatus.textContent = 'Could not export PNG in this browser.';
+        }
+      }
+    });
+  }
+
   // Initial render
   updateQuickLauncher();
+  applyQueryParamsToQuickLaunch();
+  resetSimulator(activeSimPresetKey);
   renderDemo();
 })();
