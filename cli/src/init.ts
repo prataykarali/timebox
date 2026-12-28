@@ -8,6 +8,8 @@ export type SupportedClient =
   | 'cursor'
   | 'windsurf'
   | 'vscode'
+  | 'cline'
+  | 'zed'
   | 'claude-code'
   | 'gemini-cli'
   | 'codex-cli';
@@ -18,7 +20,7 @@ export interface ClientDefinition {
   id: SupportedClient;
   label: string;
   format: ConfigFormat;
-  rootKey: 'mcpServers' | 'servers' | 'mcp_servers';
+  rootKey: 'mcpServers' | 'servers' | 'mcp_servers' | 'context_servers';
   cliCommand?: string;
   getDefaultPath: (platform: NodeJS.Platform, homeDir: string, cwd: string, appData?: string) => string;
   getDetectionDir: (platform: NodeJS.Platform, homeDir: string, cwd: string, appData?: string) => string;
@@ -87,6 +89,87 @@ export const SUPPORTED_CLIENTS: ClientDefinition[] = [
     },
   },
   {
+    id: 'cline',
+    label: 'Cline / Roo Code',
+    format: 'json',
+    rootKey: 'mcpServers',
+    getDefaultPath: (platform, homeDir, _cwd, appData) => {
+      if (platform === 'darwin') {
+        return path.join(
+          homeDir,
+          'Library',
+          'Application Support',
+          'Code',
+          'User',
+          'globalStorage',
+          'saoudrizwan.claude-dev',
+          'settings',
+          'cline_mcp_settings.json',
+        );
+      }
+      if (platform === 'win32') {
+        const base = appData || path.join(homeDir, 'AppData', 'Roaming');
+        return path.join(
+          base,
+          'Code',
+          'User',
+          'globalStorage',
+          'saoudrizwan.claude-dev',
+          'settings',
+          'cline_mcp_settings.json',
+        );
+      }
+      return path.join(
+        homeDir,
+        '.config',
+        'Code',
+        'User',
+        'globalStorage',
+        'saoudrizwan.claude-dev',
+        'settings',
+        'cline_mcp_settings.json',
+      );
+    },
+    getDetectionDir: (platform, homeDir, _cwd, appData) => {
+      if (platform === 'darwin') {
+        return path.join(
+          homeDir,
+          'Library',
+          'Application Support',
+          'Code',
+          'User',
+          'globalStorage',
+          'saoudrizwan.claude-dev',
+        );
+      }
+      if (platform === 'win32') {
+        const base = appData || path.join(homeDir, 'AppData', 'Roaming');
+        return path.join(base, 'Code', 'User', 'globalStorage', 'saoudrizwan.claude-dev');
+      }
+      return path.join(homeDir, '.config', 'Code', 'User', 'globalStorage', 'saoudrizwan.claude-dev');
+    },
+  },
+  {
+    id: 'zed',
+    label: 'Zed',
+    format: 'json',
+    rootKey: 'context_servers',
+    getDefaultPath: (platform, homeDir, _cwd, appData) => {
+      if (platform === 'win32') {
+        const base = appData || path.join(homeDir, 'AppData', 'Roaming');
+        return path.join(base, 'Zed', 'settings.json');
+      }
+      return path.join(homeDir, '.config', 'zed', 'settings.json');
+    },
+    getDetectionDir: (platform, homeDir, _cwd, appData) => {
+      if (platform === 'win32') {
+        const base = appData || path.join(homeDir, 'AppData', 'Roaming');
+        return path.join(base, 'Zed');
+      }
+      return path.join(homeDir, '.config', 'zed');
+    },
+  },
+  {
     id: 'claude-code',
     label: 'Claude Code',
     format: 'json',
@@ -123,6 +206,12 @@ const CLIENT_ALIASES: Record<string, SupportedClient> = {
   vscode: 'vscode',
   'vs-code': 'vscode',
   code: 'vscode',
+  cline: 'cline',
+  'roo-code': 'cline',
+  roocode: 'cline',
+  roo: 'cline',
+  zed: 'zed',
+  'zed-editor': 'zed',
   'claude-code': 'claude-code',
   claudecode: 'claude-code',
   'gemini-cli': 'gemini-cli',
@@ -156,6 +245,17 @@ export function buildClientConfig(client: SupportedClient): Record<string, unkno
       servers: {
         timebox: {
           type: 'stdio',
+          command: 'npx',
+          args: ['-y', 'timebox-mcp'],
+        },
+      },
+    };
+  }
+
+  if (client === 'zed') {
+    return {
+      context_servers: {
+        timebox: {
           command: 'npx',
           args: ['-y', 'timebox-mcp'],
         },
@@ -362,7 +462,7 @@ export function getInitHelpText(): string {
     'Usage: npx timebox-mcp init [options]',
     '',
     'Options:',
-    '  -c, --client <name>   Target client: claude-desktop, cursor, windsurf, vscode, claude-code, gemini-cli, codex-cli',
+    '  -c, --client <name>   Target client: claude-desktop, cursor, windsurf, vscode, cline, zed, claude-code, gemini-cli, codex-cli',
     '  -p, --print           Print the MCP config (JSON/TOML) to stdout without writing',
     '  -w, --write           Write/merge the MCP config into the client config file',
     '      --path <file>     Override the target config file path',
@@ -372,6 +472,8 @@ export function getInitHelpText(): string {
     '  npx timebox-mcp init',
     '  npx timebox-mcp init --client claude-desktop --write',
     '  npx timebox-mcp init --client cursor --print',
+    '  npx timebox-mcp init --client cline --write',
+    '  npx timebox-mcp init --client zed --write',
     '  npx timebox-mcp init --client claude-code --write',
     '  npx timebox-mcp init --client gemini-cli --write',
     '  npx timebox-mcp init --client codex-cli --write',
@@ -417,7 +519,7 @@ export async function runInitCommand(argv: string[], io: InitRunIO = {}): Promis
     selectedClient = normalizeClientName(args.client);
     if (!selectedClient) {
       stderr.write(
-        `Error: Unknown client "${args.client}". Supported clients: claude-desktop, cursor, windsurf, vscode, claude-code, gemini-cli, codex-cli.\n`,
+        `Error: Unknown client "${args.client}". Supported clients: claude-desktop, cursor, windsurf, vscode, cline, zed, claude-code, gemini-cli, codex-cli.\n`,
       );
       return 1;
     }
@@ -427,7 +529,7 @@ export async function runInitCommand(argv: string[], io: InitRunIO = {}): Promis
   } else {
     if (!stdin.isTTY) {
       stderr.write(
-        'Error: Non-interactive terminal detected. Pass --client <claude-desktop|cursor|windsurf|vscode|claude-code|gemini-cli|codex-cli> with --print or --write.\n',
+        'Error: Non-interactive terminal detected. Pass --client <claude-desktop|cursor|windsurf|vscode|cline|zed|claude-code|gemini-cli|codex-cli> with --print or --write.\n',
       );
       return 1;
     }

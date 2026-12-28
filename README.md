@@ -70,9 +70,9 @@ LLMs have **no sense of time**. Ask for a 20-minute brainstorm and they will hap
 
 **Timebox** fixes this across **every surface** you use — start 100% locally in 10 seconds, or deploy to Cloudflare's free tier for phone push check-ins:
 
-1. **Zero-Config Local CLI & STDIO MCP Server (`cli/`)** — Run `npx timebox-mcp` with **no cloud deployment**. Auto-configure **Claude Desktop, Cursor, Windsurf, VS Code, Claude Code, Gemini CLI, or Codex CLI** via `npx timebox-mcp init`, or run quick terminal commands (`start`, `status`, `checkin`) sharing local `~/.timebox/state.json` persistence and desktop/terminal alerts.
+1. **Zero-Config Local CLI & STDIO MCP Server (`cli/`)** — Run `npx timebox-mcp` with **no cloud deployment**. Auto-configure **Claude Desktop, Cursor, Windsurf, VS Code, Cline / Roo Code, Zed, Claude Code, Gemini CLI, or Codex CLI** via `npx timebox-mcp init`, or run quick terminal commands (`start`, `status`, `checkin`) sharing local `~/.timebox/state.json` persistence and desktop/terminal alerts.
 2. **Chrome / Edge / Brave Extension (`extension/`)** — A draggable floating **4-phase countdown pill** on **ChatGPT**, **Claude**, and **Gemini** (Shadow DOM) with 1-click **"Wrap Up & New Chat"** and local `chrome.alarms` check-ins.
-3. **1-Click AI Client Configs (`clients/`)** — Drop-in MCP config templates and 1-liners for **Claude Desktop**, **Cursor**, **Windsurf**, **VS Code**, **Claude Code**, **Gemini CLI**, and **Codex CLI**.
+3. **1-Click AI Client Configs & Raycast Scripts (`clients/`)** — Drop-in MCP config templates, 1-liners, and **Raycast Script Commands** for **Claude Desktop**, **Cursor**, **Windsurf**, **VS Code**, **Cline / Roo Code**, **Zed**, **Claude Code**, **Gemini CLI**, **Codex CLI**, and **Raycast**.
 4. **Downloadable Skill Pack (`skills/`)** — Ready-to-paste pacing instructions for **ChatGPT Custom GPTs**, **Claude Skills**, and **Gemini Gems** (works standalone *or* connected to MCP / OpenAPI).
 5. **Free Cloudflare Worker (`server/`)** — Zero-dependency TypeScript Worker exposing **MCP Streamable HTTP** (`/mcp`) + **OpenAPI 3.1 REST** (`/openapi.json`) + **Cron & KV** proactive check-ins to **Telegram, Discord, ntfy, or webhooks** with a **1-tap deep link** back into chat.
 6. **Mobile Support (`mobile/`)** — 2-minute **iOS (Apple Shortcuts + ntfy / Telegram)** and **Android (ntfy + ready-to-import HTTP Shortcuts)** setup for proactive phone check-ins that open **ChatGPT**, **Claude**, or **Gemini** in 1 tap.
@@ -135,10 +135,11 @@ Use Timebox right inside **ChatGPT web/app**, **Gemini web/app**, and **Claude w
 2. **Web & Mobile App Skill Pack (`skills/`)** — Copy-paste a 1-page instruction pack into **ChatGPT Custom GPT / Custom Instructions**, **Claude Projects / Skills**, or **Gemini Gems** — works immediately on desktop web and iOS/Android apps with zero server setup. See [`skills/README.md`](./skills/README.md).
 3. **Mobile Push Check-Ins (`mobile/`)** — 2-minute **iOS (Apple Shortcuts)** and **Android (HTTP Shortcuts)** setup for proactive phone pings that open ChatGPT, Claude, or Gemini in 1 tap. See [`mobile/README.md`](./mobile/README.md).
 
-### 💻 Developers (VS Code, Cursor, Claude Code, Gemini CLI, Codex — 10 Seconds)
-Best for **VS Code, Cursor, Windsurf, Claude Desktop, Claude Code, Gemini CLI, and Codex CLI** — zero cloud account required:
+### 💻 Developers (VS Code, Cursor, Cline, Zed, Raycast, Claude Code, Gemini CLI, Codex — 10 Seconds)
+Best for **VS Code, Cursor, Windsurf, Cline / Roo Code, Zed, Raycast, Claude Desktop, Claude Code, Gemini CLI, and Codex CLI** — zero cloud account required:
 
 - **Native VS Code / Cursor Status-Bar Extension:** Install in 1 click from the **[VS Code Marketplace (`prataykarali.timebox-status-bar`)](https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar)** (or run `code --install-extension prataykarali.timebox-status-bar` / open `vscode:extension/prataykarali.timebox-status-bar`). For Cursor or offline installs, download [`timebox-status-bar.vsix`](https://github.com/prataykarali/timebox/releases/latest/download/timebox-status-bar.vsix) from [GitHub Releases](https://github.com/prataykarali/timebox/releases/latest) (see [`vscode-extension/`](./vscode-extension/)).
+- **Raycast Script Commands (macOS):** Import [`clients/raycast/`](./clients/raycast/README.md) (`Raycast Settings → Extensions → Script Commands → Add Directories`) to start sprints, check live status, or 1-click launch ChatGPT/Claude/Gemini sprints from Raycast.
 - **Zero-Config Local MCP (`npx timebox-mcp`):**
 
 [![Install in Cursor](https://img.shields.io/badge/Install%20in-Cursor-000000?style=for-the-badge&logo=cursor&logoColor=white)](cursor://anysphere.cursor-deeplink/mcp/install?name=timebox&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInRpbWVib3gtbWNwIl19)
@@ -156,6 +157,8 @@ npx -y timebox-mcp init --client claude-desktop --write
 npx -y timebox-mcp init --client cursor --write
 npx -y timebox-mcp init --client windsurf --write
 npx -y timebox-mcp init --client vscode --write
+npx -y timebox-mcp init --client cline --write
+npx -y timebox-mcp init --client zed --write
 npx -y timebox-mcp init --client claude-code --write
 npx -y timebox-mcp init --client gemini-cli --write
 npx -y timebox-mcp init --client codex-cli --write
@@ -178,7 +181,7 @@ When a sprint hits **100% Hard Stop** (or anytime on demand), generate a sleek 1
 
 | Surface | Setup Time | Real Clock & Pacing Tools | State Persistence | Proactive Check-Ins | Best For |
 | --- | --- | --- | --- | --- | --- |
-| **Local CLI (`npx timebox-mcp`)** | ~10 sec | Yes (STDIO MCP + direct `start`/`status`/`checkin` CLI) | Local `~/.timebox/state.json` | Local desktop + terminal alerts | Claude Desktop, Cursor, Windsurf, VS Code, Claude Code, Gemini CLI, Codex CLI (zero cloud) |
+| **Local CLI (`npx timebox-mcp`)** | ~10 sec | Yes (STDIO MCP + direct `start`/`status`/`checkin` CLI) | Local `~/.timebox/state.json` | Local desktop + terminal alerts | Claude Desktop, Cursor, Windsurf, VS Code, Cline / Roo Code, Zed, Raycast, Claude Code, Gemini CLI, Codex CLI (zero cloud) |
 | **Browser Extension (`extension/`)** | ~30 sec | Yes (live floating pill + timer) | `chrome.storage` | Chrome desktop notifications (+ optional Worker) | ChatGPT, Claude, Gemini web users |
 | **Skill Pack (`skills/`)** | ~30 sec | Prompt-guided (+ optional server) | In-chat | Via optional Worker | Zero-install Custom GPTs, Claude Skills, Gemini Gems |
 | **Cloudflare Worker (`server/`)** | ~2 min | Yes (Streamable HTTP MCP + OpenAPI 3.1) | Cloudflare KV | Phone/desktop via Telegram, Discord, ntfy, webhook + 1-tap AI deep link | Cross-device mobile pings, ChatGPT Actions, remote MCP |
@@ -200,9 +203,11 @@ When a sprint hits **100% Hard Stop** (or anytime on demand), generate a sleek 1
 ## 🧩 Setup by AI Client
 
 <details open>
-<summary><strong>Claude Desktop / Cursor / Windsurf / VS Code / Claude Code / Gemini CLI / Codex CLI (Local STDIO or Cloud MCP)</strong></summary>
+<summary><strong>Claude Desktop / Cursor / Windsurf / VS Code / Cline &amp; Roo Code / Zed / Raycast / Claude Code / Gemini CLI / Codex CLI (Local STDIO or Cloud MCP)</strong></summary>
 
 - **1-Click IDE Install:** Click **Install in Cursor** or **Install in VS Code** above.
+- **Cline / Roo Code &amp; Zed:** Run `npx -y timebox-mcp init --client cline --write` ([guide](./clients/cline/README.md)) or `npx -y timebox-mcp init --client zed --write` ([guide](./clients/zed/README.md)).
+- **Raycast Script Commands:** Add [`clients/raycast/`](./clients/raycast/README.md) in `Raycast Settings → Extensions → Script Commands`.
 - **Terminal AI Agents (1-Liner):**
   - **Claude Code:** `claude mcp add timebox -- npx -y timebox-mcp` ([guide](./clients/claude-code/README.md))
   - **Gemini CLI:** `gemini mcp add timebox npx -y timebox-mcp` ([guide](./clients/gemini-cli/README.md))
@@ -452,7 +457,7 @@ timebox/
 │   │   ├── bin.ts                 # Executable CLI entrypoint (serve / init / start / status / checkin)
 │   │   ├── commands.ts            # Direct terminal subcommands (start, status, checkin)
 │   │   ├── mcp-stdio.ts           # JSON-RPC 2.0 STDIO MCP transport
-│   │   ├── init.ts                # Interactive & non-interactive client config setup (7 clients)
+│   │   ├── init.ts                # Interactive & non-interactive client config setup (9 clients)
 │   │   ├── tools.ts               # 15 Timebox & Relay MCP tools
 │   │   ├── store.ts               # File-backed ~/.timebox/state.json persistence
 │   │   ├── scheduler.ts           # Local check-in & hard-stop notification poller
@@ -468,11 +473,14 @@ timebox/
 │   ├── test/                      # Vitest unit tests
 │   └── README.md
 ├── vscode-extension/              # Native VS Code & Cursor status-bar AI timer (.vsix)
-├── clients/                       # 1-click MCP client configs (Desktop, IDEs & Terminal AI Agents)
+├── clients/                       # 1-click MCP client configs & Raycast Script Commands
 │   ├── claude-desktop/
 │   ├── cursor/
 │   ├── windsurf/
 │   ├── vscode/
+│   ├── cline/                     # Cline & Roo Code (VS Code / Cursor)
+│   ├── zed/                       # Zed context_servers config
+│   ├── raycast/                   # Zero-dependency Raycast Script Commands
 │   ├── claude-code/
 │   ├── gemini-cli/
 │   ├── codex-cli/

@@ -1,6 +1,6 @@
 # 🚀 Timebox High-Star Awesome-List & Directory Expansion Pack
 
-Eight additional high-signal Awesome lists and AI/MCP/developer directories to expand Timebox's organic reach beyond the 4 core lists in [`marketing/DISTRIBUTION.md`](./DISTRIBUTION.md) (`awesome-mcp-servers`, `awesome-chatgpt`, `awesome-ai-agents`, and `awesome-cloudflare`).
+Nine additional high-signal Awesome lists and AI/MCP/developer directories to expand Timebox's organic reach beyond the 4 core lists in [`marketing/DISTRIBUTION.md`](./DISTRIBUTION.md) (`awesome-mcp-servers`, `awesome-chatgpt`, `awesome-ai-agents`, and `awesome-cloudflare`).
 
 > **Repository:** `https://github.com/prataykarali/timebox`
 > **Live 15s Simulator & 1-Click Launcher:** `https://prataykarali.github.io/timebox/`
@@ -249,6 +249,41 @@ Adds **[Timebox](https://github.com/prataykarali/timebox)** (MIT) to Productivit
 
 ---
 
+## 9. `raycast/script-commands`
+
+- **Repository:** `raycast/script-commands`
+- **Canonical URL:** `https://github.com/raycast/script-commands`
+- **Best-Fit Section:** `commands/productivity/` (or `commands/developer-utils/`)
+- **Why Timebox Fits:** `raycast/script-commands` is one of the highest-star macOS developer productivity repositories on GitHub. Timebox ships three zero-dependency Raycast Script Commands (`clients/raycast/timebox-start.sh`, `clients/raycast/timebox-status.sh`, and `clients/raycast/timebox-launch-web.sh`) with valid `@raycast.*` metadata headers that let developers start timed sprints synced to `~/.timebox/state.json`, check active 4-phase status, or 1-click launch ChatGPT/Claude/Gemini sprints straight from Raycast.
+
+### Files to Submit
+- `clients/raycast/timebox-start.sh` — Start a timed Timebox sprint (`duration`, `title`, optional `goal`) via `npx -y timebox-mcp start`
+- `clients/raycast/timebox-status.sh` — Display active sprint remaining time & 4-phase pacing band (`compact` / optional `inline` mode) via `npx -y timebox-mcp status`
+- `clients/raycast/timebox-launch-web.sh` — 1-click launch a Timebox 2.0 sprint in ChatGPT, Claude, or Gemini via `https://prataykarali.github.io/timebox/?t=...&ai=...&goal=...`
+
+### PR Title
+```text
+Add Timebox script commands (start sprint, check status, launch web AI sprint)
+```
+
+### PR Description
+```markdown
+## Summary
+Adds three zero-dependency **[Timebox](https://github.com/prataykarali/timebox)** (MIT) Raycast Script Commands under `commands/productivity/`:
+
+- `timebox-start.sh` (`compact` mode): Starts a timed AI sprint (`duration` + `title` + optional `goal`) via `npx -y timebox-mcp start`, updating `~/.timebox/state.json` so the VS Code/Cursor status bar and local MCP clients stay in sync.
+- `timebox-status.sh` (`compact` mode, supports `inline`): Displays the current active Timebox sprint remaining time and 4-phase pacing band (`0–15% Roadmap`, `15–70% Focus`, `70–90% Wrap-Up`, `90–100% Finalization`) via `npx -y timebox-mcp status`.
+- `timebox-launch-web.sh` (`silent` mode): 1-click launches a Timebox 2.0 sprint in ChatGPT, Claude, or Gemini (`duration`, `client` dropdown, optional `goal`) using `https://prataykarali.github.io/timebox/?t=...&ai=...&goal=...`.
+
+### Checklist
+- [x] Valid `@raycast.*` metadata headers (`schemaVersion 1`, `title`, `mode`, `icon`, `packageName`, `description`, `author`, `authorURL`)
+- [x] Executable (`chmod +x`) and verified with `bash -n`
+- [x] Zero external runtime dependencies for web launcher; standard `npx` for local CLI sync
+- [x] Open-source MIT license (`https://github.com/prataykarali/timebox`)
+```
+
+---
+
 ## 📋 Quick Submission Tracker
 
 | # | Target List / Directory | Canonical URL | Status |
@@ -261,3 +296,4 @@ Adds **[Timebox](https://github.com/prataykarali/timebox)** (MIT) to Productivit
 | 6 | `awesome-ai-tools` | https://github.com/mahseema/awesome-ai-tools | [ ] |
 | 7 | `modelcontextprotocol/servers` | https://github.com/modelcontextprotocol/servers | [ ] |
 | 8 | `awesome-generative-ai` | https://github.com/steven2358/awesome-generative-ai | [ ] |
+| 9 | `raycast/script-commands` | https://github.com/raycast/script-commands | [ ] |
