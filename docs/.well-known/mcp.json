@@ -5,10 +5,12 @@
   "registryId": "io.github.prataykarali/timebox",
   "version": "2.2.0",
   "license": "MIT",
-  "description": "Free, MIT open-source AI sprint timer and Cloudflare Durable Objects MCP server giving ChatGPT, Claude, Gemini, Cursor, VS Code, Windsurf, Claude Code, Gemini CLI, and Codex CLI real wall-clock awareness, deterministic 4-phase pacing (0-15/15-70/70-90/90-100%), Auto-Send 00:00 hard stop, Cross-Chat Resume Tokens, and background Timebox Relay alarms.",
+  "description": "Free, MIT open-source AI sprint timer and Cloudflare Durable Objects MCP server giving ChatGPT, Claude, Gemini, Cursor, VS Code, Windsurf, Cline / Roo Code, Zed, Raycast, Claude Code, Gemini CLI, and Codex CLI real wall-clock awareness, deterministic 4-phase pacing (0-15/15-70/70-90/90-100%), Auto-Send 00:00 hard stop, Cross-Chat Resume Tokens, and background Timebox Relay alarms.",
   "homepage": "https://prataykarali.github.io/timebox/",
   "repository": "https://github.com/prataykarali/timebox",
   "logo": "https://prataykarali.github.io/timebox/assets/logo-512.png",
+  "demoVideo": "https://youtube.com/shorts/Qn66KlIYRPM",
+  "vscodeMarketplace": "https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar",
   "authentication": {
     "default": "none",
     "publicLevel2": true,
@@ -17,7 +19,7 @@
   },
   "transports": {
     "streamableHttp": {
-      "url": "https://timebox-server.pratay-karali2005.workers.dev/mcp",
+      "url": "https://timebox-server.prataykarali2005.workers.dev/mcp",
       "protocol": "MCP Streamable HTTP (JSON-RPC 2.0)"
     },
     "stdio": {
@@ -25,10 +27,21 @@
       "args": ["-y", "timebox-mcp"],
       "package": "timebox-mcp",
       "registry": "https://www.npmjs.com/package/timebox-mcp",
-      "localStatePath": "~/.timebox/state.json"
+      "localStatePath": "~/.timebox/state.json",
+      "supportedClients": {
+        "claudeCode": "claude mcp add timebox -- npx -y timebox-mcp",
+        "claudeDesktop": "npx -y timebox-mcp init --client claude-desktop --write",
+        "cursor": "npx -y timebox-mcp init --client cursor --write",
+        "vscode": "npx -y timebox-mcp init --client vscode --write",
+        "windsurf": "npx -y timebox-mcp init --client windsurf --write",
+        "cline": "npx -y timebox-mcp init --client cline --write",
+        "rooCode": "npx -y timebox-mcp init --client cline --write",
+        "zed": "npx -y timebox-mcp init --client zed --write",
+        "raycast": "clients/raycast/ (Raycast Script Commands)"
+      }
     },
     "openapi": {
-      "url": "https://timebox-server.pratay-karali2005.workers.dev/openapi.json",
+      "url": "https://timebox-server.prataykarali2005.workers.dev/openapi.json",
       "specVersion": "3.1.0"
     }
   },
@@ -70,10 +83,14 @@
     "landingPage": "https://prataykarali.github.io/timebox/",
     "llmsTxt": "https://prataykarali.github.io/timebox/llms.txt",
     "sitemap": "https://prataykarali.github.io/timebox/sitemap.xml",
+    "demoVideo": "https://youtube.com/shorts/Qn66KlIYRPM",
+    "vscodeMarketplace": "https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar",
+    "raycastScripts": "https://github.com/prataykarali/timebox/tree/main/clients/raycast",
     "guides": [
       "https://prataykarali.github.io/timebox/chatgpt-timer.html",
       "https://prataykarali.github.io/timebox/claude-mcp-timer.html",
       "https://prataykarali.github.io/timebox/gemini-timebox.html",
+      "https://prataykarali.github.io/timebox/cursor-vscode-timer.html",
       "https://prataykarali.github.io/timebox/ai-pomodoro.html",
       "https://prataykarali.github.io/timebox/mcp-clock.html",
       "https://prataykarali.github.io/timebox/mock-interview.html",

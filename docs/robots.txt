@@ -41,5 +41,6 @@ Allow: /
 #   https://prataykarali.github.io/timebox/chatgpt-timer.html
 #   https://prataykarali.github.io/timebox/claude-mcp-timer.html
 #   https://prataykarali.github.io/timebox/gemini-timebox.html
+#   https://prataykarali.github.io/timebox/cursor-vscode-timer.html
 
 Sitemap: https://prataykarali.github.io/timebox/sitemap.xml
