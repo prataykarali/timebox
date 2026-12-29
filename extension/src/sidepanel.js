@@ -8,6 +8,7 @@ import {
   createRelayController,
   normalizeDispatchStatus,
 } from './core/relay.js';
+import { buildSelfRestartDeepLink } from './core/self-restart.js';
 import { DEFAULT_SETTINGS, STORAGE_KEYS } from './core/storage.js';
 import {
   HONEST_COMPLETION_STATES,
@@ -61,6 +62,7 @@ const scopeSelect = document.getElementById('sp-scope-select');
 const dodInput = document.getElementById('sp-dod-input');
 const copyHandoffBtn = document.getElementById('sp-copy-handoff-btn');
 const insertHandoffBtn = document.getElementById('sp-insert-handoff-btn');
+const freshChatRestartBtn = document.getElementById('sp-fresh-chat-restart-btn');
 
 const toggleAutoSend = document.getElementById('sp-toggle-autosend');
 const toggleReanchor = document.getElementById('sp-toggle-reanchor');
@@ -561,6 +563,30 @@ insertHandoffBtn.addEventListener('click', async () => {
     await navigator.clipboard?.writeText?.(snippet);
     setStatus('Copied handoff snippet — paste into your AI chat!');
   }
+});
+
+freshChatRestartBtn?.addEventListener('click', async () => {
+  const targetClient = relayTargetAiSelect?.value || settings.defaultClient || 'chatgpt';
+  const handoff = buildSelfRestartDeepLink(targetClient, getReceiptInput());
+  try {
+    await navigator.clipboard?.writeText?.(handoff.prompt);
+  } catch {
+    // Clipboard write is best-effort backup
+  }
+  if (isExtension) {
+    const res = await sendMessage({
+      type: 'OPEN_FRESH_CHAT_RESTART',
+      client: handoff.client,
+      url: handoff.url,
+    });
+    if (res.ok && res.opened) {
+      setStatus(`Opened fresh ${handoff.client} chat with [Timebox Resume] (${handoff.card.resume_token})!`);
+      return;
+    }
+  } else if (typeof window.open === 'function') {
+    window.open(handoff.url, '_blank', 'noopener,noreferrer');
+  }
+  setStatus(`Copied [Timebox Resume] (${handoff.card.resume_token}) for fresh ${handoff.client} chat!`);
 });
 
 async function updateSetting(key, value, label) {

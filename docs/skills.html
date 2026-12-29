@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Download AI Skills ZIP — Upload to ChatGPT, Claude, Gemini &amp; Cursor | Timebox</title>
+    <meta
+      name="description"
+      content="Free ($0, zero API keys) downloadable AI skill ZIP bundles for ChatGPT, Claude, Gemini, Cursor, Cline, and Zed. Download Timebox 2.0 Sprint Timer, Free AI Self-Restart, and YouTube & Social Growth skills in 1 click."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://prataykarali.github.io/timebox/skills.html" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Timebox" />
+    <meta property="og:url" content="https://prataykarali.github.io/timebox/skills.html" />
+    <meta
+      property="og:title"
+      content="Download AI Skills ZIP — Upload to ChatGPT, Claude, Gemini &amp; Cursor | Timebox"
+    />
+    <meta
+      property="og:description"
+      content="3-step $0 setup: Download a ready-to-upload .zip skill bundle (Core Timer + Self-Restart + YouTube & Social Growth), upload to any AI, and paste a 1-line starter prompt."
+    />
+    <meta property="og:image" content="https://prataykarali.github.io/timebox/og-image.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta
+      property="og:image:alt"
+      content="Timebox Free AI Skills ZIP Bundles — 1-Click Download, Upload to Any AI, and 1-Line Starter Prompts"
+    />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Download AI Skills ZIP — Upload to ChatGPT, Claude, Gemini &amp; Cursor | Timebox"
+    />
+    <meta
+      name="twitter:description"
+      content="$0 downloadable .zip AI skills for Timebox Sprint Timer, Free AI Self-Restart, and YouTube & Social Growth. Zero API keys required."
+    />
+    <meta name="twitter:image" content="https://prataykarali.github.io/timebox/og-image.png" />
+
+    <link rel="stylesheet" href="./styles.css" />
+
+    <style>
+      .steps-ribbon {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin: 28px auto 0;
+        max-width: 880px;
+        text-align: left;
+      }
+
+      .step-chip {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: var(--radius-md);
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+      }
+
+      .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--phase-roadmap), var(--phase-focus));
+        color: #070b14;
+        font-weight: 800;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+      }
+
+      .step-chip strong {
+        display: block;
+        font-size: 0.92rem;
+        color: var(--text);
+      }
+
+      .step-chip div span {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .bundle-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .bundle-card {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 24px;
+        border-radius: var(--radius-lg);
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+      }
+
+      .bundle-card.is-featured {
+        border-color: rgba(129, 140, 248, 0.55);
+        background: linear-gradient(180deg, rgba(99, 102, 241, 0.14), rgba(18, 27, 47, 0.96) 55%);
+      }
+
+      .bundle-badge {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        background: rgba(56, 189, 248, 0.14);
+        color: #7dd3fc;
+        border: 1px solid rgba(56, 189, 248, 0.3);
+      }
+
+      .bundle-card.is-featured .bundle-badge {
+        background: rgba(16, 185, 129, 0.16);
+        color: #6ee7b7;
+        border-color: rgba(16, 185, 129, 0.4);
+      }
+
+      .bundle-card h3 {
+        margin: 0;
+        font-size: 1.2rem;
+        line-height: 1.25;
+      }
+
+      .bundle-card p {
+        margin: 0;
+        color: var(--text-soft);
+        font-size: 0.93rem;
+      }
+
+      .bundle-files {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--text-muted);
+        font-size: 0.84rem;
+        line-height: 1.55;
+        flex: 1;
+      }
+
+      .bundle-files code {
+        color: #e2e8f0;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+      }
+
+      .bundle-download-btn {
+        width: 100%;
+        margin-top: auto;
+        font-size: 0.86rem;
+        padding: 12px 14px;
+        white-space: nowrap;
+      }
+
+      .upload-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .upload-card {
+        padding: 22px;
+        border-radius: var(--radius-md);
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+      }
+
+      .upload-card h3 {
+        margin: 0 0 10px;
+        font-size: 1.05rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .upload-card ol {
+        margin: 0;
+        padding-left: 20px;
+        color: var(--text-soft);
+        font-size: 0.9rem;
+        line-height: 1.65;
+      }
+
+      .prompt-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .prompt-card {
+        padding: 20px 22px;
+        border-radius: var(--radius-md);
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+      }
+
+      .prompt-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+      }
+
+      .prompt-card-head h3 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .prompt-box {
+        margin: 0;
+        padding: 14px 16px;
+        border-radius: var(--radius-sm);
+        background: var(--bg-code);
+        border: 1px solid var(--border);
+        color: #e2e8f0;
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        line-height: 1.55;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .copy-btn.is-copied {
+        background: rgba(16, 185, 129, 0.22);
+        border-color: rgba(16, 185, 129, 0.55);
+        color: #6ee7b7;
+      }
+
+      @media (max-width: 900px) {
+        .steps-ribbon,
+        .bundle-grid,
+        .upload-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Timebox Free AI Skills ZIP Pack",
+            "softwareVersion": "2.2.0",
+            "applicationCategory": "ProductivityApplication",
+            "operatingSystem": "Web, macOS, Linux, Windows, ChatGPT, Claude, Gemini, Cursor, Cline, Zed",
+            "url": "https://prataykarali.github.io/timebox/skills.html",
+            "downloadUrl": "https://prataykarali.github.io/timebox/downloads/timebox-all-skills.zip",
+            "codeRepository": "https://github.com/prataykarali/timebox",
+            "license": "https://opensource.org/licenses/MIT",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "HowTo",
+            "name": "How to Download and Upload Timebox AI Skills ZIP to Any AI",
+            "description": "Install Timebox 2.0 Sprint Timer, Free AI Self-Restart, and YouTube & Social Growth skills in ChatGPT, Claude, Gemini, or Cursor in 3 free steps.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "1-Click Download .zip",
+                "text": "Download timebox-all-skills.zip, timebox-skills.zip, or timebox-yt-growth-skill.zip directly from the page."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Upload .zip to ChatGPT, Claude, Gemini, or Cursor",
+                "text": "Attach or upload the downloaded ZIP file (or extracted SKILL.md) to ChatGPT, Claude Projects/Skills, Gemini Gems, or your Cursor workspace."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Copy-paste a 1-line starter prompt",
+                "text": "Copy one of the 1-line starter prompts and hit Enter to start a paced sprint, self-restart from a resume card, or generate a YouTube Shorts & social growth pack."
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Do these AI skill ZIP bundles require any paid API keys or subscriptions?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Every skill bundle is $0, MIT open source, and works with free ChatGPT, Claude, Gemini, Cursor, Cline, and Zed accounts with zero API keys."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does the Free AI Self-Restart skill work without paid APIs?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "When a sprint hits 00:00 ([Timebox: EXPIRED]) or context gets heavy, the AI outputs a compact [Timebox Resume] card with goal, done, remaining, next_action, and a local tb_res_... token so you can immediately continue in a fresh chat or click Fresh Chat Restart ($0) in the Timebox extension."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What is included in the Free YouTube & Social Growth skill ZIP?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "It includes yt-growth/SKILL.md for generating YouTube Shorts scripts, hooks, SEO titles, descriptions, tags, pinned comments, and platform-native X, Reddit, Dev.to, and Discord posts, plus free local OAuth-ready YouTube upload and Markdown batch-export templates."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="./index.html" aria-label="Timebox Home">
+          <img
+            src="./assets/logo-mark.svg"
+            alt="Timebox brand logo"
+            width="34"
+            height="34"
+            class="brand-logo-img"
+          />
+          <span>Timebox</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#step-1-download">1. Download ZIP</a>
+          <a href="#step-2-upload">2. Upload to AI</a>
+          <a href="#step-3-prompt">3. Starter Prompts</a>
+          <a href="./index.html">Main App</a>
+          <a href="./claude-mcp-timer.html">Claude MCP</a>
+        </nav>
+        <a
+          class="nav-cta"
+          href="https://github.com/prataykarali/timebox"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ★ Star on GitHub
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container">
+          <div class="eyebrow">100% Free ($0) · No Paid APIs · No API Keys · Works With Any AI</div>
+          <h1>
+            Download ZIP &rarr; <span class="gradient-text">Upload to Any AI</span>
+          </h1>
+          <p class="hero-sub">
+            Give <strong>ChatGPT</strong>, <strong>Claude</strong>, <strong>Gemini</strong>,
+            <strong>Cursor</strong>, <strong>Cline</strong>, or <strong>Zed</strong> instant
+            Timebox 2.0 sprint pacing, <strong>$0 AI Self-Restart</strong> handoffs, and a
+            <strong>Free YouTube &amp; Social Growth</strong> pipeline in under 30 seconds.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="./downloads/timebox-all-skills.zip" download>
+              📦 Download All-in-One Skills (.zip)
+            </a>
+            <a class="btn btn-secondary" href="#step-1-download">Browse Individual Bundles</a>
+            <a class="btn btn-secondary" href="./index.html">← Back to Timebox Home</a>
+          </div>
+
+          <div class="steps-ribbon" aria-label="3-step setup overview">
+            <a class="step-chip" href="#step-1-download">
+              <span class="step-num">1</span>
+              <div>
+                <strong>1-Click Download .zip</strong>
+                <span>Pick All-in-One, Timer, or Growth</span>
+              </div>
+            </a>
+            <a class="step-chip" href="#step-2-upload">
+              <span class="step-num">2</span>
+              <div>
+                <strong>Upload to Your AI</strong>
+                <span>ChatGPT, Claude, Gemini, or Cursor</span>
+              </div>
+            </a>
+            <a class="step-chip" href="#step-3-prompt">
+              <span class="step-num">3</span>
+              <div>
+                <strong>Paste 1-Line Prompt</strong>
+                <span>Click Copy &amp; start immediately</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 1: Download ZIP -->
+      <section class="section" id="step-1-download">
+        <div class="container">
+          <div class="section-header">
+            <h2>Step 1 — 1-Click Download Ready-to-Upload <code>.zip</code></h2>
+            <p>
+              Every bundle is generated deterministically from this MIT open-source repository.
+              Zero accounts, zero paid SaaS tools, zero API keys.
+            </p>
+          </div>
+
+          <div class="bundle-grid">
+            <article class="bundle-card is-featured">
+              <span class="bundle-badge">Recommended · All-in-One ($0)</span>
+              <h3>All Timebox Skills Bundle</h3>
+              <p>
+                Everything in one archive: Core 4-Phase Sprint Timer, $0 AI Self-Restart handoffs,
+                Daily Presets, and the YouTube &amp; Social Growth Skill Pack.
+              </p>
+              <ul class="bundle-files">
+                <li><code>claude/SKILL.md</code>, <code>chatgpt/INSTRUCTIONS.md</code>, <code>gemini/INSTRUCTIONS.md</code></li>
+                <li><code>timebox-self-restart/SKILL.md</code> (<code>[Timebox Resume]</code>)</li>
+                <li><code>yt-growth/SKILL.md</code> + free local templates</li>
+                <li><code>presets/*.md</code> (15m, 20m, 45m, 1hr)</li>
+              </ul>
+              <a
+                class="btn btn-primary bundle-download-btn"
+                href="./downloads/timebox-all-skills.zip"
+                download
+              >
+                ⬇ Download timebox-all-skills.zip
+              </a>
+            </article>
+
+            <article class="bundle-card">
+              <span class="bundle-badge">Core Timer + Self-Restart ($0)</span>
+              <h3>Timebox Core + Self-Restart</h3>
+              <p>
+                Stop AI from rambling at <code>00:00</code> and chain sprints across fresh chats
+                automatically using compact <code>[Timebox Resume]</code> / <code>tb_res_...</code> cards.
+              </p>
+              <ul class="bundle-files">
+                <li><code>chatgpt/INSTRUCTIONS.md</code> (&lt;8k chars)</li>
+                <li><code>claude/SKILL.md</code> &amp; <code>gemini/INSTRUCTIONS.md</code></li>
+                <li><code>timebox-self-restart/SKILL.md</code></li>
+                <li><code>presets/*.md</code> (Tutor, Deep Work, Mock Interview)</li>
+              </ul>
+              <a
+                class="btn btn-secondary bundle-download-btn"
+                href="./downloads/timebox-skills.zip"
+                download
+              >
+                ⬇ Download timebox-skills.zip
+              </a>
+            </article>
+
+            <article class="bundle-card">
+              <span class="bundle-badge">YouTube &amp; Social Growth ($0)</span>
+              <h3>YouTube &amp; Social Growth Skill</h3>
+              <p>
+                Turn any project or demo into YouTube Shorts scripts, hooks, SEO metadata, pinned
+                comments, and native X, Reddit, Dev.to, and Discord posts.
+              </p>
+              <ul class="bundle-files">
+                <li><code>yt-growth/SKILL.md</code> (complete $0 pipeline)</li>
+                <li><code>yt-growth/templates/social-batch-export.mjs</code></li>
+                <li><code>yt-growth/templates/youtube-upload-oauth.py</code></li>
+                <li>Zero paid SaaS tools; honest OAuth &amp; human-click notes</li>
+              </ul>
+              <a
+                class="btn btn-secondary bundle-download-btn"
+                href="./downloads/timebox-yt-growth-skill.zip"
+                download
+              >
+                ⬇ Download timebox-yt-growth-skill.zip
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2: Upload to Any AI -->
+      <section class="section" id="step-2-upload">
+        <div class="container">
+          <div class="section-header">
+            <h2>Step 2 — Upload <code>.zip</code> to ChatGPT, Claude, Gemini, or Cursor</h2>
+            <p>Pick the AI you already use — takes 15 seconds, no coding or server required.</p>
+          </div>
+
+          <div class="upload-grid">
+            <article class="upload-card">
+              <h3>💬 ChatGPT (Web, Desktop &amp; Mobile)</h3>
+              <ol>
+                <li>Open a new chat on <strong>chatgpt.com</strong> (or a Custom GPT / Project).</li>
+                <li>Click the <strong>+ / Paperclip</strong> icon and upload the downloaded <code>.zip</code> file.</li>
+                <li>Paste a 1-line starter prompt from Step 3 and hit Enter.</li>
+              </ol>
+            </article>
+
+            <article class="upload-card">
+              <h3>🟠 Claude (Claude.ai, Desktop &amp; Skills)</h3>
+              <ol>
+                <li>Open <strong>Settings &rarr; Capabilities &rarr; Skills</strong> (or any <strong>Claude Project</strong>).</li>
+                <li>Upload the <code>.zip</code> bundle (or drag <code>SKILL.md</code> directly into Project Knowledge).</li>
+                <li>Start a chat and paste a 1-line starter prompt from Step 3.</li>
+              </ol>
+            </article>
+
+            <article class="upload-card">
+              <h3>🔵 Gemini (Web, App &amp; Gems)</h3>
+              <ol>
+                <li>Open <strong>gemini.google.com</strong> (or <strong>Gem Manager &rarr; New Gem</strong>).</li>
+                <li>Click <strong>+ &rarr; Upload file</strong> and attach the <code>.zip</code> (or unzip and upload <code>SKILL.md</code> / <code>INSTRUCTIONS.md</code>).</li>
+                <li>Paste a 1-line starter prompt from Step 3 and go.</li>
+              </ol>
+            </article>
+
+            <article class="upload-card">
+              <h3>⚡ Cursor, Cline / Roo Code &amp; Zed</h3>
+              <ol>
+                <li>Unzip into your repo (e.g., <code>.cursor/skills/</code> or <code>skills/</code>).</li>
+                <li>Reference the skill file with <code>@SKILL.md</code> in Agent/Chat (or pair with <code>npx -y timebox-mcp</code>).</li>
+                <li>Paste a 1-line starter prompt from Step 3 — zero API keys needed.</li>
+              </ol>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: Copy-Paste 1-Line Starter Prompt -->
+      <section class="section" id="step-3-prompt">
+        <div class="container">
+          <div class="section-header">
+            <h2>Step 3 — Copy-Paste a 1-Line Starter Prompt</h2>
+            <p>Click <strong>Copy</strong>, paste into your AI right after uploading the ZIP, and press Enter.</p>
+          </div>
+
+          <div class="prompt-list">
+            <article class="prompt-card">
+              <div class="prompt-card-head">
+                <h3>⏱️ 25-Minute Sprint + Automatic Self-Restart Card at 00:00</h3>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm copy-btn"
+                  data-copy-target="prompt-sprint"
+                >
+                  📋 Copy Prompt
+                </button>
+              </div>
+              <pre class="prompt-box" id="prompt-sprint">Use the uploaded Timebox skill to run a 25-minute sprint on [my goal], enforce 4-phase pacing, and output a compact [Timebox Resume] card at 00:00.</pre>
+            </article>
+
+            <article class="prompt-card">
+              <div class="prompt-card-head">
+                <h3>🔄 Free AI Self-Restart (Continue Instantly in a Fresh Chat)</h3>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm copy-btn"
+                  data-copy-target="prompt-restart"
+                >
+                  📋 Copy Prompt
+                </button>
+              </div>
+              <pre class="prompt-box" id="prompt-restart">Use the uploaded Timebox Self-Restart skill to resume immediately from this [Timebox Resume] card and start a fresh 25-minute sprint without re-explaining context:</pre>
+            </article>
+
+            <article class="prompt-card">
+              <div class="prompt-card-head">
+                <h3>🎬 Free YouTube Shorts &amp; Social Growth Pipeline</h3>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm copy-btn"
+                  data-copy-target="prompt-growth"
+                >
+                  📋 Copy Prompt
+                </button>
+              </div>
+              <pre class="prompt-box" id="prompt-growth">Use the uploaded YT Growth skill to generate a 45s YouTube Shorts script, 3 hooks, SEO title/description/tags, pinned comment, and native X, Reddit, Dev.to, and Discord launch posts for [my project].</pre>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="container">
+          <div class="section-header">
+            <h2>Skills ZIP FAQ</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>Are these skill bundles really $0 with no API keys required?</summary>
+              <p>
+                Yes. All three <code>.zip</code> bundles are MIT open source and work directly on
+                free ChatGPT, Claude, Gemini, Cursor, Cline, and Zed plans — zero paid APIs and zero
+                paid SaaS tools.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>How do I chain sprints automatically for free on ChatGPT, Claude, or Gemini?</summary>
+              <p>
+                Upload <code>timebox-skills.zip</code> (or <code>timebox-all-skills.zip</code>) so
+                the AI emits a compact <code>[Timebox Resume]</code> card at <code>00:00</code>,
+                then pair with the free Timebox Chrome/Edge extension and click
+                <strong>🔄 Fresh Chat Restart ($0)</strong> to open a prefilled new chat tab in 1
+                click.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>Does the YouTube &amp; Social Growth skill auto-post without my permission?</summary>
+              <p>
+                No. It generates complete YouTube Shorts &amp; social copy plus free local templates
+                (<code>social-batch-export.mjs</code> and <code>youtube-upload-oauth.py</code>).
+                YouTube uploads use your own free Google Cloud OAuth2 Desktop credentials with a
+                <code>--dry-run</code> preview, and X/Reddit/Dev.to/Discord posts stay safely
+                human-in-the-loop.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>
+          <strong>Timebox</strong> — Free MIT Open-Source AI Sprint Timer, Self-Restart &amp; Growth
+          Skills.
+        </p>
+        <div class="footer-links">
+          <a href="./index.html">Home</a>
+          <a href="./skills.html">Skills ZIP</a>
+          <a href="./chatgpt-timer.html">ChatGPT Timer</a>
+          <a href="./claude-mcp-timer.html">Claude MCP Timer</a>
+          <a href="./gemini-timebox.html">Gemini Timebox</a>
+          <a href="https://github.com/prataykarali/timebox" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        const buttons = document.querySelectorAll('.copy-btn[data-copy-target]');
+        for (const btn of buttons) {
+          btn.addEventListener('click', async () => {
+            const targetId = btn.getAttribute('data-copy-target');
+            const el = targetId ? document.getElementById(targetId) : null;
+            if (!el) return;
+            const text = el.textContent || '';
+            try {
+              await navigator.clipboard.writeText(text);
+            } catch {
+              const range = document.createRange();
+              range.selectNodeContents(el);
+              const sel = window.getSelection();
+              if (sel) {
+                sel.removeAllRanges();
+                sel.addRange(range);
+              }
+            }
+            const original = btn.textContent;
+            btn.textContent = '✓ Copied!';
+            btn.classList.add('is-copied');
+            setTimeout(() => {
+              btn.textContent = original;
+              btn.classList.remove('is-copied');
+            }, 1800);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
