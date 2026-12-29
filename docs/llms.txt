@@ -1,13 +1,15 @@
 # Timebox 2.0 (v2.2.0) + Timebox Relay — AI Sprint Timer, Real Wall Clock & 00:00 Hard Stop
 
-> Timebox is a free, MIT-licensed open-source **AI sprint timer** that gives ChatGPT, Claude, Gemini, Cursor, VS Code, Windsurf, Claude Code, Gemini CLI, and Codex CLI real wall-clock awareness, deterministic 4-phase pacing (`0–15% / 15–70% / 70–90% / 90–100%`), an Auto-Send `[Timebox: EXPIRED]` hard stop at `00:00` to **stop AI from rambling**, Cross-Chat Resume Tokens, privacy-safe `TIMEBOXED` Sprint Receipts, and background **Timebox Relay** alarms powered by **Cloudflare Durable Objects MCP** (`TimeboxAlarmDO`) and an Android `AlarmManager` companion.
+> Timebox is a free, MIT-licensed open-source **AI sprint timer** that gives ChatGPT, Claude, Gemini, Cursor, VS Code, Windsurf, Cline / Roo Code, Zed, Raycast, Claude Code, Gemini CLI, and Codex CLI real wall-clock awareness, deterministic 4-phase pacing (`0–15% / 15–70% / 70–90% / 90–100%`), an Auto-Send `[Timebox: EXPIRED]` hard stop at `00:00` to **stop AI from rambling**, Cross-Chat Resume Tokens, privacy-safe `TIMEBOXED` Sprint Receipts, and background **Timebox Relay** alarms powered by **Cloudflare Durable Objects MCP** (`TimeboxAlarmDO`) and an Android `AlarmManager` companion.
 
 - Canonical Site: https://prataykarali.github.io/timebox/
 - Source Repository: https://github.com/prataykarali/timebox
 - Latest Release (v2.2.0): https://github.com/prataykarali/timebox/releases/latest
 - npm Package: https://www.npmjs.com/package/timebox-mcp (`npx -y timebox-mcp`)
-- Remote Streamable HTTP MCP Endpoint: https://timebox-server.pratay-karali2005.workers.dev/mcp
-- Remote OpenAPI 3.1 Spec: https://timebox-server.pratay-karali2005.workers.dev/openapi.json
+- VS Code Marketplace: https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar
+- Live Demo (YouTube Shorts): https://youtube.com/shorts/Qn66KlIYRPM
+- Remote Streamable HTTP MCP Endpoint: https://timebox-server.prataykarali2005.workers.dev/mcp
+- Remote OpenAPI 3.1 Spec: https://timebox-server.prataykarali2005.workers.dev/openapi.json
 - MCP Auto-Discovery Manifests: https://prataykarali.github.io/timebox/.well-known/mcp.json | https://prataykarali.github.io/timebox/mcp.json
 - Sitemap: https://prataykarali.github.io/timebox/sitemap.xml
 - Official MCP Registry Identifier: `io.github.prataykarali/timebox`
@@ -28,11 +30,13 @@ Timebox runs local-first with zero cloud setup, and optionally syncs with a free
    - **Turn-Header Re-Anchor:** Periodically re-anchors long chats to the real remaining time so models never forget the clock.
    - **Keyboard Shortcuts:** `Alt+Shift+T` (Side Panel), `Alt+Shift+P` (Pause/Resume), `Alt+Shift+R` (Quick Start/Restart).
    - **TIMEBOXED Sprint Receipt:** Exports privacy-safe `1080x680` PNG, SVG, or Markdown proof of work with zero private chat transcripts.
-2. **Local CLI & STDIO MCP Server (`cli/`, `npx -y timebox-mcp` — Claude MCP Timer & Cursor Timer):**
+2. **Local CLI & STDIO MCP Server (`cli/`, `npx -y timebox-mcp` — Claude MCP Timer, Cursor, Cline / Roo Code, Zed & Raycast):**
    - Zero-cloud local STDIO MCP server exposing all **15 deterministic tools** (9 core + 6 Timebox Relay tools) backed by local `~/.timebox/state.json`.
-   - 1-line setup for Claude Code (`claude mcp add timebox -- npx -y timebox-mcp`), Gemini CLI (`gemini mcp add timebox npx -y timebox-mcp`), Codex CLI (`codex mcp add timebox -- npx -y timebox-mcp`), plus `npx -y timebox-mcp init` for Claude Desktop, Cursor, Windsurf, and VS Code.
+   - 1-line setup for Claude Code (`claude mcp add timebox -- npx -y timebox-mcp`), Gemini CLI (`gemini mcp add timebox npx -y timebox-mcp`), Codex CLI (`codex mcp add timebox -- npx -y timebox-mcp`), plus `npx -y timebox-mcp init` for Claude Desktop, Cursor, Windsurf, VS Code, **Cline / Roo Code** (`npx -y timebox-mcp init --client cline --write`), and **Zed** (`npx -y timebox-mcp init --client zed --write`).
+   - **Raycast Script Commands (`clients/raycast/`):** Zero-dependency macOS Raycast commands (`timebox-start.sh`, `timebox-status.sh`, `timebox-launch-web.sh`) to start sprints, check live 4-phase countdown status, and 1-click launch web sprints while syncing `~/.timebox/state.json` with your IDE and MCP clients.
    - Direct terminal commands (`start`, `status`, `checkin`) share `~/.timebox/state.json` live with MCP clients and the IDE status bar.
-3. **VS Code / Cursor Status-Bar Extension (`vscode-extension/`, `timebox-status-bar.vsix` — VS Code AI Timer & Cursor Timer):**
+3. **VS Code / Cursor Status-Bar Extension (`vscode-extension/`, VS Code Marketplace `prataykarali.timebox-status-bar` & `timebox-status-bar.vsix` — VS Code AI Timer & Cursor Timer):**
+   - Published on the **VS Code Marketplace** (`https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar`) with offline / Cursor `.vsix` fallback.
    - Native IDE status-bar countdown pill synced in real time with `~/.timebox/state.json`.
    - Phase-colored alerts at `70%` (Wrap-Up), `90%` (Finalization), and `100%` (Hard Stop), plus built-in start/finish commands.
 4. **Cloudflare Worker + Durable Objects MCP (`server/`, `TimeboxAlarmDO` — Timebox Relay):**
@@ -84,9 +88,14 @@ Timebox Relay strictly separates two delivery levels so automation is safe and t
 ## Installation & Quick-Start Links (v2.2.0)
 
 - **1-Click No-Install Web Launcher:** https://prataykarali.github.io/timebox/#quick-launch
+- **Watch Live Demo (YouTube Shorts):** https://youtube.com/shorts/Qn66KlIYRPM
+- **VS Code Marketplace (Status-Bar Extension):** https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar
 - **Install in Cursor (1-Click MCP):** `cursor://anysphere.cursor-deeplink/mcp/install?name=timebox&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInRpbWVib3gtbWNwIl19`
 - **Install in VS Code (1-Click MCP):** https://insiders.vscode.dev/redirect/mcp/install?name=timebox&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22timebox-mcp%22%5D%7D
-- **VS Code / Cursor Status-Bar Extension (`.vsix`):** https://github.com/prataykarali/timebox/releases/latest/download/timebox-status-bar.vsix
+- **Cline / Roo Code (Auto-Init MCP):** `npx -y timebox-mcp init --client cline --write`
+- **Zed (Auto-Init MCP):** `npx -y timebox-mcp init --client zed --write`
+- **Raycast Script Commands (`clients/raycast/`):** https://github.com/prataykarali/timebox/tree/main/clients/raycast
+- **VS Code / Cursor Status-Bar Extension (`.vsix` fallback):** https://github.com/prataykarali/timebox/releases/latest/download/timebox-status-bar.vsix
 - **Chrome / Edge / Brave Side Panel Extension (`.zip`):** https://github.com/prataykarali/timebox/releases/latest/download/timebox-extension.zip
 - **1-Click Skill Pack (`timebox-skills.zip`):** https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip
 - **Terminal Agents:** `claude mcp add timebox -- npx -y timebox-mcp` | `gemini mcp add timebox npx -y timebox-mcp` | `codex mcp add timebox -- npx -y timebox-mcp`
@@ -109,6 +118,7 @@ Timebox Relay strictly separates two delivery levels so automation is safe and t
 - ChatGPT Timer (4-Phase Pacing & Auto-Send 00:00 Hard Stop): https://prataykarali.github.io/timebox/chatgpt-timer.html
 - Claude MCP Timer (Claude Desktop, Claude Code & Claude Web): https://prataykarali.github.io/timebox/claude-mcp-timer.html
 - Gemini Timebox (Side Panel, Turn-Header Re-Anchor & Relay Alarms): https://prataykarali.github.io/timebox/gemini-timebox.html
+- Cursor & VS Code AI Timer (VS Code Marketplace, Cursor, Cline / Roo Code, Zed & Raycast): https://prataykarali.github.io/timebox/cursor-vscode-timer.html
 - 15-Minute AI Mock Interview Timer: https://prataykarali.github.io/timebox/mock-interview.html
 - AI Pomodoro & 45-Min Deep Work Timer: https://prataykarali.github.io/timebox/ai-pomodoro.html
 - Free Local MCP Clock Server (`npx timebox-mcp`): https://prataykarali.github.io/timebox/mcp-clock.html

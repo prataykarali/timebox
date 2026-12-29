@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cursor &amp; VS Code AI Timer — Cline, Zed &amp; Raycast MCP Sprint Timer | Timebox</title>
+    <meta
+      name="description"
+      content="Free MIT open-source VS Code AI timer, Cursor AI timer, Cline / Roo Code MCP timer, Zed MCP timer, and Raycast AI sprint launcher. Live status-bar countdown synced via ~/.timebox/state.json with 15 deterministic MCP tools and 4-phase pacing."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://prataykarali.github.io/timebox/cursor-vscode-timer.html" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Timebox" />
+    <meta property="og:url" content="https://prataykarali.github.io/timebox/cursor-vscode-timer.html" />
+    <meta
+      property="og:title"
+      content="Cursor &amp; VS Code AI Timer — Cline, Zed &amp; Raycast MCP Sprint Timer | Timebox"
+    />
+    <meta
+      property="og:description"
+      content="Install the VS Code Marketplace status-bar timer, 1-click Cursor &amp; VS Code MCP, Cline / Roo Code &amp; Zed auto-init, and Raycast Script Commands — all synced live via ~/.timebox/state.json."
+    />
+    <meta property="og:image" content="https://prataykarali.github.io/timebox/og-image.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Cursor &amp; VS Code AI Timer — Cline, Zed &amp; Raycast MCP | Timebox"
+    />
+    <meta
+      name="twitter:description"
+      content="Free MIT VS Code Marketplace status-bar timer + 1-click Cursor/VS Code MCP + Cline, Zed &amp; Raycast sprint launcher with 4-phase pacing and TIMEBOXED Sprint Receipts."
+    />
+    <meta name="twitter:image" content="https://prataykarali.github.io/timebox/og-image.png" />
+
+    <link rel="stylesheet" href="./styles.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Timebox Cursor & VS Code AI Timer",
+            "softwareVersion": "2.2.0",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "macOS, Linux, Windows, VS Code, Cursor, Windsurf, Cline, Roo Code, Zed, Raycast",
+            "url": "https://prataykarali.github.io/timebox/cursor-vscode-timer.html",
+            "downloadUrl": "https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar",
+            "codeRepository": "https://github.com/prataykarali/timebox",
+            "license": "https://opensource.org/licenses/MIT",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://prataykarali.github.io/timebox/assets/logo-512.png",
+              "width": 512,
+              "height": 512
+            },
+            "screenshot": {
+              "@type": "ImageObject",
+              "url": "https://prataykarali.github.io/timebox/assets/use-case-vscode-receipt.svg",
+              "width": 1200,
+              "height": 720,
+              "caption": "VS Code and Cursor editor showing live Timebox status bar (12:40 Focus) synced with npx timebox-mcp, Cline/Roo Code, Zed, and Raycast alongside a shareable TIMEBOXED Sprint Receipt."
+            },
+            "featureList": [
+              "VS Code Marketplace status-bar extension (prataykarali.timebox-status-bar) with phase-colored alerts at 70%, 90%, and 100%",
+              "1-click Install in Cursor and Install in VS Code MCP deeplinks backed by npx -y timebox-mcp",
+              "1-command auto-init for Cline / Roo Code (npx -y timebox-mcp init --client cline --write) and Zed (npx -y timebox-mcp init --client zed --write)",
+              "Zero-dependency Raycast Script Commands (clients/raycast/) to start sprints, view live countdown status, and launch web AI sprints",
+              "Shared local wall-clock state via ~/.timebox/state.json across IDEs, CLI, MCP agents, and Raycast with zero cloud setup"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How do I install the VS Code AI timer and Cursor AI timer?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Install the live status-bar extension directly from the VS Code Marketplace (prataykarali.timebox-status-bar) or download timebox-status-bar.vsix for Cursor and offline installs. Then click the 1-click Install in Cursor or Install in VS Code MCP button (or run npx -y timebox-mcp init) so your AI coding agent and editor status bar share ~/.timebox/state.json live."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I configure Timebox as a Cline / Roo Code MCP timer or Zed MCP timer?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Run npx -y timebox-mcp init --client cline --write to auto-configure Cline / Roo Code, or npx -y timebox-mcp init --client zed --write to register Timebox in Zed's context_servers config. Both expose all 15 deterministic MCP tools locally with zero cloud account."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does the Raycast AI sprint launcher sync with VS Code, Cursor, and MCP clients?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Import the clients/raycast/ folder in Raycast Settings -> Extensions -> Script Commands. timebox-start.sh and timebox-status.sh call npx -y timebox-mcp against ~/.timebox/state.json, so any sprint started from Raycast immediately updates your VS Code / Cursor status bar and all connected MCP agents, while timebox-launch-web.sh opens a 1-click ChatGPT, Claude, or Gemini sprint."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does the IDE timer require a cloud server or paid subscription?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Timebox is $0 and MIT open source. Local STDIO MCP (npx -y timebox-mcp), the VS Code / Cursor status bar, Cline / Roo Code, Zed, and Raycast run 100% locally via ~/.timebox/state.json. The free Cloudflare Worker (/mcp at https://timebox-server.prataykarali2005.workers.dev/mcp) is strictly optional for background Timebox Relay alarms."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="./index.html" aria-label="Timebox Home">
+          <img
+            src="./assets/logo-mark.svg"
+            alt="Timebox logo"
+            width="34"
+            height="34"
+            class="brand-logo-img"
+          />
+          <span>Timebox</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./index.html#quick-launch">1-Click Launch</a>
+          <a href="./chatgpt-timer.html">ChatGPT Timer</a>
+          <a href="./claude-mcp-timer.html">Claude MCP</a>
+          <a href="./gemini-timebox.html">Gemini Timer</a>
+        </nav>
+        <a
+          class="nav-cta"
+          href="https://github.com/prataykarali/timebox"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ★ Star on GitHub
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container">
+          <div class="eyebrow">
+            IDE &amp; Developer AI Sprint Timer · VS Code · Cursor · Cline / Roo Code · Zed · Raycast
+          </div>
+          <h1>
+            Real-Clock <span class="gradient-text">Cursor &amp; VS Code AI Timer</span> for Coding Agents
+          </h1>
+          <p class="hero-sub">
+            Keep <strong>VS Code</strong>, <strong>Cursor</strong>, <strong>Cline / Roo Code</strong>,
+            <strong>Zed</strong>, and <strong>Raycast</strong> locked to one real wall clock. Pair the
+            live <strong>VS Code Marketplace</strong> status-bar timer with
+            <code>npx -y timebox-mcp</code> (15 deterministic MCP tools) so every coding sprint follows
+            4-phase pacing (<code>0–15 / 15–70 / 70–90 / 90–100%</code>) and lands a clean
+            <code>00:00</code> recap instead of endless agent loops.
+          </p>
+          <div class="hero-actions">
+            <a
+              class="btn btn-primary"
+              href="https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              🧩 Install from VS Code Marketplace
+            </a>
+            <a
+              class="btn btn-secondary"
+              href="cursor://anysphere.cursor-deeplink/mcp/install?name=timebox&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInRpbWVib3gtbWNwIl19"
+            >
+              ⚡ Install in Cursor (1-Click MCP)
+            </a>
+            <a
+              class="btn btn-secondary"
+              href="https://insiders.vscode.dev/redirect/mcp/install?name=timebox&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22timebox-mcp%22%5D%7D"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              🔌 Install in VS Code MCP
+            </a>
+            <a
+              class="btn btn-secondary"
+              href="https://youtube.com/shorts/Qn66KlIYRPM"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ▶ Watch 60s YouTube Shorts Demo
+            </a>
+          </div>
+          <div class="trust-pills">
+            <span class="pill">VS Code Marketplace: prataykarali.timebox-status-bar</span>
+            <span class="pill">Shared ~/.timebox/state.json Sync</span>
+            <span class="pill">Cline / Roo Code &amp; Zed Auto-Init</span>
+            <span class="pill">Raycast Script Commands</span>
+            <span class="pill">100% Free &amp; MIT Open Source</span>
+          </div>
+
+          <figure class="hero-demo-frame landing-showcase">
+            <img
+              src="./assets/use-case-vscode-receipt.svg"
+              alt="VS Code and Cursor editor showing Timebox status bar (12:40 Focus) synced with npx timebox-mcp, Cline, Zed, and Raycast paired with the shareable TIMEBOXED Sprint Receipt card"
+              width="1200"
+              height="720"
+              loading="lazy"
+            />
+            <figcaption class="hero-demo-caption">
+              <strong>One Clock Across Every Developer Surface:</strong> Start a sprint from
+              <strong>Raycast</strong>, <strong>Cursor</strong>, <strong>VS Code</strong>,
+              <strong>Cline / Roo Code</strong>, or <strong>Zed</strong> — your native IDE status bar
+              (<code>⏱ 12:40 · Focus</code>) updates live via <code>~/.timebox/state.json</code> and
+              exports a privacy-safe <code>TIMEBOXED</code> Sprint Receipt at <code>00:00</code>.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <h2>10-Second Setup for Every AI IDE &amp; Developer Launcher</h2>
+            <p>
+              Run 100% locally with zero cloud account. Every client reads and writes the same
+              <code>~/.timebox/state.json</code> sprint clock.
+            </p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card feature-card-flex">
+              <h3>VS Code &amp; Cursor Status Bar</h3>
+              <p>
+                Native status-bar countdown pill with phase-colored alerts at <code>70%</code>
+                (Wrap-Up), <code>90%</code> (Finalization), and <code>100%</code> (Hard Stop).
+              </p>
+              <div class="feature-card-links">
+                <a
+                  class="card-link"
+                  href="https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  VS Code Marketplace ↗
+                </a>
+                <a
+                  class="card-link"
+                  href="https://github.com/prataykarali/timebox/releases/latest/download/timebox-status-bar.vsix"
+                >
+                  Cursor / Offline .vsix ↗
+                </a>
+              </div>
+            </article>
+
+            <article class="feature-card feature-card-flex">
+              <h3>Cursor &amp; VS Code MCP (1-Click)</h3>
+              <p>
+                Attach all 15 deterministic MCP tools directly to Cursor Composer or VS Code Copilot
+                Agent mode in a single click or terminal command:
+              </p>
+              <div class="inline-cmd">
+                <code>npx -y timebox-mcp init --client cursor --write</code>
+              </div>
+              <div class="feature-card-links">
+                <a
+                  class="card-link"
+                  href="cursor://anysphere.cursor-deeplink/mcp/install?name=timebox&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInRpbWVib3gtbWNwIl19"
+                >
+                  Install in Cursor ↗
+                </a>
+                <a
+                  class="card-link"
+                  href="https://insiders.vscode.dev/redirect/mcp/install?name=timebox&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22timebox-mcp%22%5D%7D"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Install in VS Code ↗
+                </a>
+              </div>
+            </article>
+
+            <article class="feature-card feature-card-flex">
+              <h3>Cline / Roo Code MCP Timer</h3>
+              <p>
+                Auto-write Timebox into your Cline or Roo Code <code>cline_mcp_settings.json</code>
+                so autonomous coding tasks respect strict time budgets:
+              </p>
+              <div class="inline-cmd">
+                <code>npx -y timebox-mcp init --client cline --write</code>
+              </div>
+              <div class="feature-card-links">
+                <a
+                  class="card-link"
+                  href="https://github.com/prataykarali/timebox/blob/main/clients/cline/README.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Cline / Roo Code Guide ↗
+                </a>
+              </div>
+            </article>
+
+            <article class="feature-card feature-card-flex">
+              <h3>Zed MCP Timer</h3>
+              <p>
+                Register Timebox in Zed&rsquo;s <code>context_servers</code> config in one command to
+                give Zed Assistant real wall-clock awareness and 4-phase pacing:
+              </p>
+              <div class="inline-cmd">
+                <code>npx -y timebox-mcp init --client zed --write</code>
+              </div>
+              <div class="feature-card-links">
+                <a
+                  class="card-link"
+                  href="https://github.com/prataykarali/timebox/blob/main/clients/zed/README.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Zed MCP Guide ↗
+                </a>
+              </div>
+            </article>
+
+            <article class="feature-card feature-card-flex">
+              <h3>Raycast AI Sprint Launcher</h3>
+              <p>
+                Import <code>clients/raycast/</code> into Raycast Script Commands to start sprints
+                (<code>timebox-start.sh</code>), view live countdown status
+                (<code>timebox-status.sh</code>), or 1-click launch web AI sprints
+                (<code>timebox-launch-web.sh</code>).
+              </p>
+              <div class="feature-card-links">
+                <a
+                  class="card-link"
+                  href="https://github.com/prataykarali/timebox/tree/main/clients/raycast"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Browse clients/raycast/ ↗
+                </a>
+                <a
+                  class="card-link"
+                  href="https://github.com/prataykarali/timebox/blob/main/clients/raycast/README.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  30-Second Import Guide ↗
+                </a>
+              </div>
+            </article>
+
+            <article class="feature-card feature-card-flex">
+              <h3>Live 60s Demo &amp; Remote /mcp</h3>
+              <p>
+                Watch Timebox enforce a real deadline in under 60 seconds, or point remote IDE and
+                cloud agents at the free-tier Streamable HTTP endpoint:
+              </p>
+              <div class="inline-cmd">
+                <code>https://timebox-server.prataykarali2005.workers.dev/mcp</code>
+              </div>
+              <div class="feature-card-links">
+                <a
+                  class="card-link"
+                  href="https://youtube.com/shorts/Qn66KlIYRPM"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Watch YouTube Shorts ↗
+                </a>
+                <a class="card-link" href="./.well-known/mcp.json">
+                  /.well-known/mcp.json →
+                </a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="container">
+          <div class="section-header">
+            <h2>Cursor, VS Code, Cline, Zed &amp; Raycast Timer FAQ</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>How do I install the VS Code AI timer and Cursor AI timer?</summary>
+              <p>
+                Install the native status-bar extension directly from the
+                <a
+                  href="https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style="text-decoration: underline"
+                  >VS Code Marketplace</a
+                >
+                (<code>prataykarali.timebox-status-bar</code>) or download
+                <code>timebox-status-bar.vsix</code> for Cursor and offline installs. Then click
+                <strong>Install in Cursor</strong> or <strong>Install in VS Code MCP</strong> (or run
+                <code>npx -y timebox-mcp init</code>) so your AI coding agent and status bar stay
+                synced via <code>~/.timebox/state.json</code>.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>How do I configure Timebox for Cline / Roo Code or Zed?</summary>
+              <p>
+                Run <code>npx -y timebox-mcp init --client cline --write</code> for Cline / Roo Code,
+                or <code>npx -y timebox-mcp init --client zed --write</code> for Zed. Both commands
+                register the local STDIO MCP server with all 15 deterministic tools and zero cloud
+                setup.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>How does the Raycast AI sprint launcher sync with my IDE?</summary>
+              <p>
+                Add <code>clients/raycast/</code> in Raycast Settings &rarr; Extensions &rarr; Script
+                Commands. <code>timebox-start.sh</code> and <code>timebox-status.sh</code> call
+                <code>npx -y timebox-mcp</code> against <code>~/.timebox/state.json</code>, so sprints
+                started from Raycast appear instantly in the VS Code / Cursor status bar and all
+                connected MCP clients.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>Does the IDE timer require a cloud server or paid subscription?</summary>
+              <p>
+                No — Timebox is $0 and MIT open source. Local STDIO MCP, the VS Code / Cursor status
+                bar, Cline / Roo Code, Zed, and Raycast run 100% locally via
+                <code>~/.timebox/state.json</code>. The free Cloudflare Worker
+                (<code>https://timebox-server.prataykarali2005.workers.dev/mcp</code>) is optional for
+                background Timebox Relay alarms.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>Timebox</strong> · MIT License · Real Clock for VS Code, Cursor, Cline, Zed &amp; Raycast
+        </div>
+        <div class="footer-links">
+          <a href="./index.html">Home &amp; Playground</a>
+          <a href="./chatgpt-timer.html">ChatGPT Timer</a>
+          <a href="./claude-mcp-timer.html">Claude MCP Timer</a>
+          <a href="./gemini-timebox.html">Gemini Timebox</a>
+          <a href="./mcp-clock.html">MCP Clock</a>
+          <a href="./ai-pomodoro.html">AI Pomodoro</a>
+          <a href="./llms.txt">llms.txt</a>
+          <a href="./.well-known/mcp.json">mcp.json</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
