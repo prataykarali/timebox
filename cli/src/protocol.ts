@@ -484,3 +484,203 @@ export function formatTimeboxHeader(
   }
   return `[Timebox: ${pacing.percent_elapsed}% — ${pacing.phase_label}]`;
 }
+
+/**
+ * Compact $0 Self-Restart handoff card emitted at 00:00 ([Timebox: EXPIRED]),
+ * context limits, or multi-step fresh-chat transitions.
+ */
+export const RESUME_TOKEN_PREFIX = 'tb_res_' as const;
+export const RESUME_CARD_HEADER = '[Timebox Resume]' as const;
+
+export interface ResumeCard {
+  goal: string;
+  done: string;
+  remaining: string;
+  next_action: string;
+  resume_token: string;
+  profile?: TaskProfile;
+  duration_minutes?: number;
+  honest_completion?: HonestCompletionState;
+}
+
+export interface ResumeCardInput {
+  goal?: string;
+  done?: string | string[];
+  remaining?: string | string[];
+  next_action?: string;
+  resume_token?: string;
+  profile?: string;
+  duration_minutes?: number;
+  honest_completion?: string;
+}
+
+const RESUME_TOKEN_PATTERN = /^tb_res_[a-zA-Z0-9_-]{6,64}$/;
+
+/**
+ * Checks whether a string is a valid opaque or local `tb_res_...` resume token.
+ */
+export function isResumeToken(value: unknown): value is string {
+  return typeof value === 'string' && RESUME_TOKEN_PATTERN.test(value.trim());
+}
+
+/**
+ * Generates a $0 local `tb_res_...` resume token using Web Crypto when available,
+ * with a deterministic fallback when an explicit seed is provided.
+ */
+export function createLocalResumeToken(seed?: string): string {
+  if (seed && seed.trim()) {
+    let hash = 2166136261;
+    const normalized = seed.trim();
+    for (let i = 0; i < normalized.length; i += 1) {
+      hash ^= normalized.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    const hex = (hash >>> 0).toString(16).padStart(8, '0');
+    const slug = normalized
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '')
+      .slice(0, 8);
+    return `${RESUME_TOKEN_PREFIX}local_${slug || 'sprint'}_${hex}`;
+  }
+
+  const cryptoObj = (globalThis as { crypto?: { getRandomValues?: (arr: Uint8Array) => Uint8Array } }).crypto;
+  if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') {
+    const bytes = new Uint8Array(8);
+    cryptoObj.getRandomValues(bytes);
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    return `${RESUME_TOKEN_PREFIX}local_${hex}`;
+  }
+
+  const fallback = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  return `${RESUME_TOKEN_PREFIX}local_${fallback.slice(0, 16)}`;
+}
+
+function collapseResumeField(value: string | string[] | undefined, fallback: string, maxLen = 280): string {
+  const joined = Array.isArray(value)
+    ? value
+        .map((item) => String(item ?? '').trim())
+        .filter(Boolean)
+        .join('; ')
+    : String(value ?? '').trim();
+  const singleLine = joined.replace(/\s+/g, ' ').trim();
+  if (!singleLine) return fallback;
+  return singleLine.slice(0, maxLen);
+}
+
+/**
+ * Normalizes arbitrary input into a compact, valid `ResumeCard`.
+ */
+export function normalizeResumeCard(input: ResumeCardInput = {}): ResumeCard {
+  const goal = collapseResumeField(input.goal, 'Continue active Timebox sprint', 180);
+  const done = collapseResumeField(input.done, 'Prior sprint context captured', 280);
+  const remaining = collapseResumeField(input.remaining, 'Finish remaining deliverables', 280);
+  const next_action = collapseResumeField(input.next_action, 'Execute the highest-priority remaining step', 220);
+  const rawToken = typeof input.resume_token === 'string' ? input.resume_token.trim() : '';
+  const resume_token = isResumeToken(rawToken)
+    ? rawToken
+    : createLocalResumeToken(`${goal}|${next_action}`);
+
+  const card: ResumeCard = {
+    goal,
+    done,
+    remaining,
+    next_action,
+    resume_token,
+  };
+
+  if (input.profile) {
+    card.profile = normalizeTaskProfile(input.profile, 'general_sprint');
+  }
+  if (
+    typeof input.duration_minutes === 'number' &&
+    Number.isFinite(input.duration_minutes) &&
+    input.duration_minutes >= 1 &&
+    input.duration_minutes <= 1440
+  ) {
+    card.duration_minutes = Math.round(input.duration_minutes);
+  }
+  if (input.honest_completion) {
+    card.honest_completion = normalizeHonestCompletionState(
+      input.honest_completion,
+      'partial_verified',
+    );
+  }
+
+  return card;
+}
+
+/**
+ * Formats a compact, paste-ready `[Timebox Resume]` handoff prompt for free fresh-chat restarts.
+ */
+export function formatResumeCardPrompt(input: ResumeCardInput): string {
+  const card = normalizeResumeCard(input);
+  const lines = [
+    RESUME_CARD_HEADER,
+    `goal: ${card.goal}`,
+    `done: ${card.done}`,
+    `remaining: ${card.remaining}`,
+    `next_action: ${card.next_action}`,
+    `resume_token: ${card.resume_token}`,
+  ];
+  if (card.profile) {
+    lines.push(`profile: ${card.profile}`);
+  }
+  if (card.duration_minutes !== undefined) {
+    lines.push(`duration_minutes: ${card.duration_minutes}`);
+  }
+  if (card.honest_completion) {
+    lines.push(`honest_completion: ${card.honest_completion}`);
+  }
+  lines.push(
+    `Start a fresh ${card.duration_minutes ?? 25}-minute Timebox sprint and jump straight into next_action.`,
+  );
+  return lines.join('\n');
+}
+
+/**
+ * Parses a `[Timebox Resume]` handoff prompt (or key-value resume_card block) back into a `ResumeCard`.
+ * Returns `null` if no valid resume card fields are found.
+ */
+export function parseResumeCardPrompt(text: string): ResumeCard | null {
+  if (typeof text !== 'string' || !text.trim()) {
+    return null;
+  }
+
+  const fields: Record<string, string> = {};
+  const lines = text.split(/\r?\n/);
+  const knownKeys = new Set([
+    'goal',
+    'done',
+    'remaining',
+    'next_action',
+    'resume_token',
+    'profile',
+    'duration_minutes',
+    'honest_completion',
+  ]);
+
+  for (const rawLine of lines) {
+    const match = rawLine.match(/^\s*([a-z_]+)\s*:\s*(.+?)\s*$/i);
+    if (!match || !match[1] || !match[2]) continue;
+    const key = match[1].toLowerCase();
+    if (knownKeys.has(key)) {
+      fields[key] = match[2].trim();
+    }
+  }
+
+  if (!fields.goal && !fields.next_action && !fields.resume_token) {
+    return null;
+  }
+
+  const parsedDuration = fields.duration_minutes ? Number(fields.duration_minutes) : undefined;
+  return normalizeResumeCard({
+    goal: fields.goal,
+    done: fields.done,
+    remaining: fields.remaining,
+    next_action: fields.next_action,
+    resume_token: fields.resume_token,
+    profile: fields.profile,
+    duration_minutes: Number.isFinite(parsedDuration) ? parsedDuration : undefined,
+    honest_completion: fields.honest_completion,
+  });
+}

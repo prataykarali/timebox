@@ -9,3 +9,4 @@ export * from './recap-card.js';
 export * from './reanchor.js';
 export * from './receipt.js';
 export * from './relay.js';
+export * from './self-restart.js';

@@ -13,7 +13,7 @@ import {
   scheduleWorkerCheckin,
   testWorkerConnection,
 } from './core/checkin.js';
-import { getClientDisplayName } from './core/deeplink.js';
+import { detectClientFromUrl, getClientDisplayName } from './core/deeplink.js';
 import {
   STORAGE_KEYS,
   addCheckinRecord,
@@ -506,6 +506,16 @@ async function handleMessage(msg, sender = null) {
       } catch {
         return { inserted: false };
       }
+    }
+
+    case 'OPEN_FRESH_CHAT_RESTART': {
+      const targetUrl = typeof msg.url === 'string' ? msg.url.trim() : '';
+      const detected = detectClientFromUrl(targetUrl);
+      if (!detected || !chrome.tabs?.create) {
+        return { opened: false };
+      }
+      await chrome.tabs.create({ url: targetUrl });
+      return { opened: true, client: detected };
     }
 
     case 'OPEN_OPTIONS': {

@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SKILL_BUNDLES, packageAllSkills } from './package-skills.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
@@ -51,6 +52,22 @@ if (claudeSkill) {
     const fm = fmMatch[1];
     assert(/^name:\s*\S+/m.test(fm), 'skills/claude/SKILL.md frontmatter missing "name"');
     assert(/^description:\s*\S+/m.test(fm), 'skills/claude/SKILL.md frontmatter missing "description"');
+  }
+}
+
+for (const extraSkillPath of [
+  'skills/timebox-self-restart/SKILL.md',
+  'skills/yt-growth/SKILL.md',
+]) {
+  const content = readText(extraSkillPath);
+  if (content) {
+    const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    assert(Boolean(fmMatch), `${extraSkillPath} is missing YAML frontmatter (--- ... ---)`);
+    if (fmMatch) {
+      const fm = fmMatch[1];
+      assert(/^name:\s*\S+/m.test(fm), `${extraSkillPath} frontmatter missing "name"`);
+      assert(/^description:\s*\S+/m.test(fm), `${extraSkillPath} frontmatter missing "description"`);
+    }
   }
 }
 
@@ -164,6 +181,50 @@ if (sitemapXml) {
     sitemapXml.includes('https://prataykarali.github.io/timebox/llms.txt</loc>'),
     'docs/sitemap.xml missing llms.txt URL',
   );
+  assert(
+    sitemapXml.includes('https://prataykarali.github.io/timebox/skills.html</loc>'),
+    'docs/sitemap.xml missing skills.html URL',
+  );
+}
+
+const skillsHtml = readText('docs/skills.html');
+if (skillsHtml) {
+  assert(/<title>[^<]+<\/title>/i.test(skillsHtml), 'docs/skills.html missing <title>');
+  assert(
+    /<link\s+[^>]*rel="canonical"[^>]*href="https:\/\/prataykarali\.github\.io\/timebox\/skills\.html"/i.test(skillsHtml),
+    'docs/skills.html missing canonical link for https://prataykarali.github.io/timebox/skills.html',
+  );
+  assert(/property="og:title"/i.test(skillsHtml), 'docs/skills.html missing og:title');
+  assert(/name="twitter:card"[^>]*content="summary_large_image"/i.test(skillsHtml), 'docs/skills.html missing twitter:card');
+  for (const bundle of SKILL_BUNDLES) {
+    assert(
+      skillsHtml.includes(`./downloads/${bundle.filename}`),
+      `docs/skills.html missing download link for ./downloads/${bundle.filename}`,
+    );
+  }
+  const skillsLd = [...skillsHtml.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
+  assert(skillsLd.length > 0, 'docs/skills.html missing JSON-LD script block');
+  for (const match of skillsLd) {
+    try {
+      JSON.parse(match[1]);
+    } catch (err) {
+      errors.push(`docs/skills.html contains invalid JSON-LD: ${err.message}`);
+    }
+  }
+}
+
+// 4. Validate deterministic Skill ZIP bundles in docs/downloads/
+const { mismatched } = packageAllSkills({ checkOnly: true });
+for (const msg of mismatched) {
+  errors.push(msg);
+}
+for (const bundle of SKILL_BUNDLES) {
+  const zipPath = path.join(repoRoot, 'docs', 'downloads', bundle.filename);
+  if (fs.existsSync(zipPath)) {
+    const buf = fs.readFileSync(zipPath);
+    const hasZipSig = buf.length >= 22 && buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04;
+    assert(hasZipSig, `docs/downloads/${bundle.filename} does not have a valid ZIP signature`);
+  }
 }
 
 const llmsTxt = readText('docs/llms.txt');
