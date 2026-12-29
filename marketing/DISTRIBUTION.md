@@ -147,7 +147,7 @@ Adds **[Timebox](https://github.com/prataykarali/timebox)** (MIT), a self-hostab
 ### Day 1: Community & Directory Submissions
 - [ ] Submit Show HN, Reddit (`r/ClaudeAI`, `r/ChatGPT`, `r/LocalLLaMA`), and X thread using `marketing/LAUNCH_KIT.md`.
 - [ ] Open PRs to `awesome-mcp-servers`, `awesome-chatgpt`, `awesome-ai-agents`, and `awesome-cloudflare` using the formatted entries above (verify each repo's `CONTRIBUTING.md` sorting/lint rules before submitting).
-- [ ] Submit Timebox to MCP registries/directories (e.g. Smithery, Glama, PulseMCP, mcp.so) pointing to `https://github.com/prataykarali/timebox` and `clients/`.
+- [ ] Submit Timebox to MCP registries/directories (e.g. Glama, Official MCP Registry, PulseMCP, mcp.so, cursor.directory) pointing to `https://github.com/prataykarali/timebox` and `clients/`.
 
 ### Week 1: Browser Store & Follow-Up
 - [ ] Publish `timebox-extension.zip` to **Microsoft Edge Add-ons** for **$0** (see [Section 5: $0 Microsoft Edge Add-ons Submission Checklist](#5-0-microsoft-edge-add-ons-submission-checklist) below) and optionally **Chrome Web Store** ($5 fee).

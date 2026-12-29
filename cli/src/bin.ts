@@ -10,7 +10,7 @@ function printHelp(): void {
     'Usage:',
     '  npx timebox-mcp                                         Start the local STDIO MCP server (default)',
     '  npx timebox-mcp serve                                   Start the local STDIO MCP server',
-    '  npx timebox-mcp init [options]                          Configure Claude Desktop, Cursor, Windsurf, VS Code, Claude Code, Gemini CLI, or Codex CLI',
+    '  npx timebox-mcp init [options]                          Configure Claude Desktop, Cursor, Windsurf, VS Code, Cline, Zed, Claude Code, Gemini CLI, or Codex CLI',
     '  npx timebox-mcp start <minutes> <title> [--goal "..."]  Start a local timebox session',
     '  npx timebox-mcp status [session_id] [--all]             Show active timebox(es) with ASCII progress bar',
     '  npx timebox-mcp checkin <minutes> <msg> [--client ...]  Schedule a check-in with a 1-tap AI deep link',

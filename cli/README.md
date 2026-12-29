@@ -1,6 +1,6 @@
 # ⏱️ `timebox-mcp` — Zero-Config Local CLI & STDIO MCP Server
 
-Run **Timebox** locally in **Claude Desktop**, **Cursor**, **Windsurf**, **VS Code**, **Claude Code**, **Gemini CLI**, and **Codex CLI** — or directly from your terminal — with **zero cloud setup** and **zero runtime dependencies**.
+Run **Timebox** locally in **Claude Desktop**, **Cursor**, **Windsurf**, **VS Code**, **Cline / Roo Code**, **Zed**, **Claude Code**, **Gemini CLI**, and **Codex CLI** — or directly from your terminal — with **zero cloud setup** and **zero runtime dependencies**.
 
 ## Quick Start
 
@@ -15,6 +15,8 @@ npx -y timebox-mcp init --client claude-desktop --write
 npx -y timebox-mcp init --client cursor --write
 npx -y timebox-mcp init --client windsurf --write
 npx -y timebox-mcp init --client vscode --write
+npx -y timebox-mcp init --client cline --write
+npx -y timebox-mcp init --client zed --write
 
 # Terminal AI coding agents:
 npx -y timebox-mcp init --client claude-code --write

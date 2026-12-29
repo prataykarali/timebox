@@ -1316,8 +1316,9 @@
           <div class="section-header">
             <h2>30-Second Setup</h2>
             <p>
-              Install in 1 click for Cursor or VS Code, add Timebox to Claude Code / Gemini CLI /
-              Codex CLI, or paste a standalone skill into ChatGPT, Claude, or Gemini.
+              Install in 1 click for Cursor or VS Code, configure Cline / Roo Code, Zed, or Raycast
+              Script Commands, add Timebox to Claude Code / Gemini CLI / Codex CLI, or paste a
+              standalone skill into ChatGPT, Claude, or Gemini.
             </p>
           </div>
 
@@ -1362,6 +1363,16 @@
                 aria-controls="panel-terminal"
               >
                 Terminal Agents (Claude / Gemini / Codex)
+              </button>
+              <button
+                id="tab-ide-raycast"
+                class="tab-btn"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panel-ide-raycast"
+                tabindex="-1"
+              >
+                Cline / Zed / Raycast
               </button>
               <button
                 id="tab-chatgpt"
@@ -1435,6 +1446,69 @@
 npx -y timebox-mcp status
 npx -y timebox-mcp checkin 60 "Review PR #42" --client claude</pre>
               </div>
+            </div>
+
+            <!-- Cline / Zed / Raycast Panel -->
+            <div
+              id="panel-ide-raycast"
+              class="tab-panel"
+              role="tabpanel"
+              aria-labelledby="tab-ide-raycast"
+              hidden
+            >
+              <div class="code-block-wrap">
+                <div class="code-block-header">
+                  <span>Cline / Roo Code (VS Code &amp; Cursor MCP)</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-cline-init">
+                    Copy
+                  </button>
+                </div>
+                <pre id="code-cline-init">npx -y timebox-mcp init --client cline --write</pre>
+              </div>
+              <div class="code-block-wrap">
+                <div class="code-block-header">
+                  <span>Zed (context_servers MCP)</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-zed-init">
+                    Copy
+                  </button>
+                </div>
+                <pre id="code-zed-init">npx -y timebox-mcp init --client zed --write</pre>
+              </div>
+              <ol class="steps-list">
+                <li>
+                  <strong>Raycast Script Commands (macOS):</strong> Open
+                  <strong>Raycast Settings → Extensions → Script Commands → Add Directories</strong>
+                  and select
+                  <a
+                    href="https://github.com/prataykarali/timebox/tree/main/clients/raycast"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style="text-decoration: underline"
+                    ><code>clients/raycast/</code></a
+                  >
+                  for <code>Start Timebox Sprint</code>, <code>Timebox Status</code>, and
+                  <code>Launch Timebox Web Sprint</code>.
+                </li>
+                <li>
+                  <strong>Manual Templates:</strong> Copy
+                  <a
+                    href="https://github.com/prataykarali/timebox/blob/main/clients/cline/README.md"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style="text-decoration: underline"
+                    ><code>clients/cline/</code></a
+                  >
+                  (Cline &amp; Roo Code) or
+                  <a
+                    href="https://github.com/prataykarali/timebox/blob/main/clients/zed/README.md"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style="text-decoration: underline"
+                    ><code>clients/zed/</code></a
+                  >
+                  (Zed <code>context_servers</code>).
+                </li>
+              </ol>
             </div>
 
             <!-- ChatGPT Panel -->
@@ -1585,8 +1659,9 @@ npx -y timebox-mcp checkin 60 "Review PR #42" --client claude</pre>
             <article class="feature-card feature-card-flex">
               <h3>Zero-Config Local CLI (<code>npx timebox-mcp</code>)</h3>
               <p>
-                Run a local STDIO MCP server for Claude Desktop, Cursor, Windsurf, VS Code, Claude
-                Code, Gemini CLI, and Codex CLI — plus direct <code>start</code>,
+                Run a local STDIO MCP server for Claude Desktop, Cursor, Windsurf, VS Code, Cline /
+                Roo Code, Zed, Claude Code, Gemini CLI, and Codex CLI — plus
+                <strong>Raycast Script Commands</strong> and direct <code>start</code>,
                 <code>status</code>, and <code>checkin</code> terminal commands sharing
                 <code>~/.timebox/state.json</code>.
               </p>
@@ -1605,11 +1680,27 @@ npx -y timebox-mcp checkin 60 "Review PR #42" --client claude</pre>
                 </a>
                 <a
                   class="card-link"
-                  href="https://github.com/prataykarali/timebox/blob/main/smithery.yaml"
+                  href="https://github.com/prataykarali/timebox/blob/main/clients/raycast/README.md"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Smithery
+                  Raycast Scripts ↗
+                </a>
+                <a
+                  class="card-link"
+                  href="https://github.com/prataykarali/timebox/blob/main/clients/cline/README.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Cline / Roo Code ↗
+                </a>
+                <a
+                  class="card-link"
+                  href="https://github.com/prataykarali/timebox/blob/main/clients/zed/README.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Zed MCP ↗
                 </a>
                 <a
                   class="card-link"

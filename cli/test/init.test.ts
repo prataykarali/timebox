@@ -282,4 +282,172 @@ describe('init config generator', () => {
       },
     });
   });
+
+  it('supports cline (and roo-code alias) and zed normalization, paths, detection, and idempotent JSON merging', async () => {
+    expect(normalizeClientName('cline')).toBe('cline');
+    expect(normalizeClientName('roo-code')).toBe('cline');
+    expect(normalizeClientName('roocode')).toBe('cline');
+    expect(normalizeClientName('zed')).toBe('zed');
+    expect(normalizeClientName('zed-editor')).toBe('zed');
+
+    expect(buildClientConfig('cline')).toEqual({
+      mcpServers: {
+        timebox: {
+          command: 'npx',
+          args: ['-y', 'timebox-mcp'],
+        },
+      },
+    });
+
+    expect(buildClientConfig('zed')).toEqual({
+      context_servers: {
+        timebox: {
+          command: 'npx',
+          args: ['-y', 'timebox-mcp'],
+        },
+      },
+    });
+
+    expect(resolveClientConfigPath('cline', undefined, 'darwin', '/Users/dev', '/work')).toBe(
+      path.join(
+        '/Users/dev',
+        'Library',
+        'Application Support',
+        'Code',
+        'User',
+        'globalStorage',
+        'saoudrizwan.claude-dev',
+        'settings',
+        'cline_mcp_settings.json',
+      ),
+    );
+    expect(resolveClientConfigPath('cline', undefined, 'linux', '/home/dev', '/work')).toBe(
+      path.join(
+        '/home/dev',
+        '.config',
+        'Code',
+        'User',
+        'globalStorage',
+        'saoudrizwan.claude-dev',
+        'settings',
+        'cline_mcp_settings.json',
+      ),
+    );
+    expect(resolveClientConfigPath('zed', undefined, 'darwin', '/Users/dev', '/work')).toBe(
+      path.join('/Users/dev', '.config', 'zed', 'settings.json'),
+    );
+    expect(resolveClientConfigPath('zed', undefined, 'win32', 'C:\\Users\\dev', 'C:\\work', 'C:\\AppData')).toBe(
+      path.join('C:\\AppData', 'Zed', 'settings.json'),
+    );
+
+    // Detection of installed cline and zed directories
+    const home = makeTempDir();
+    const cwd = makeTempDir();
+    fs.mkdirSync(path.join(home, '.config', 'Code', 'User', 'globalStorage', 'saoudrizwan.claude-dev'), {
+      recursive: true,
+    });
+    fs.mkdirSync(path.join(home, '.config', 'zed'), { recursive: true });
+    const detected = detectInstalledClients('linux', home, cwd);
+    expect(detected).toContain('cline');
+    expect(detected).toContain('zed');
+
+    // Merge into existing Zed settings.json without overwriting editor keys or other context_servers
+    const zedDir = makeTempDir();
+    const zedSettingsPath = path.join(zedDir, 'settings.json');
+    fs.writeFileSync(
+      zedSettingsPath,
+      JSON.stringify(
+        {
+          theme: 'One Dark',
+          context_servers: {
+            other_server: { command: 'npx', args: ['-y', 'other-mcp'] },
+          },
+        },
+        null,
+        2,
+      ),
+      'utf8',
+    );
+
+    const zedRes = writeClientConfig('zed', zedSettingsPath);
+    expect(zedRes.created).toBe(false);
+    // Re-running writeClientConfig is idempotent
+    writeClientConfig('zed', zedSettingsPath);
+
+    const savedZed = JSON.parse(fs.readFileSync(zedSettingsPath, 'utf8')) as {
+      theme: string;
+      context_servers: Record<string, unknown>;
+    };
+    expect(savedZed.theme).toBe('One Dark');
+    expect(savedZed.context_servers.other_server).toEqual({ command: 'npx', args: ['-y', 'other-mcp'] });
+    expect(savedZed.context_servers.timebox).toEqual({ command: 'npx', args: ['-y', 'timebox-mcp'] });
+
+    // Merge into existing Cline mcp_settings.json without overwriting other servers
+    const clineDir = makeTempDir();
+    const clineSettingsPath = path.join(clineDir, 'cline_mcp_settings.json');
+    fs.writeFileSync(
+      clineSettingsPath,
+      JSON.stringify(
+        {
+          mcpServers: {
+            github: { command: 'npx', args: ['-y', '@modelcontextprotocol/server-github'] },
+          },
+        },
+        null,
+        2,
+      ),
+      'utf8',
+    );
+
+    const clineRes = writeClientConfig('cline', clineSettingsPath);
+    expect(clineRes.created).toBe(false);
+    const savedCline = JSON.parse(fs.readFileSync(clineSettingsPath, 'utf8')) as {
+      mcpServers: Record<string, unknown>;
+    };
+    expect(savedCline.mcpServers.github).toBeDefined();
+    expect(savedCline.mcpServers.timebox).toEqual({ command: 'npx', args: ['-y', 'timebox-mcp'] });
+
+    // Non-interactive --print and --write for cline and zed
+    let stdout = '';
+    let stderr = '';
+    const captureIO = {
+      stdout: {
+        write: (c: string | Uint8Array) => {
+          stdout += String(c);
+          return true;
+        },
+      },
+      stderr: {
+        write: (c: string | Uint8Array) => {
+          stderr += String(c);
+          return true;
+        },
+      },
+      stdin: Object.assign(new PassThrough(), { isTTY: false }),
+    };
+
+    expect(await runInitCommand(['--client', 'zed', '--print'], captureIO)).toBe(0);
+    expect(stderr).toBe('');
+    expect(JSON.parse(stdout)).toEqual({
+      context_servers: {
+        timebox: {
+          command: 'npx',
+          args: ['-y', 'timebox-mcp'],
+        },
+      },
+    });
+
+    stdout = '';
+    const clineOutPath = path.join(makeTempDir(), 'cline_mcp_settings.json');
+    expect(await runInitCommand(['--client', 'cline', '--write', '--path', clineOutPath], captureIO)).toBe(0);
+    expect(stdout).toContain('Created Cline / Roo Code MCP config');
+    expect(JSON.parse(fs.readFileSync(clineOutPath, 'utf8'))).toEqual({
+      mcpServers: {
+        timebox: {
+          command: 'npx',
+          args: ['-y', 'timebox-mcp'],
+        },
+      },
+    });
+  });
 });
