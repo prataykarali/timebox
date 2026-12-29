@@ -50,12 +50,13 @@ describe('Free AI Self-Restart ResumeCard helpers', () => {
   });
 
   it('formats and round-trip parses a [Timebox Resume] handoff prompt', () => {
+    const token = createLocalResumeToken('pkce-test');
     const prompt = formatResumeCardPrompt({
       goal: 'Fix OAuth2 PKCE callback',
       done: 'Implemented token exchange and unit tests',
       remaining: 'Verify refresh rotation edge case',
       next_action: 'Add refresh token expiry test in auth.test.ts',
-      resume_token: 'tb_res_local_pkce_9911aa22',
+      resume_token: token,
       profile: 'developer',
       duration_minutes: 15,
       honest_completion: 'partial_verified',
@@ -66,7 +67,7 @@ describe('Free AI Self-Restart ResumeCard helpers', () => {
     expect(prompt).toContain('done: Implemented token exchange and unit tests');
     expect(prompt).toContain('remaining: Verify refresh rotation edge case');
     expect(prompt).toContain('next_action: Add refresh token expiry test in auth.test.ts');
-    expect(prompt).toContain('resume_token: tb_res_local_pkce_9911aa22');
+    expect(prompt).toContain(`resume_token: ${token}`);
     expect(prompt).toContain('Start a fresh 15-minute Timebox sprint');
 
     const parsed = parseResumeCardPrompt(prompt);
@@ -76,7 +77,7 @@ describe('Free AI Self-Restart ResumeCard helpers', () => {
       done: 'Implemented token exchange and unit tests',
       remaining: 'Verify refresh rotation edge case',
       next_action: 'Add refresh token expiry test in auth.test.ts',
-      resume_token: 'tb_res_local_pkce_9911aa22',
+      resume_token: token,
       profile: 'developer',
       duration_minutes: 15,
       honest_completion: 'partial_verified',
