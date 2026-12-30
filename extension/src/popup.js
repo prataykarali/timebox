@@ -235,11 +235,21 @@ showFloatingPillInput?.addEventListener('change', async () => {
 });
 
 openSidePanelBtn?.addEventListener('click', async () => {
+  const sidebarAction = globalThis.browser?.sidebarAction || globalThis.chrome?.sidebarAction;
+  if (typeof sidebarAction?.open === 'function') {
+    try {
+      await sidebarAction.open();
+      window.close();
+      return;
+    } catch {
+      // Fall through to background message or helpful status note
+    }
+  }
   const res = await sendMessage({ type: 'OPEN_SIDE_PANEL' });
   if (res.ok && res.opened) {
     window.close();
   } else {
-    statusMsg.textContent = 'Side Panel requires Chrome 114+ (or press Alt+Shift+T).';
+    statusMsg.textContent = 'Open Side Panel in Chrome/Edge 114+ or Firefox Sidebar (Alt+Shift+T / Ctrl+B).';
   }
 });
 

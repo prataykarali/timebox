@@ -53,7 +53,7 @@ jobs:
         working-directory: extension
         run: npm test
 
-      - name: Package clean timebox-extension.zip
+      - name: Package clean timebox-extension.zip (Chrome / Edge / Brave)
         run: |
           mkdir -p dist
           (
@@ -63,21 +63,32 @@ jobs:
           )
           unzip -l dist/timebox-extension.zip
 
-      - name: Upload timebox-extension.zip artifact
+      - name: Build & validate Firefox MV3 package (timebox-firefox.zip)
+        run: |
+          mkdir -p dist
+          (
+            cd extension
+            npm run build:firefox -- --zip-out ../dist/timebox-firefox.zip
+          )
+          unzip -l dist/timebox-firefox.zip
+
+      - name: Upload extension zip artifacts
         uses: actions/upload-artifact@v4
         with:
           name: timebox-extension
-          path: dist/timebox-extension.zip
+          path: |
+            dist/timebox-extension.zip
+            dist/timebox-firefox.zip
           if-no-files-found: error
 
   publish-release:
-    name: Attach timebox-extension.zip to GitHub Release
+    name: Attach extension zips to GitHub Release
     needs: validate-test-package
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download packaged extension artifact
+      - name: Download packaged extension artifacts
         uses: actions/download-artifact@v4
         with:
           name: timebox-extension
@@ -92,10 +103,12 @@ jobs:
             echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Attach timebox-extension.zip to GitHub Release
+      - name: Attach timebox-extension.zip and timebox-firefox.zip to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: Timebox ${{ steps.meta.outputs.tag }}
           generate_release_notes: true
-          files: dist/timebox-extension.zip
+          files: |
+            dist/timebox-extension.zip
+            dist/timebox-firefox.zip

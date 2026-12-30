@@ -5,7 +5,7 @@
   "registryId": "io.github.prataykarali/timebox",
   "version": "2.2.0",
   "license": "MIT",
-  "description": "Free, MIT open-source AI sprint timer and Cloudflare Durable Objects MCP server giving ChatGPT, Claude, Gemini, Cursor, VS Code, Windsurf, Cline / Roo Code, Zed, Raycast, Claude Code, Gemini CLI, and Codex CLI real wall-clock awareness, deterministic 4-phase pacing (0-15/15-70/70-90/90-100%), Auto-Send 00:00 hard stop, Cross-Chat Resume Tokens, and background Timebox Relay alarms.",
+  "description": "Free, MIT open-source AI sprint timer and Cloudflare Durable Objects MCP server giving ChatGPT, Claude, Gemini, Cursor, VS Code, Windsurf, Cline / Roo Code, Zed, Raycast, Claude Code, Gemini CLI, and Codex CLI real wall-clock awareness, deterministic 4-phase pacing (0-15/15-70/70-90/90-100%), Auto-Send 00:00 hard stop, $0 Fresh Chat Self-Restart (ResumeCard), Cross-Chat Resume Tokens, Firefox/Chrome/Edge MV3 extensions, and background Timebox Relay alarms.",
   "homepage": "https://prataykarali.github.io/timebox/",
   "repository": "https://github.com/prataykarali/timebox",
   "logo": "https://prataykarali.github.io/timebox/assets/logo-512.png",
@@ -60,6 +60,15 @@
       "level2": "resume_link (default, safe, opaque TTL-expiring tb_res_<random> token, zero API keys)",
       "level3": "api_dispatch (strictly opt-in via auto_execute: true + register_ai_provider with budget guardrails)"
     },
+    "selfRestart": {
+      "mode": "$0 Fresh Chat Self-Restart (ResumeCard)",
+      "skill": "skills/timebox-self-restart/SKILL.md",
+      "description": "Checkpoints expired or long chats into a compact [Timebox Resume] ResumeCard (tb_res_...) and launches a fresh ChatGPT, Claude, or Gemini chat with zero paid APIs."
+    },
+    "browserExtensions": {
+      "chromium": "https://github.com/prataykarali/timebox/releases/latest/download/timebox-extension.zip (Chrome / Edge / Brave MV3 Side Panel)",
+      "firefox": "https://github.com/prataykarali/timebox/releases/latest/download/timebox-firefox.zip (Firefox / Zen Browser / LibreWolf MV3 Sidebar Action)"
+    },
     "backgroundAlarms": "Cloudflare Durable Objects (TimeboxAlarmDO) with KV Cron fallback + Android AlarmManager companion"
   },
   "tools": [
@@ -81,12 +90,19 @@
   ],
   "documentation": {
     "landingPage": "https://prataykarali.github.io/timebox/",
+    "skillsHub": "https://prataykarali.github.io/timebox/skills.html",
+    "skillBundles": {
+      "allSkills": "https://prataykarali.github.io/timebox/downloads/timebox-all-skills.zip",
+      "coreAndSelfRestart": "https://prataykarali.github.io/timebox/downloads/timebox-skills.zip",
+      "ytGrowth": "https://prataykarali.github.io/timebox/downloads/timebox-yt-growth-skill.zip"
+    },
     "llmsTxt": "https://prataykarali.github.io/timebox/llms.txt",
     "sitemap": "https://prataykarali.github.io/timebox/sitemap.xml",
     "demoVideo": "https://youtube.com/shorts/Qn66KlIYRPM",
     "vscodeMarketplace": "https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar",
     "raycastScripts": "https://github.com/prataykarali/timebox/tree/main/clients/raycast",
     "guides": [
+      "https://prataykarali.github.io/timebox/skills.html",
       "https://prataykarali.github.io/timebox/chatgpt-timer.html",
       "https://prataykarali.github.io/timebox/claude-mcp-timer.html",
       "https://prataykarali.github.io/timebox/gemini-timebox.html",

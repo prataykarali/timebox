@@ -19,7 +19,7 @@
 [![Cloudflare Durable Objects](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20Durable%20Objects-F38020?logo=cloudflare&logoColor=white)](./server)
 [![Glama MCP Server](https://glama.ai/mcp/servers/prataykarali/timebox/badge)](https://glama.ai/mcp/servers/prataykarali/timebox)
 
-**[Live Playground & 1-Click Launcher](https://prataykarali.github.io/timebox/)** · **[Download Skills ZIP (Upload to Any AI)](https://prataykarali.github.io/timebox/skills.html)** · **[Watch Demo (YouTube Shorts)](https://youtube.com/shorts/Qn66KlIYRPM)** · **[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar)** *(fallback: [`timebox-status-bar.vsix`](https://github.com/prataykarali/timebox/releases/latest/download/timebox-status-bar.vsix))* · **[Chrome / Edge Extension (`timebox-extension.zip`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-extension.zip)** · **[Daily Presets](./skills/presets/README.md)** · **[Mobile (Android & iOS)](./mobile/README.md)** · **[Changelog](./CHANGELOG.md)**
+**[Live Playground & 1-Click Launcher](https://prataykarali.github.io/timebox/)** · **[Download Skills ZIP (Upload to Any AI)](https://prataykarali.github.io/timebox/skills.html)** · **[Watch Demo (YouTube Shorts)](https://youtube.com/shorts/Qn66KlIYRPM)** · **[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=prataykarali.timebox-status-bar)** *(fallback: [`timebox-status-bar.vsix`](https://github.com/prataykarali/timebox/releases/latest/download/timebox-status-bar.vsix))* · **[Chrome / Edge Extension (`timebox-extension.zip`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-extension.zip)** · **[Firefox Extension (`timebox-firefox.zip`)](https://github.com/prataykarali/timebox/releases/latest/download/timebox-firefox.zip)** · **[Daily Presets](./skills/presets/README.md)** · **[Mobile (Android & iOS)](./mobile/README.md)** · **[Changelog](./CHANGELOG.md)**
 
 > ⭐ **If Timebox saves you from one 45-minute AI rabbit hole, [star this repo](https://github.com/prataykarali/timebox) to bookmark it and help others find it!**
 
@@ -42,6 +42,11 @@
 > ⚡ **See it in 15 seconds (zero install):** Try the **[Live 15-Second Vanilla AI vs. Timebox 2.0 Simulator](https://prataykarali.github.io/timebox/#speedrun-simulator)** with live 4-phase pacing, `00:00` Auto-Send, Relay alert toast, and downloadable `TIMEBOXED` Sprint Receipt PNGs.
 >
 > 🔗 **Shareable 1-Click Sprint Links:** Pre-fill any duration, AI client, and goal via URL params — e.g. **[15m ChatGPT "Ship MVP" Sprint](https://prataykarali.github.io/timebox/?t=15&ai=chatgpt&goal=Ship+MVP)** — or build and copy one from **[Quick Launch](https://prataykarali.github.io/timebox/#quick-launch)**.
+>
+> 🏷️ **Embed a Timebox Sprint Badge in Your README or Blog:** Add a 1-click shields.io sprint button to interview prep repos, study guides, or coding bootcamps using the **[Badge Generator](https://prataykarali.github.io/timebox/#quick-launch-embed)**:
+> ```markdown
+> [![Start 25m ChatGPT Timebox Sprint](https://img.shields.io/badge/Timebox-25m%20ChatGPT%20Sprint-10B981?style=for-the-badge)](https://prataykarali.github.io/timebox/?t=25&ai=chatgpt)
+> ```
 
 ---
 
@@ -71,7 +76,7 @@ LLMs have **no sense of time**. Ask for a 20-minute brainstorm and they will hap
 **Timebox** fixes this across **every surface** you use — start 100% locally in 10 seconds, or deploy to Cloudflare's free tier for phone push check-ins:
 
 1. **Zero-Config Local CLI & STDIO MCP Server (`cli/`)** — Run `npx timebox-mcp` with **no cloud deployment**. Auto-configure **Claude Desktop, Cursor, Windsurf, VS Code, Cline / Roo Code, Zed, Claude Code, Gemini CLI, or Codex CLI** via `npx timebox-mcp init`, or run quick terminal commands (`start`, `status`, `checkin`) sharing local `~/.timebox/state.json` persistence and desktop/terminal alerts.
-2. **Chrome / Edge / Brave Extension (`extension/`)** — A draggable floating **4-phase countdown pill** on **ChatGPT**, **Claude**, and **Gemini** (Shadow DOM) with 1-click **"Wrap Up & New Chat"** and local `chrome.alarms` check-ins.
+2. **Chrome / Edge / Brave & Firefox Extension (`extension/`)** — A draggable floating **4-phase countdown pill** on **ChatGPT**, **Claude**, and **Gemini** (Shadow DOM) with 1-click **"Wrap Up & New Chat"**, Side Panel / Firefox Sidebar Control Center, and local `alarms` check-ins (`timebox-extension.zip` for Chromium, `timebox-firefox.zip` for Firefox / Zen Browser / LibreWolf).
 3. **1-Click AI Client Configs & Raycast Scripts (`clients/`)** — Drop-in MCP config templates, 1-liners, and **Raycast Script Commands** for **Claude Desktop**, **Cursor**, **Windsurf**, **VS Code**, **Cline / Roo Code**, **Zed**, **Claude Code**, **Gemini CLI**, **Codex CLI**, and **Raycast**.
 4. **Downloadable Skill Pack & ZIPs (`skills/` + [Download Skills ZIP Page](https://prataykarali.github.io/timebox/skills.html))** — 1-click `.zip` bundles (`timebox-all-skills.zip`, `timebox-skills.zip`, `timebox-yt-growth-skill.zip`) with Core Timer pacing, **$0 AI Self-Restart** (`skills/timebox-self-restart/SKILL.md`), and **Free YouTube & Social Growth** (`skills/yt-growth/SKILL.md`) ready to upload to **ChatGPT**, **Claude**, **Gemini**, **Cursor**, **Cline**, or **Zed**.
 5. **Free Cloudflare Worker (`server/`)** — Zero-dependency TypeScript Worker exposing **MCP Streamable HTTP** (`/mcp`) + **OpenAPI 3.1 REST** (`/openapi.json`) + **Cron & KV** proactive check-ins to **Telegram, Discord, ntfy, or webhooks** with a **1-tap deep link** back into chat.
@@ -129,8 +134,9 @@ Copy-paste a battle-tested workflow into **ChatGPT**, **Claude**, or **Gemini** 
 ### 🌐 Everyday Web & App Users (ChatGPT, Gemini, Claude — Zero Coding)
 Use Timebox right inside **ChatGPT web/app**, **Gemini web/app**, and **Claude web/app** in 30 seconds:
 
-1. **Chrome / Edge / Brave Extension (`extension/`)** — Floating draggable **4-phase countdown pill** on [chatgpt.com](https://chatgpt.com) (`chat.openai.com`), [claude.ai](https://claude.ai), and [gemini.google.com](https://gemini.google.com) with a **100% Hard Stop banner**, 1-click **"Wrap Up & New Chat"**, and **Shareable Sprint Recap Card** generator (PNG / SVG / X / LinkedIn):
-   - Download `timebox-extension.zip` from [GitHub Releases](https://github.com/prataykarali/timebox/releases/latest) (or load `extension/` unpacked via `chrome://extensions` → **Developer mode** → **Load unpacked**).
+1. **Chrome / Edge / Brave & Firefox Extension (`extension/`)** — Floating draggable **4-phase countdown pill** on [chatgpt.com](https://chatgpt.com) (`chat.openai.com`), [claude.ai](https://claude.ai), and [gemini.google.com](https://gemini.google.com) with a **100% Hard Stop banner**, 1-click **"Wrap Up & New Chat"**, and **Shareable Sprint Recap Card** generator (PNG / SVG / X / LinkedIn):
+   - **Chrome / Edge / Brave:** Download [`timebox-extension.zip`](https://github.com/prataykarali/timebox/releases/latest/download/timebox-extension.zip) from [GitHub Releases](https://github.com/prataykarali/timebox/releases/latest) (or load `extension/` unpacked via `chrome://extensions` → **Developer mode** → **Load unpacked**).
+   - **Firefox / Zen Browser / LibreWolf (MV3):** Download [`timebox-firefox.zip`](https://github.com/prataykarali/timebox/releases/latest/download/timebox-firefox.zip) from [GitHub Releases](https://github.com/prataykarali/timebox/releases/latest) (or build locally with `cd extension && npm run build:firefox` and load `extension/dist/firefox/manifest.json` via `about:debugging`).
    - See [`extension/README.md`](./extension/README.md) for details.
 2. **Web & Mobile App Skill Pack (`skills/`)** — Copy-paste a 1-page instruction pack into **ChatGPT Custom GPT / Custom Instructions**, **Claude Projects / Skills**, or **Gemini Gems** — works immediately on desktop web and iOS/Android apps with zero server setup. See [`skills/README.md`](./skills/README.md).
 3. **Mobile Push Check-Ins (`mobile/`)** — 2-minute **iOS (Apple Shortcuts)** and **Android (HTTP Shortcuts)** setup for proactive phone pings that open ChatGPT, Claude, or Gemini in 1 tap. See [`mobile/README.md`](./mobile/README.md).

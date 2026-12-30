@@ -423,6 +423,44 @@
               </span>
             </div>
 
+            <div class="quick-launch-embed-box" id="quick-launch-embed">
+              <div class="embed-badge-header">
+                <div>
+                  <h3 class="embed-badge-title">🏷️ Embed a Timebox Badge in Your README or Blog</h3>
+                  <p class="embed-badge-sub">
+                    Drop a 1-click shields.io sprint badge into interview prep repos, study guides, or coding bootcamps — updates live from your duration &amp; goal above.
+                  </p>
+                </div>
+                <div class="embed-badge-preview-wrap" aria-label="Live badge preview">
+                  <span class="embed-badge-preview" id="embed-badge-preview">
+                    <span class="embed-badge-preview-left">⏱ Timebox</span>
+                    <span class="embed-badge-preview-right" id="embed-badge-preview-right">25m ChatGPT Sprint</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="embed-badge-controls">
+                <div class="embed-pill-group" role="group" aria-label="Badge AI target">
+                  <button type="button" class="embed-pill is-active" data-embed-ai="chatgpt" aria-pressed="true">ChatGPT</button>
+                  <button type="button" class="embed-pill" data-embed-ai="claude" aria-pressed="false">Claude</button>
+                  <button type="button" class="embed-pill" data-embed-ai="gemini" aria-pressed="false">Gemini</button>
+                </div>
+                <div class="embed-pill-group" role="group" aria-label="Badge snippet format">
+                  <button type="button" class="embed-pill is-active" data-embed-format="markdown" aria-pressed="true">Markdown</button>
+                  <button type="button" class="embed-pill" data-embed-format="html" aria-pressed="false">HTML</button>
+                </div>
+                <button
+                  id="embed-badge-copy-btn"
+                  type="button"
+                  class="launch-btn launch-btn-share embed-copy-btn"
+                >
+                  📋 Copy Markdown Badge
+                </button>
+              </div>
+
+              <pre class="embed-badge-code"><code id="embed-badge-snippet">[![Start 25m ChatGPT Timebox Sprint](https://img.shields.io/badge/Timebox-25m%20ChatGPT%20Sprint-10B981?style=for-the-badge)](https://prataykarali.github.io/timebox/?t=25&amp;ai=chatgpt)</code></pre>
+            </div>
+
             <details class="quick-launch-preview">
               <summary>Preview generated 4-phase prompt</summary>
               <pre id="launch-prompt-preview" class="handoff-prompt"></pre>
