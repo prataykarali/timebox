@@ -150,7 +150,7 @@ Adds **[Timebox](https://github.com/prataykarali/timebox)** (MIT), a self-hostab
 - [ ] Submit Timebox to MCP registries/directories (e.g. Glama, Official MCP Registry, PulseMCP, mcp.so, cursor.directory) pointing to `https://github.com/prataykarali/timebox` and `clients/`.
 
 ### Week 1: Browser Store & Follow-Up
-- [ ] Publish `timebox-extension.zip` to **Microsoft Edge Add-ons** for **$0** (see [Section 5: $0 Microsoft Edge Add-ons Submission Checklist](#5-0-microsoft-edge-add-ons-submission-checklist) below) and optionally **Chrome Web Store** ($5 fee).
+- [ ] Publish `timebox-extension.zip` to **Microsoft Edge Add-ons** for **$0** (see [Section 5: $0 Microsoft Edge Add-ons Submission Checklist](#5-0-microsoft-edge-add-ons-submission-checklist) below) and publish `timebox-firefox.zip` to **Firefox Add-ons (AMO)** for **$0** (see [Section 6: $0 Firefox Add-ons (AMO) Submission Checklist](#6-0-firefox-add-ons-amo-submission-checklist) below).
 - [ ] Post a brief "v1.0.0 + Chrome Extension" update in relevant Discord communities (MCP, Cursor, Cloudflare Developers).
 - [ ] Triage early GitHub issues (especially selector updates if ChatGPT/Claude/Gemini change composer DOM attributes).
 
@@ -192,6 +192,41 @@ Paste these concise justifications into the **Notes for certification** / permis
   - Promo tile (1280×640 reference): [`docs/og-image.png`](../docs/og-image.png)
 - **Demo Video URL (Optional):** `https://youtube.com/shorts/Qn66KlIYRPM`
 - **Website / Support URL:** `https://prataykarali.github.io/timebox/` · `https://github.com/prataykarali/timebox/issues`
+
+---
+
+## 6. $0 Firefox Add-ons (AMO) Submission Checklist
+
+Mozilla Add-ons (**AMO**, `addons.mozilla.org`) is a **$0** official browser store (zero registration fee, no credit card) with strong adoption among GitHub, Hacker News, Reddit, Zen Browser, and LibreWolf developers. Timebox builds a dedicated Firefox MV3 package (`timebox-firefox.zip`) via `cd extension && npm run build:firefox` (and attaches it automatically to GitHub Releases).
+
+### 1. Register & Upload Package
+- [ ] Sign in or create a free **$0** developer account at [Firefox Add-on Developer Hub (AMO)](https://addons.mozilla.org/developers/addon/submit/distribution).
+- [ ] Choose **On this site** (listed on AMO so Firefox / Zen Browser / LibreWolf users can install in 1 click).
+- [ ] Download the latest pre-built Firefox MV3 package from GitHub Releases:
+  `https://github.com/prataykarali/timebox/releases/latest/download/timebox-firefox.zip`
+  *(or build locally with `cd extension && npm run validate && npm test && npm run build:firefox` → `extension/dist/timebox-firefox.zip`)*.
+- [ ] Upload `timebox-firefox.zip` and verify AMO automated validation passes cleanly (`manifest_version: 3`, `browser_specific_settings.gecko.id: "timebox@prataykarali.github.io"`, `strict_min_version: "121.0"`, `data_collection_permissions.required: ["none"]`, `sidebar_action`, and `background.scripts`).
+- [ ] When asked **"Do you need to submit source code?"**, select **No** — all files in `timebox-firefox.zip` are unminified, readable plain JavaScript/HTML/CSS with zero build-step obfuscation.
+
+### 2. Permissions & Data Collection Notes (Copy-Paste for AMO Reviewer)
+| Manifest Field (`timebox-firefox.zip`) | AMO Reviewer Explanation |
+| --- | --- |
+| `storage` | Stores sprint timer state, presets, and local settings in `storage.local` / `storage.sync` (100% local by default). |
+| `alarms` | Drives background 4-phase pacing transitions (`0–15% / 15–70% / 70–90% / 90–100%`), `00:00` Hard Stop alerts, and scheduled local check-ins. |
+| `notifications` | Shows local desktop notifications on `00:00` Hard Stop and scheduled check-ins. |
+| `sidebar_action` (`src/sidepanel.html`) | Renders the Timebox Control Center in the Firefox Sidebar alongside ChatGPT, Claude, and Gemini tabs. |
+| `host_permissions` (`chatgpt.com`, `chat.openai.com`, `claude.ai`, `gemini.google.com`) | Injects the draggable Shadow DOM countdown pill (`src/content.js`) and supports 1-click / Auto-Send `[Timebox: EXPIRED]` wrap-up insertion into the active chat composer. |
+| `optional_host_permissions` (`https://*/*`, `http://localhost/*`, `http://127.0.0.1/*`) | Strictly opt-in; requested only if the user configures their own self-hosted Timebox Worker / Relay URL in Options. |
+| `data_collection_permissions` (`required: ["none"]`) | Timebox collects **zero** telemetry, analytics, or chat contents. Everything runs locally unless the user explicitly configures their own Worker. |
+
+### 3. Store Listing Copy & Assets
+- **Name:** `Timebox — Real Clock & Hard Stop for AI`
+- **Summary (<= 250 chars):** `Give ChatGPT, Claude, and Gemini a real wall clock, 4-phase pacing, Auto-Send 00:00 hard stop, Firefox Sidebar Control Center, and shareable TIMEBOXED Sprint Receipts. 100% free & MIT open source.`
+- **Categories:** `Productivity`, `Tabs` (or `Other`)
+- **License:** `MIT License`
+- **Homepage / Support URL:** `https://prataykarali.github.io/timebox/` · `https://github.com/prataykarali/timebox/issues`
+- **Privacy Policy:** Zero data collection; all timer state is stored locally in browser storage (`https://github.com/prataykarali/timebox#readme`).
+- **Icon & Screenshots:** Use [`extension/icons/icon-128.png`](../extension/icons/icon-128.png), [`docs/assets/before-after.png`](../docs/assets/before-after.png), and [`docs/og-image.png`](../docs/og-image.png).
 
 ---
 

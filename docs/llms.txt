@@ -3,6 +3,7 @@
 > Timebox is a free, MIT-licensed open-source **AI sprint timer** that gives ChatGPT, Claude, Gemini, Cursor, VS Code, Windsurf, Cline / Roo Code, Zed, Raycast, Claude Code, Gemini CLI, and Codex CLI real wall-clock awareness, deterministic 4-phase pacing (`0–15% / 15–70% / 70–90% / 90–100%`), an Auto-Send `[Timebox: EXPIRED]` hard stop at `00:00` to **stop AI from rambling**, Cross-Chat Resume Tokens, privacy-safe `TIMEBOXED` Sprint Receipts, and background **Timebox Relay** alarms powered by **Cloudflare Durable Objects MCP** (`TimeboxAlarmDO`) and an Android `AlarmManager` companion.
 
 - Canonical Site: https://prataykarali.github.io/timebox/
+- Skills Hub (Download ZIP → Upload to AI): https://prataykarali.github.io/timebox/skills.html
 - Source Repository: https://github.com/prataykarali/timebox
 - Latest Release (v2.2.0): https://github.com/prataykarali/timebox/releases/latest
 - npm Package: https://www.npmjs.com/package/timebox-mcp (`npx -y timebox-mcp`)
@@ -24,11 +25,12 @@ Large language models have no sense of wall-clock time. A passive Pomodoro timer
 
 Timebox runs local-first with zero cloud setup, and optionally syncs with a free-tier Cloudflare Worker + Durable Objects runtime:
 
-1. **Chrome / Edge / Brave Extension (`extension/`, MV3 v2.2.0 — ChatGPT Timer & Gemini Timebox Extension):**
-   - Full **Side Panel Control Center** (`Alt+Shift+T`) + draggable floating Shadow DOM countdown pill on `chatgpt.com`, `claude.ai`, and `gemini.google.com`.
+1. **Chrome / Edge / Brave / Firefox Extension (`extension/`, MV3 v2.2.0 — ChatGPT Timer & Gemini Timebox Extension):**
+   - Full **Side Panel Control Center** (`Alt+Shift+T` on Chrome/Edge/Brave) and **Firefox Sidebar Control Center** (`sidebar_action` on Firefox / Zen Browser / LibreWolf via `timebox-firefox.zip`) + draggable floating Shadow DOM countdown pill on `chatgpt.com`, `claude.ai`, and `gemini.google.com`.
    - **Auto-Send at `00:00` Hard Stop:** Automatically sends `[Timebox: EXPIRED]` into the active chat composer at `00:00` to stop AI from rambling and trigger a structured wrap-up.
+   - **$0 Fresh Chat Self-Restart (`ResumeCard`):** 1-click button to checkpoint a sprint into a compact `[Timebox Resume]` card (`tb_res_...`) and launch a fresh ChatGPT, Claude, or Gemini chat with zero paid APIs.
    - **Turn-Header Re-Anchor:** Periodically re-anchors long chats to the real remaining time so models never forget the clock.
-   - **Keyboard Shortcuts:** `Alt+Shift+T` (Side Panel), `Alt+Shift+P` (Pause/Resume), `Alt+Shift+R` (Quick Start/Restart).
+   - **Keyboard Shortcuts:** `Alt+Shift+T` (Side Panel / Sidebar), `Alt+Shift+P` (Pause/Resume), `Alt+Shift+R` (Quick Start/Restart).
    - **TIMEBOXED Sprint Receipt:** Exports privacy-safe `1080x680` PNG, SVG, or Markdown proof of work with zero private chat transcripts.
 2. **Local CLI & STDIO MCP Server (`cli/`, `npx -y timebox-mcp` — Claude MCP Timer, Cursor, Cline / Roo Code, Zed & Raycast):**
    - Zero-cloud local STDIO MCP server exposing all **15 deterministic tools** (9 core + 6 Timebox Relay tools) backed by local `~/.timebox/state.json`.
@@ -46,8 +48,11 @@ Timebox runs local-first with zero cloud setup, and optionally syncs with a free
 5. **Mobile Support — Android Companion & iOS Shortcuts (`mobile/`):**
    - **Android Companion (`mobile/android-companion/`):** Native Kotlin app using Android `AlarmManager` (`setExactAndAllowWhileIdle` + `ACTION_BOOT_COMPLETED` persistence) to fire reliable local countdown alarms that wake the phone when locked or offline and open secret-free Level 2 `resume_link` sessions in 1 tap.
    - **Zero-Build Mobile (`mobile/ios-shortcut-guide.md`, `mobile/android-http-shortcuts.json`):** 2-minute Apple Shortcuts & Android HTTP Shortcuts + ntfy/Telegram setup.
-6. **1-Click Web Launcher & Daily Presets (`docs/`, `skills/`):**
+6. **1-Click Web Launcher, Skills Hub & $0 Fresh Chat Self-Restart (`docs/`, `skills/`):**
    - Instant zero-install browser launcher for ChatGPT, Claude, and Gemini plus battle-tested presets: 20-Min Tutor, 45-Min Deep Work, 15-Min Mock Interview, and 1-Hr "Free Dot" Accountability Check-In.
+   - **3-Step Skills Hub (`https://prataykarali.github.io/timebox/skills.html`):** Download deterministic `.zip` skill bundles (`docs/downloads/timebox-all-skills.zip`, `docs/downloads/timebox-skills.zip`, `docs/downloads/timebox-yt-growth-skill.zip`) and upload directly into ChatGPT, Claude, Gemini, Cursor, Cline, or Zed.
+   - **$0 Fresh Chat Self-Restart (`skills/timebox-self-restart/SKILL.md`):** Lets any AI cleanly checkpoint at `00:00` (`[Timebox: EXPIRED]`) or heavy context into a compact structured `ResumeCard` (`[Timebox Resume]` with `tb_res_...` token) and immediately resume in a fresh chat with zero paid APIs.
+   - **Free YouTube & Social Growth Skill (`skills/yt-growth/SKILL.md`):** Turns any release or demo into YouTube Shorts scripts, hooks, SEO metadata, and native X, Reddit, Dev.to, and Discord launch posts with $0 local export templates.
 
 ## Timebox 2.0 Deterministic 4-Phase Pacing Model
 
@@ -97,7 +102,10 @@ Timebox Relay strictly separates two delivery levels so automation is safe and t
 - **Raycast Script Commands (`clients/raycast/`):** https://github.com/prataykarali/timebox/tree/main/clients/raycast
 - **VS Code / Cursor Status-Bar Extension (`.vsix` fallback):** https://github.com/prataykarali/timebox/releases/latest/download/timebox-status-bar.vsix
 - **Chrome / Edge / Brave Side Panel Extension (`.zip`):** https://github.com/prataykarali/timebox/releases/latest/download/timebox-extension.zip
-- **1-Click Skill Pack (`timebox-skills.zip`):** https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip
+- **Firefox / Zen Browser / LibreWolf Sidebar Extension (`.zip`, MV3 AMO):** https://github.com/prataykarali/timebox/releases/latest/download/timebox-firefox.zip
+- **Skills Hub (3-Step Download ZIP → Upload to AI):** https://prataykarali.github.io/timebox/skills.html
+- **Deterministic Skill ZIP Bundles:** https://prataykarali.github.io/timebox/downloads/timebox-all-skills.zip | https://prataykarali.github.io/timebox/downloads/timebox-skills.zip | https://prataykarali.github.io/timebox/downloads/timebox-yt-growth-skill.zip
+- **1-Click Skill Pack (`timebox-skills.zip` release):** https://github.com/prataykarali/timebox/releases/latest/download/timebox-skills.zip
 - **Terminal Agents:** `claude mcp add timebox -- npx -y timebox-mcp` | `gemini mcp add timebox npx -y timebox-mcp` | `codex mcp add timebox -- npx -y timebox-mcp`
 - **Auto-Configure Desktop/IDE Clients:** `npx -y timebox-mcp init`
 
@@ -115,6 +123,7 @@ Timebox Relay strictly separates two delivery levels so automation is safe and t
 ## High-Intent Guides & Landing Pages
 
 - Main Interactive Playground & 1-Click Launcher: https://prataykarali.github.io/timebox/
+- Skills Hub (Download ZIP → Upload to AI, $0 Self-Restart `ResumeCard` & YT Growth): https://prataykarali.github.io/timebox/skills.html
 - ChatGPT Timer (4-Phase Pacing & Auto-Send 00:00 Hard Stop): https://prataykarali.github.io/timebox/chatgpt-timer.html
 - Claude MCP Timer (Claude Desktop, Claude Code & Claude Web): https://prataykarali.github.io/timebox/claude-mcp-timer.html
 - Gemini Timebox (Side Panel, Turn-Header Re-Anchor & Relay Alarms): https://prataykarali.github.io/timebox/gemini-timebox.html

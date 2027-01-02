@@ -1,13 +1,14 @@
 {
   "name": "timebox-extension",
-  "version": "1.0.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
-  "description": "Chrome/Edge Manifest V3 extension for Timebox (floating 4-phase countdown pill, Wrap Up & New Chat, and proactive check-ins).",
+  "description": "Chrome/Edge/Firefox Manifest V3 extension for Timebox (floating 4-phase countdown pill, Wrap Up & New Chat, and proactive check-ins).",
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "validate": "node scripts/validate-extension.mjs"
+    "validate": "node scripts/validate-extension.mjs",
+    "build:firefox": "node scripts/build-firefox.mjs"
   },
   "devDependencies": {
     "vitest": "^3.0.9"

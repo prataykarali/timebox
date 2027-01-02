@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Timebox — Real Clock & Hard Stop for AI",
   "short_name": "Timebox",
-  "version": "1.0.0",
+  "version": "2.2.0",
   "description": "Floating 4-phase countdown pill, 1-click Wrap Up & New Chat prompt, and proactive check-ins for ChatGPT, Claude, and Gemini.",
   "permissions": [
     "storage",

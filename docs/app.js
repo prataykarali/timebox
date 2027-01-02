@@ -575,12 +575,19 @@
   const launchShareLinkBtn = document.getElementById('launch-share-link-btn');
   const launchShareUrlHint = document.getElementById('launch-share-url-hint');
   const launchPromptPreview = document.getElementById('launch-prompt-preview');
+  const embedAiButtons = Array.from(document.querySelectorAll('[data-embed-ai]'));
+  const embedFormatButtons = Array.from(document.querySelectorAll('[data-embed-format]'));
+  const embedBadgeSnippet = document.getElementById('embed-badge-snippet');
+  const embedBadgeCopyBtn = document.getElementById('embed-badge-copy-btn');
+  const embedBadgePreviewRight = document.getElementById('embed-badge-preview-right');
 
   const LAUNCH_AI_MAP = {
-    chatgpt: { id: 'chatgpt', label: 'ChatGPT', el: launchChatgpt },
-    claude: { id: 'claude', label: 'Claude', el: launchClaude },
-    gemini: { id: 'gemini', label: 'Gemini', el: launchGemini },
+    chatgpt: { id: 'chatgpt', label: 'ChatGPT', color: '10B981', el: launchChatgpt },
+    claude: { id: 'claude', label: 'Claude', color: 'D97706', el: launchClaude },
+    gemini: { id: 'gemini', label: 'Gemini', color: '0284C7', el: launchGemini },
   };
+
+  let selectedEmbedFormat = 'markdown';
 
   const LAUNCH_AI_ALIASES = {
     chatgpt: 'chatgpt',
@@ -683,6 +690,82 @@
     ].join('\n');
   }
 
+  function escapeShieldsSegment(text) {
+    return encodeURIComponent(
+      String(text || '')
+        .replace(/-/g, '--')
+        .replace(/_/g, '__'),
+    );
+  }
+
+  function escapeHtmlAttr(text) {
+    return String(text || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function buildPublicSprintUrl() {
+    const params = new URLSearchParams();
+    params.set('t', String(selectedLaunchDuration));
+    params.set('ai', selectedLaunchAi);
+    const goal = sanitizeLaunchGoal(launchGoalInput ? launchGoalInput.value : '');
+    if (goal) {
+      params.set('goal', goal);
+    }
+    return `https://prataykarali.github.io/timebox/?${params.toString()}`;
+  }
+
+  function buildEmbedBadgeData() {
+    const aiMeta = LAUNCH_AI_MAP[selectedLaunchAi] || LAUNCH_AI_MAP.chatgpt;
+    const goal = sanitizeLaunchGoal(launchGoalInput ? launchGoalInput.value : '');
+    const shortGoal = goal.length > 36 ? `${goal.slice(0, 33).trim()}...` : goal;
+    const message = shortGoal
+      ? `${selectedLaunchDuration}m ${aiMeta.label}: ${shortGoal}`
+      : `${selectedLaunchDuration}m ${aiMeta.label} Sprint`;
+    const altText = shortGoal
+      ? `Start ${selectedLaunchDuration}m ${aiMeta.label} Timebox Sprint: ${shortGoal}`
+      : `Start ${selectedLaunchDuration}m ${aiMeta.label} Timebox Sprint`;
+    const badgeImgUrl = `https://img.shields.io/badge/Timebox-${escapeShieldsSegment(message)}-${aiMeta.color}?style=for-the-badge`;
+    const targetUrl = buildPublicSprintUrl();
+    const markdown = `[![${altText}](${badgeImgUrl})](${targetUrl})`;
+    const html = `<a href="${escapeHtmlAttr(targetUrl)}"><img src="${escapeHtmlAttr(badgeImgUrl)}" alt="${escapeHtmlAttr(altText)}" /></a>`;
+
+    return {
+      aiMeta,
+      message,
+      markdown,
+      html,
+      snippet: selectedEmbedFormat === 'html' ? html : markdown,
+    };
+  }
+
+  function updateEmbedBadgeBox() {
+    const data = buildEmbedBadgeData();
+    if (embedBadgeSnippet) {
+      embedBadgeSnippet.textContent = data.snippet;
+    }
+    if (embedBadgePreviewRight) {
+      embedBadgePreviewRight.textContent = data.message;
+      embedBadgePreviewRight.style.background = `#${data.aiMeta.color}`;
+    }
+    embedAiButtons.forEach((btn) => {
+      const isActive = btn.dataset.embedAi === selectedLaunchAi;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+    embedFormatButtons.forEach((btn) => {
+      const isActive = btn.dataset.embedFormat === selectedEmbedFormat;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+    if (embedBadgeCopyBtn && !embedBadgeCopyBtn.classList.contains('copied')) {
+      embedBadgeCopyBtn.textContent =
+        selectedEmbedFormat === 'html' ? '📋 Copy HTML Badge' : '📋 Copy Markdown Badge';
+    }
+  }
+
   function updateQuickLauncher() {
     const goal = launchGoalInput ? launchGoalInput.value : '';
     const prompt = buildQuickLaunchPrompt(selectedLaunchDuration, goal);
@@ -705,6 +788,7 @@
       codeEl.textContent = displayQs;
       launchShareUrlHint.append(codeEl);
     }
+    updateEmbedBadgeBox();
   }
 
   function applyQueryParamsToQuickLaunch() {
@@ -808,6 +892,30 @@
     launchShareLinkBtn.addEventListener('click', () => {
       const shareUrl = buildShareableSprintUrl();
       copyText(shareUrl, launchShareLinkBtn);
+    });
+  }
+
+  embedAiButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const aiKey = normalizeLaunchAi(btn.dataset.embedAi);
+      if (aiKey) {
+        setLaunchAiTarget(aiKey, false);
+        updateQuickLauncher();
+      }
+    });
+  });
+
+  embedFormatButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedEmbedFormat = btn.dataset.embedFormat === 'html' ? 'html' : 'markdown';
+      updateEmbedBadgeBox();
+    });
+  });
+
+  if (embedBadgeCopyBtn) {
+    embedBadgeCopyBtn.addEventListener('click', () => {
+      const { snippet } = buildEmbedBadgeData();
+      copyText(snippet, embedBadgeCopyBtn);
     });
   }
 

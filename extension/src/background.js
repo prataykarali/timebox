@@ -15,6 +15,11 @@ import {
 } from './core/checkin.js';
 import { detectClientFromUrl, getClientDisplayName } from './core/deeplink.js';
 import {
+  configureSidePanelBehaviorCompat,
+  openSidePanelCompat,
+  toggleSidePanelCompat,
+} from './core/sidepanel-compat.js';
+import {
   STORAGE_KEYS,
   addCheckinRecord,
   loadCheckins,
@@ -97,31 +102,17 @@ async function loadLastPreset(fallbackDuration = 25) {
 }
 
 async function toggleSidePanelForWindow(windowId) {
-  if (typeof chrome.sidePanel?.open !== 'function') {
-    return { opened: false, supported: false };
-  }
-  let targetWindowId = windowId;
-  if (typeof targetWindowId !== 'number' && chrome.windows?.getLastFocused) {
-    const win = await chrome.windows.getLastFocused();
-    targetWindowId = win?.id;
-  }
-  if (typeof targetWindowId !== 'number') {
-    return { opened: false, supported: true };
-  }
-
-  if (openSidePanelWindows.has(targetWindowId)) {
-    openSidePanelWindows.delete(targetWindowId);
-    try {
-      chrome.runtime.sendMessage({ type: 'CLOSE_SIDE_PANEL', windowId: targetWindowId }).catch(() => {});
-    } catch {
-      // ignore
-    }
-    return { opened: false, toggled: 'closed', supported: true };
-  }
-
-  await chrome.sidePanel.open({ windowId: targetWindowId });
-  openSidePanelWindows.add(targetWindowId);
-  return { opened: true, toggled: 'opened', supported: true };
+  return toggleSidePanelCompat({
+    windowId,
+    openSidePanelWindows,
+    onClose(targetWindowId) {
+      try {
+        chrome.runtime.sendMessage({ type: 'CLOSE_SIDE_PANEL', windowId: targetWindowId }).catch(() => {});
+      } catch {
+        // ignore
+      }
+    },
+  });
 }
 
 async function syncHardStopAlarm(timerState) {
@@ -154,6 +145,7 @@ async function consumeNotificationDeepLink(notificationId) {
 chrome.runtime.onInstalled.addListener(async () => {
   const settings = await loadSettings(getSettingsStorage());
   await saveSettings(getSettingsStorage(), settings);
+  await configureSidePanelBehaviorCompat({ openPanelOnActionClick: false });
 });
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
@@ -457,20 +449,13 @@ async function handleMessage(msg, sender = null) {
     }
 
     case 'OPEN_SIDE_PANEL': {
-      if (typeof chrome.sidePanel?.open !== 'function') {
-        return { opened: false, supported: false };
-      }
-      let windowId = typeof msg.windowId === 'number' ? msg.windowId : sender?.tab?.windowId;
-      if (typeof windowId !== 'number' && chrome.windows?.getLastFocused) {
-        const win = await chrome.windows.getLastFocused();
-        windowId = win?.id;
-      }
-      if (typeof windowId === 'number') {
-        await chrome.sidePanel.open({ windowId });
-        openSidePanelWindows.add(windowId);
-        return { opened: true, supported: true };
-      }
-      return { opened: false, supported: true };
+      const windowId = typeof msg.windowId === 'number' ? msg.windowId : sender?.tab?.windowId;
+      return openSidePanelCompat({
+        windowId,
+        onOpen(targetWindowId) {
+          openSidePanelWindows.add(targetWindowId);
+        },
+      });
     }
 
     case 'REGISTER_SIDEPANEL': {
